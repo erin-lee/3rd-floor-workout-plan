@@ -76,6 +76,17 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .field{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;margin:8px 0}
 .chart{width:100%;height:auto;display:block;touch-action:manipulation}
+.cardtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.cardtop>div{min-width:0}
+.mach{flex:none;width:76px;height:76px;padding:0;min-height:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+.mach img{width:100%;height:100%;object-fit:contain;display:block}
+.mach::after{content:"+";position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/18px var(--body);text-align:center}
+.mach[aria-expanded=true]::after{content:"\2212"}
+.zoom{display:block;width:100%;min-height:0;padding:6px;margin:10px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px}
+.zoom img{display:block;width:100%;max-height:60vh;object-fit:contain}
+.zoom span{display:block;font-size:12px;color:#59626d;margin-top:4px}
+.setupmach{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.setupmach img{flex:none;width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
 </style>
 <main class="wrap" id="main"><div class="card">Loading your log…</div></main>
 <style>
@@ -142,6 +153,10 @@ const DAYS={
  E("lateral","Dumbbell Lateral Raise","Dumbbells","db",3,12,15,"To shoulder height, controlled."),
  E("plank","Plank","Floor / mat",null,3,45,60,"Brace core and glutes.",{time:true})]}
 };
+const PIC={smith:["smith-machine","Smith machine"],pulley:["dual-pulley","Dual adjustable pulley"],chest:["multi-press","Multi-press machine"],legpress:["leg-press","Seated leg press"],row:["seated-row","Seated row"],legcurl:["leg-curl","Seated leg curl"],pec:["pec-fly-rear-delt","Pec fly / rear delt machine"],assist:["assisted-dip-chin","Assisted dip / chin-up machine"]};
+const EXPIC={smith:"smith",pallof:"pulley",facepull:"pulley",pushdown:"pulley",cablerow:"pulley",chest:"chest",legpress:"legpress",row:"row",legcurl:"legcurl",pecfly:"pec",reardelt:"pec",chinup:"assist",dip:"assist",knees:"assist"};
+const STACKPIC={legpress:"legpress",multipress:"chest",row:"row",legcurl:"legcurl",pec:"pec",assist:"assist",cable:"pulley",smith:"smith"};
+const pic=p=>p&&PIC[p]?{src:"img/"+PIC[p][0]+".jpg",alt:PIC[p][1]}:null;
 const defs=d=>DAYS[d].items.flatMap(i=>i.cardio?[]:i.superset||[i]);
 const ALL={};[1,2,3,4].forEach(d=>defs(d).forEach(e=>ALL[e.k]=ALL[e.k]||e));
 const PHASES={
@@ -154,7 +169,7 @@ const MODES={steady:{n:"Steady pace",speed:3.5,incline:8,mins:15},incline:{n:"In
 /* ---------- storage ---------- */
 const KEY="third-floor-workout-v1";
 let S={sessions:{},settings:{stacks:{},rest:75,updatedAt:0},drafts:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false};
-let view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
+let zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 function cleanSession(s){
  if(!s||!/^s_\w+$/.test(s.id)||!DAYS[s.day])return null;
@@ -253,12 +268,16 @@ function foot(e){
  ${j&&j.dir==="up"?`<p><strong>${e.m?"Ready to move the pin.":"Ready to progress."}</strong> ${e.m?`Next time: ${j.w} lb.`:""}</p>`:""}
  ${S.day===1&&l.sets.length>=e.sets&&x.rpe==null?'<p class="sub">Tap your effort so Day 2 can be calibrated.</p>':""}`;
 }
+function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
+ return`<button class="mach" data-a="zoom" data-k="${e.k}" aria-expanded="${zoom===e.k}" aria-label="${zoom===e.k?"Hide":"Show"} photo: ${p.alt}"><img src="${p.src}" alt="" width="76" height="76" loading="lazy"></button>`}
+function zoomPanel(e){const p=pic(EXPIC[e.k]);if(!p||zoom!==e.k)return"";
+ return`<button class="zoom" data-a="zoom" data-k="${e.k}" aria-label="Hide photo"><img src="${p.src}" alt="${p.alt}"><span>${p.alt}. Tap to close.</span></button>`}
 const scheme=e=>`${e.sets} × ${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}${e.time?" s":""}${e.side?" / side":""}`;
 function exCard(e){
- return`<section class="card"><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p>${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
+ return`<section class="card"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)}</div>${zoomPanel(e)}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
 function superCard([a,b]){
- const half=(e,l)=>`<h3 style="margin-top:12px">${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p>${head(e)}`;
+ const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${zoomPanel(e)}${head(e)}`;
  return`<section class="card"><h2>Superset: curls + pushdowns</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${half(a,"A")}${half(b,"B")}
  ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 style="margin-top:12px">A. Curls</h3>${foot(a)}<h3 style="margin-top:12px">B. Pushdowns</h3>${foot(b)}</section>`;
 }
@@ -309,7 +328,7 @@ function histView(){
 }
 function setupView(){
  return`<section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the yellow flash.</p></section>
- <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb, separated by commas.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]?"":' <span class="sub">(placeholder)</span>'}</label><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="decimal">${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
+ <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb, separated by commas.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="setupmach"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]?"":' <span class="sub">(placeholder)</span>'}</label>${(()=>{const p=pic(STACKPIC[k]);return p?`<img src="${p.src}" alt="${p.alt}" loading="lazy">`:""})()}</div><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="decimal">${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
  <section class="card"><h2>Backup</h2><div class="seg">${btn("export","Save a backup file")}<label for="imp">Restore from a backup:</label><input type="file" id="imp" accept=".json,application/json"></div></section>`;
 }
 function render(){
@@ -370,8 +389,9 @@ document.addEventListener("click",ev=>{
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
  if(a==="view"){view=v;summary=null;scrollTo(0,0)}
- else if(a==="day"){S.day=+n;summary=null;S.wiz=0;hold=null}
+ else if(a==="day"){zoom=null;S.day=+n;summary=null;S.wiz=0;hold=null}
  else if(a==="pin")dx(e).w=+w;
+ else if(a==="zoom")zoom=zoom===k?null:k;
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
  else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k)))startRest()}}
  else if(a==="hold"){hold={e,i:+i,day:S.day,end:Date.now()+dx(e).reps[i]*1000};S.restEnd=0;awake();tick();return}
