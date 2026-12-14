@@ -153,9 +153,9 @@ const DAYS={
  E("lateral","Dumbbell Lateral Raise","Dumbbells","db",3,12,15,"To shoulder height, controlled."),
  E("plank","Plank","Floor / mat",null,3,45,60,"Brace core and glutes.",{time:true})]}
 };
-const PIC={smith:["smith-machine","Smith machine"],pulley:["dual-pulley","Dual adjustable pulley"],chest:["multi-press","Multi-press machine"],legpress:["leg-press","Seated leg press"],row:["seated-row","Seated row"],legcurl:["leg-curl","Seated leg curl"],pec:["pec-fly-rear-delt","Pec fly / rear delt machine"],assist:["assisted-dip-chin","Assisted dip / chin-up machine"]};
-const EXPIC={smith:"smith",pallof:"pulley",facepull:"pulley",pushdown:"pulley",cablerow:"pulley",chest:"chest",legpress:"legpress",row:"row",legcurl:"legcurl",pecfly:"pec",reardelt:"pec",chinup:"assist",dip:"assist",knees:"assist"};
-const STACKPIC={legpress:"legpress",multipress:"chest",row:"row",legcurl:"legcurl",pec:"pec",assist:"assist",cable:"pulley",smith:"smith"};
+const PIC={smith:["smith-machine","Smith machine"],pulley:["dual-pulley","Dual adjustable pulley"],chest:["multi-press","Multi-press machine"],legpress:["leg-press","Seated leg press"],row:["seated-row","Seated row"],legcurl:["leg-curl","Seated leg curl"],pec:["pec-fly-rear-delt","Pec fly / rear delt machine"],assist:["assisted-dip-chin","Assisted dip / chin-up machine"],legext:["leg-extension","Leg extension machine"],dumbbells:["dumbbell-rack","Dumbbell rack"],barbells:["barbell-rack","Fixed barbell rack (EZ curl bar)"],bench:["adjustable-bench","Adjustable weight bench"]};
+const EXPIC={smith:"smith",pallof:"pulley",facepull:"pulley",pushdown:"pulley",cablerow:"pulley",chest:"chest",legpress:"legpress",row:"row",legcurl:"legcurl",pecfly:"pec",reardelt:"pec",chinup:"assist",dip:"assist",knees:"assist",legext:"legext",rdl:"dumbbells",lunge:"dumbbells",lateral:"dumbbells",incline:"bench",curl:"barbells"};
+const STACKPIC={legpress:"legpress",multipress:"chest",row:"row",legcurl:"legcurl",pec:"pec",assist:"assist",cable:"pulley",smith:"smith",legext:"legext",db:"dumbbells",ez:"barbells"};
 const pic=p=>p&&PIC[p]?{src:"img/"+PIC[p][0]+".jpg",alt:PIC[p][1]}:null;
 const defs=d=>DAYS[d].items.flatMap(i=>i.cardio?[]:i.superset||[i]);
 const ALL={};[1,2,3,4].forEach(d=>defs(d).forEach(e=>ALL[e.k]=ALL[e.k]||e));
