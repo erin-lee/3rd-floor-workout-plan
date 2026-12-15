@@ -74,6 +74,8 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .clock{font:700 64px/1 var(--disp);font-variant-numeric:tabular-nums;margin:8px 0 2px}
 .line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.note{min-height:88px;padding:10px;font:inherit;resize:vertical;display:block}
+.notetext{white-space:pre-wrap;margin:8px 0;color:var(--ink)}
 .swapopts{display:grid;gap:6px;margin:-2px 0 8px}
 .swapopts button{min-height:44px;background:#fff;border:1px solid var(--line);border-radius:10px;font:600 14px/1.2 inherit;text-align:left;padding:0 12px}
 .swap{display:block;width:100%;margin:8px 0;min-height:40px;background:#fff;border:1px dashed var(--line);border-radius:10px;font:600 13px/1.2 inherit;color:#59626d}
@@ -218,11 +220,12 @@ PHASES.core5=[].concat(...range(1,2,1).map(r=>[["Round "+r+" of 2 · Dead bugs",
 /* ---------- storage ---------- */
 const KEY="third-floor-workout-v1";
 let S={sessions:{},settings:{stacks:{},rest:75,updatedAt:0},drafts:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false};
-let zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let editNote=null,zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 function cleanSession(s){
  if(!s||!/^s_\w+$/.test(s.id)||!DAYS[s.day])return null;
- const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,ex:{},cardio:null};
+ const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,note:typeof s.note==="string"?s.note.slice(0,1000):"",ex:{},cardio:null};
  for(const k in s.ex||{}){if(!ALL[k])continue;const x=s.ex[k];o.ex[k]={clean:x.clean!==false,rpe:x.rpe==null?null:num(x.rpe),sets:(Array.isArray(x.sets)?x.sets:[]).slice(0,10).map(t=>({w:t.w==null?null:num(t.w),r:num(t.r)}))}}
  const c=s.cardio;if(c&&MODES[c.mode])o.cardio={mode:c.mode,speed:num(c.speed),incline:num(c.incline),mins:num(c.mins),rpe:c.rpe==null?null:num(c.rpe)};
  return o;
@@ -298,7 +301,7 @@ function picker(e,x){
  if(!e.m)return"";
  const help=M[e.m].assist;
  return`<div class="stack" data-k="${e.k}">${stackOf(e.m).map(w=>btn("pin",w,`data-k="${e.k}" data-w="${w}"`,x.w===w)).join("")}</div>
- <p class="sub">${help?"Assistance in lb. A lower pin is harder.":ONE.includes(e.k)?"lb, one dumbbell":e.m==="db"?"lb per hand":"lb"}${S.settings.stacks[e.m]?"":` · Placeholder numbers. ${btn("goStack","Edit to match the machine","",null,"link")}`}</p>`;
+ ${(()=>{const u=help?"Assistance in lb. A lower pin is harder.":ONE.includes(e.k)?"lb, one dumbbell":e.m==="db"?"lb per hand":"",l=S.settings.stacks[e.m]?"":btn("goStack","Edit to match the machine","",null,"link");return u||l?`<p class="sub">${u}${u&&l?" · ":""}${l}</p>`:""})()}`;
 }
 function setRow(e,i,lab){
  const x=dx(e),t=x.done[i];
@@ -354,9 +357,10 @@ function cardioCard(preset){
 }
 function itemHTML(i){return i.cardio?cardioCard(i.mode):i.superset?superCard(i.superset):exCard(i)}
 function logView(){
- if(summary){return`<section class="card"><h2>Day ${summary.day} saved</h2><p class="sub">Targets for next time:</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
+ if(summary){return`<section class="card"><h2>Day ${summary.day} saved</h2><p class="sub">Targets for next time:</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${summary.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
  const items=DAYS[S.day].items,wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
- const finish=btn("finish","Finish and save Day "+S.day,"",null,"wide primary");
+ const noteBox=`<section class="card"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
+ const finish=noteBox+btn("finish","Finish and save Day "+S.day,"",null,"wide primary");
  if(!wiz)return items.map(itemHTML).join("")+finish+(stackMsg?`<p role="status">${stackMsg}</p>`:"");
  const n=Math.min(S.wiz,items.length-1);
  return`<div><strong>Calibration: step ${n+1} of ${items.length}</strong><p class="sub">Day 1 sets your starting weights. ${btn("all","Show all at once","",null,"link")}</p></div>${itemHTML(items[n])}
@@ -372,6 +376,22 @@ function chart(pts,u){
  ${pts.map((p,i)=>`<g data-a="pt" data-t="${date(p.at)}: ${p.v} ${u}"><circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--series)" stroke="var(--card)" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(p.v)}" r="14" fill="transparent"/><title>${date(p.at)}: ${p.v} ${u}</title></g>`).join("")}
  <text x="40" y="${H-4}" font-size="12" fill="var(--dim)">${date(pts[0].at)}</text>${pts.length>1?`<text x="${W-4}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--dim)">${date(pts[pts.length-1].at)}</text>`:""}</svg>`;
 }
+function workoutText(s){
+ const L=[`Day ${s.day} · ${DAYS[s.day].tag} · ${date(s.at)}`];
+ if(s.cardio){const m=MODES[s.cardio.mode];L.push(m.alt?`${m.n} · ${s.cardio.mins} min`:`Treadmill · ${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%`)}
+ for(const[k,x]of Object.entries(s.ex)){const e=ALL[k];if(!e||!x.sets.length)continue;let t;
+  if(e.time)t=x.sets.map(q=>q.r+" s").join(", ");
+  else{const g=[];x.sets.forEach(q=>{const l=g[g.length-1];if(l&&l.w===q.w)l.r.push(q.r);else g.push({w:q.w,r:[q.r]})});
+   t=g.map(q=>q.w==null?q.r.join(", ")+" reps":`${q.w} lb × ${q.r.join(", ")}`).join("; ")}
+  L.push(`${e.name}${e.side?" (each side)":""}: ${t}`)}
+ if(s.note)L.push("","Note: "+s.note);
+ L.push("","3rd Floor Workout Plan");return L.join("\n")}
+async function shareWorkout(id,btnEl){
+ const s=S.sessions[id];if(!s)return;const text=workoutText(s),title=`Day ${s.day} workout`;
+ const flash=m=>{const o=btnEl.textContent;btnEl.textContent=m;setTimeout(()=>{if(btnEl.isConnected)btnEl.textContent=o},1800)};
+ if(navigator.share){try{await navigator.share({title,text});return}catch(e){if(e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(text);flash("Copied")}catch(e){const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();flash(ok?"Copied":"Copy failed")}
+}
 function histView(){
  const ss=live();
  if(!ss.length)return'<section class="card"><h2>No workouts yet</h2><p>Finish a day and it shows up here with your progress on each machine.</p></section>';
@@ -382,7 +402,8 @@ function histView(){
  ${pts.length?chart(pts,u)+`<p class="sub" id="tip">Latest: ${pts[pts.length-1].v} ${u}. ${e.m&&M[e.m].assist?"Assistance weight, so lower is stronger. ":""}Tap a point for its date.</p>`:'<p class="sub">Nothing logged for this exercise yet.</p>'}</section>
  ${ss.map(s=>`<section class="card"><h2>Day ${s.day} · ${date(s.at)}</h2>${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
  ${Object.entries(s.ex).map(([k,x])=>`<div class="line"><span>${ALL[k].name}</span><span class="sub">${x.sets.map(t=>(t.w==null?"":t.w+"×")+t.r+(ALL[k].time?"s":"")).join(", ")}</span></div>`).join("")}
- ${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</section>`).join("")}`;
+ ${s.note&&editNote!==s.id?`<p class="notetext">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="3" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
+ <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
 }
 function setupView(){
  return`<section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the yellow flash.</p></section>
@@ -400,6 +421,7 @@ function morph(a,b){
   for(const at of Array.from(x.attributes))if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
   for(const at of Array.from(y.attributes))if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
   if(isIn){if(oldV!==y.getAttribute("value"))x.value=y.getAttribute("value")??""}
+  else if(x.nodeName==="TEXTAREA"){const n=y.textContent;if(x.defaultValue!==n){x.defaultValue=n;x.value=n}}
   else morph(x,y);
   if(x.nodeName==="SELECT")x.value=y.value;
  });
@@ -449,10 +471,10 @@ function finish(){
  const c=d.cardio?.done?d.cardio:null;
  if(!Object.keys(ex).length&&!c){stackMsg="Nothing to save yet. Check off a set or log the treadmill first.";return}
  const now=Date.now(),id="s_"+now,day=S.day;
- S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,ex,cardio:c});
+ S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,ex,cardio:c,note:d.note});
  const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,`<strong>${n.w} lb</strong> ${badge(e,n)}`]});
  delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;S.day=day%4+1;resetDrafts();
- summary={day,next:S.day,lines};scrollTo(0,0);
+ summary={day,next:S.day,lines,id};scrollTo(0,0);
 }
 async function exportBackup(){
  const file=new File([JSON.stringify({sessions:S.sessions,settings:S.settings})],"3rd-floor-workout-backup.json",{type:"application/json"});
@@ -500,6 +522,8 @@ document.addEventListener("click",ev=>{
  else if(a==="swapOpen"){swapOpen=swapOpen===b.dataset.s?null:b.dataset.s}
  else if(a==="swap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{});if(o===sl.split(":")[1])delete sw[sl];else sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();swapOpen=null;zoom=null;applySwaps();resetDrafts()}
  else if(a==="export"){exportBackup();return}
+ else if(a==="share"){shareWorkout(b.dataset.id,b);return}
+ else if(a==="editNote"){editNote=editNote===b.dataset.id?null:b.dataset.id;render();tick();if(editNote)document.getElementById("note-"+editNote)?.focus();return}
  else if(a==="fillStack"){const g=x=>+document.getElementById(x+"-"+m).value,st=g("fs"),sp=g("fp"),ct=Math.round(g("fc")),msg=document.getElementById("fm-"+m);
   if(!(st>=0)||!(sp>0)||!(ct>=2&&ct<=60)){msg.textContent="Enter a start, a step above 0, and a count from 2 to 60.";return}
   const arr=Array.from({length:ct},(_,i)=>+(st+i*sp).toFixed(2));document.getElementById("st-"+m).value=arr.join(", ");msg.textContent=`Filled ${ct} weights, ${arr[0]} to ${arr[ct-1]}. Tap Save weights to keep them.`;return}
@@ -508,6 +532,10 @@ document.addEventListener("click",ev=>{
   const pn=zopen&&document.querySelector(".zpanel");if(pn){const r=pn.getBoundingClientRect(),room=innerHeight-90;if(r.bottom>room)scrollBy(0,Math.min(r.bottom-room,th.getBoundingClientRect().top-12))}}}
  else if(anchor&&anchor.sel){const el=document.querySelector(anchor.sel);if(el)scrollBy(0,el.getBoundingClientRect().top-anchor.top)}
 });
+document.addEventListener("input",ev=>{const t=ev.target,k=t.dataset?.note;if(!k)return;
+ if(k==="draft")draft().note=t.value.slice(0,1000);
+ else if(S.sessions[k]){S.sessions[k].note=t.value.slice(0,1000);S.sessions[k].updatedAt=Date.now()}
+ save()});
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="prog"){progKey=ev.target.value;render()}
  if(ev.target.id==="imp"){
