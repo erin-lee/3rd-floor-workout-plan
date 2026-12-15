@@ -93,8 +93,9 @@ html{overflow-anchor:none}
 .zoom{display:block;width:100%;min-height:0;padding:6px;margin:10px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px}
 .zoom img{display:block;width:100%;max-height:60vh;object-fit:contain}
 .zoom span{display:block;font-size:12px;color:#59626d;margin-top:4px}
-.how{margin:10px 0 0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:center}
-.how img{display:block;max-width:100%;max-height:260px;margin:0 auto;object-fit:contain}
+.zclose{display:block;width:100%;margin:8px 0 0;min-height:40px;background:#fff;border:1px solid var(--line);border-radius:10px;font:600 13px/1.2 inherit;color:#59626d}
+.how{margin:10px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:center}
+.how img{display:block;height:140px;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .how figcaption{font-size:12px;color:#59626d;margin-top:4px}
 .tips{margin:8px 0 0;padding:10px 12px;background:var(--bg);border-left:4px solid var(--pin);border-radius:0 8px 8px 0}
 .tips h4{margin:0;font:700 18px/1.1 var(--disp);text-transform:uppercase}
@@ -106,7 +107,7 @@ html{overflow-anchor:none}
 .muscles .pri{border-color:#d0453a;font-weight:700}
 .muscles .pri i{font-style:normal;font-size:10px;font-weight:700;color:#d0453a;text-transform:uppercase;margin-left:3px}
 .mbox{display:flex;gap:10px;align-items:center;margin:10px 0 0}
-.mbox img{flex:none;width:64px;height:auto;max-height:86px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
+.mbox img{flex:none;width:64px;max-height:86px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
 .mbox .muscles{margin:0}
 .setupmach{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .setupmach img{flex:none;width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
@@ -184,7 +185,8 @@ const TIPS={"legpress": ["Keep your lower back and hips flat against the pad the
 const MUSCLES={"pallof": ["Obliques", "Transverse Abdominis", "Core"], "legpress": ["Quadriceps*", "Glutes", "Hamstrings"], "chest": ["Pectorals*", "Anterior Deltoids", "Triceps"], "row": ["Latissimus Dorsi*", "Rhomboids", "Trapezius", "Biceps"], "legcurl": ["Hamstrings*", "Gastrocnemius (Calves)"], "smith": ["Quadriceps", "Glutes*", "Adductors", "Core"], "legext": ["Quadriceps (isolated)"], "rdl": ["Hamstrings", "Glutes", "Lower Back (Erector Spinae)"], "knees": ["Rectus Abdominis", "Hip Flexors"], "facepull": ["Rear Deltoids", "Upper Trapezius", "Rotator Cuff"], "chinup": ["Latissimus Dorsi", "Biceps", "Upper Back"], "incline": ["Upper Pectorals", "Anterior Deltoids", "Triceps"], "pecfly": ["Pectoralis Major (Chest)"], "reardelt": ["Posterior Deltoids", "Rhomboids", "Mid-Trapezius"], "curl": ["Biceps Brachii", "Brachialis"], "pushdown": ["Triceps Brachii"], "lunge": ["Quadriceps", "Glutes", "Hamstrings"], "dip": ["Lower Pectorals", "Triceps", "Anterior Deltoids"], "cablerow": ["Latissimus Dorsi", "Rhomboids", "Biceps"], "lateral": ["Lateral Deltoids (Shoulders)"], "plank": ["Entire Core", "Rectus Abdominis", "Obliques", "Transverse Abdominis", "Deep Core"]};
 const chips=a=>a?`<p class="muscles"><b>Works</b>${a.map(m=>m.endsWith("*")?`<span class="pri">${m.slice(0,-1)} <i>primary</i></span>`:`<span>${m}</span>`).join("")}</p>`:"";
 const MIMG={"legpress":"legpress","pallof": "pallof", "chest": "chest", "row": "row", "legcurl": "legcurl", "smith": "smith", "legext": "legext", "rdl": "rdl", "knees": "knees", "facepull": "facepull", "chinup": "chinup", "incline": "incline", "pecfly": "pecfly", "reardelt": "reardelt", "curl": "curl", "pushdown": "pushdown", "lunge": "lunge", "dip": "dip", "cablerow": "cablerow", "lateral": "lateral", "plank": "plank"};
-const mbox=(list,img)=>list?`<div class="mbox">${img?`<img src="muscles/${img}.jpg" alt="" width="64" loading="lazy">`:""}${chips(list)}</div>`:"";
+const IMGD={"muscles/row": [212, 238], "muscles/facepull": [202, 204], "muscles/incline": [200, 206], "muscles/rdl": [220, 228], "muscles/cablerow": [214, 236], "muscles/reardelt": [204, 206], "muscles/legpress": [220, 232], "muscles/chinup": [202, 206], "muscles/plank": [208, 250], "muscles/legext": [220, 208], "muscles/chest": [208, 238], "muscles/curl": [198, 206], "muscles/pallof": [204, 238], "muscles/legcurl": [220, 258], "muscles/lunge": [188, 282], "muscles/smith": [210, 234], "muscles/lateral": [208, 242], "muscles/knees": [184, 216], "muscles/dip": [208, 240], "muscles/pecfly": [200, 206], "muscles/pushdown": [194, 212], "how/row": [250, 256], "how/facepull": [228, 208], "how/incline": [228, 206], "how/rdl": [162, 234], "how/cablerow": [270, 264], "how/reardelt": [210, 206], "how/legpress": [280, 226], "how/chinup": [188, 208], "how/legext": [234, 206], "how/chest": [234, 262], "how/curl": [290, 206], "how/pallof": [290, 272], "how/legcurl": [270, 260], "how/lunge": [218, 260], "how/smith": [256, 244], "how/lateral": [278, 278], "how/knees": [216, 208], "how/dip": [232, 270], "how/pecfly": [200, 206], "how/pushdown": [206, 202]};
+const mbox=(list,img)=>list?`<div class="mbox">${img?`<img src="muscles/${img}.jpg" alt="" width="64" height="${Math.min(86,Math.round(64*IMGD["muscles/"+img][1]/IMGD["muscles/"+img][0]))}">`:""}${chips(list)}</div>`:"";
 const tipList=a=>`<ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`;
 const pic=p=>p&&PIC[p]?{src:"img/"+PIC[p][0]+".jpg",alt:PIC[p][1]}:null;
 const defs=d=>DAYS[d].items.flatMap(i=>i.cardio?[]:i.superset||[i]);
@@ -318,7 +320,7 @@ function foot(e){
 function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
  return`<button class="mach" data-a="zoom" data-k="${e.k}" aria-expanded="${zoom===e.k}" aria-label="${zoom===e.k?"Hide":"Show"} photo: ${p.alt}"><img src="${p.src}" alt="" width="76" height="76" loading="lazy"></button>`}
 function zoomPanel(e){const p=pic(EXPIC[e.k]);if(!p||zoom!==e.k)return"";
- return`<button class="zoom" data-a="zoom" data-k="${e.k}" aria-label="Hide photo"><img src="${p.src}" alt="${p.alt}"><span>${p.alt}. Tap to close.</span></button>${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}"><figcaption>How it looks</figcaption></figure>`:""}${TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}`}
+ return`<div class="zpanel">${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}" width="${IMGD["how/"+e.k][0]}" height="${IMGD["how/"+e.k][1]}"></figure>`:""}${TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}<button class="zclose" data-a="zoom" data-k="${e.k}">Close</button></div>`}
 const scheme=e=>`${e.sets} × ${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}${e.time?" s":""}${e.side?" / side":""}`;
 let swapOpen=null;
 const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list||dx(e).done.some(Boolean))return"";
@@ -387,13 +389,30 @@ function setupView(){
  <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb. Type them separated by spaces or commas, or use Fill for an even step.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="setupmach"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]?"":' <span class="sub">(placeholder)</span>'}</label>${(()=>{const p=pic(STACKPIC[k]);return p?`<img src="${p.src}" alt="${p.alt}" loading="lazy">`:""})()}</div><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="text" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">${(()=>{const a=stackOf(k),st=a.length>1?+(a[1]-a[0]).toFixed(2):"";return`<div class="fill"><label>Start<input class="field" id="fs-${k}" inputmode="decimal" value="${a[0]??""}"></label><label>Step<input class="field" id="fp-${k}" inputmode="decimal" value="${st}"></label><label>Count<input class="field" id="fc-${k}" inputmode="numeric" value="${a.length||""}"></label>${btn("fillStack","Fill",`data-m="${k}"`)}</div><p class="sub" id="fm-${k}" role="status"></p>`})()}${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
  <section class="card"><h2>Backup</h2><div class="seg">${btn("export","Save a backup file")}<label for="imp">Restore from a backup:</label><input type="file" id="imp" accept=".json,application/json"></div></section>`;
 }
+/* Update the page in place so unchanged parts (photos, diagrams, typed text, scroll positions) are never rebuilt. */
+function morph(a,b){
+ const ac=Array.from(a.childNodes),bc=Array.from(b.childNodes);
+ bc.forEach((y,i)=>{const x=ac[i];
+  if(!x){a.appendChild(y.cloneNode(true));return}
+  if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){a.replaceChild(y.cloneNode(true),x);return}
+  if(y.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
+  const isIn=x.nodeName==="INPUT",oldV=isIn?x.getAttribute("value"):null;
+  for(const at of Array.from(x.attributes))if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
+  for(const at of Array.from(y.attributes))if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+  if(isIn){if(oldV!==y.getAttribute("value"))x.value=y.getAttribute("value")??""}
+  else morph(x,y);
+  if(x.nodeName==="SELECT")x.value=y.value;
+ });
+ for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i]);
+}
+function patch(el,html){const t=document.createElement("template");t.innerHTML=html;morph(el,t.content)}
 function render(){
  applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]);
  document.getElementById("days").innerHTML=[1,2,3,4].map(d=>btn("day","Day "+d+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("");
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
  document.getElementById("days").style.display=view==="log"?"":"none";
- document.getElementById("main").innerHTML=view==="log"?logView():view==="hist"?histView():setupView();
+ patch(document.getElementById("main"),view==="log"?logView():view==="hist"?histView():setupView());
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
   if(p&&p[1]===s?.dataset.w)el.scrollLeft=p[0];else if(s)el.scrollLeft=s.offsetLeft-el.offsetLeft-el.clientWidth/2+27});
  scrollTo(0,y);save();
@@ -444,6 +463,8 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("[data-a]");if(!b)return;
  const{a,k,i,v,w,n,d,f,m,id}=b.dataset,e=k&&defs(S.day).find(x=>x.k===k);
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
+ const KEEP=!["view","day","wiz","goStack","finish","closeSum","swap","cswap","del","zoom"].includes(a);
+ const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
  if(a==="view"){view=v;summary=null;scrollTo(0,0)}
  else if(a==="day"){zoom=null;S.day=+n;summary=null;S.wiz=0;hold=null}
@@ -483,7 +504,9 @@ document.addEventListener("click",ev=>{
   if(!(st>=0)||!(sp>0)||!(ct>=2&&ct<=60)){msg.textContent="Enter a start, a step above 0, and a count from 2 to 60.";return}
   const arr=Array.from({length:ct},(_,i)=>+(st+i*sp).toFixed(2));document.getElementById("st-"+m).value=arr.join(", ");msg.textContent=`Filled ${ct} weights, ${arr[0]} to ${arr[ct-1]}. Tap Save weights to keep them.`;return}
  render();tick();
- if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);if(th){const want=zopen?12:Math.max(12,zy);scrollBy(0,th.getBoundingClientRect().top-want)}}
+ if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);if(th){scrollBy(0,th.getBoundingClientRect().top-(zopen?zy:Math.max(12,zy)));
+  const pn=zopen&&document.querySelector(".zpanel");if(pn){const r=pn.getBoundingClientRect(),room=innerHeight-90;if(r.bottom>room)scrollBy(0,Math.min(r.bottom-room,th.getBoundingClientRect().top-12))}}}
+ else if(anchor&&anchor.sel){const el=document.querySelector(anchor.sel);if(el)scrollBy(0,el.getBoundingClientRect().top-anchor.top)}
 });
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="prog"){progKey=ev.target.value;render()}
@@ -497,7 +520,12 @@ document.addEventListener("change",async ev=>{
  }
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-load();render();setInterval(tick,250);
+function startDay(){
+ const live1=d=>{const dr=S.drafts[d];return dr&&(Object.values(dr.ex||{}).some(x=>x.done?.some(Boolean))||dr.cardio?.done)};
+ if(live1(S.day))return S.day;
+ for(const d of [1,2,3,4])if(live1(d))return d;
+ const last=live()[0];return last?last.day%4+1:S.day}
+load();{const d=startDay();if(d!==S.day){S.day=d;S.wiz=0}}render();setInterval(tick,250);
 navigator.storage?.persist?.().catch(()=>{});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
