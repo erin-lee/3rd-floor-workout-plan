@@ -82,13 +82,25 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .mach img{width:100%;height:100%;object-fit:contain;display:block}
 .mach::after{content:"+";position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/18px var(--body);text-align:center}
 .mach[aria-expanded=true]::after{content:"\2212"}
+html{overflow-anchor:none}
 .zoom{display:block;width:100%;min-height:0;padding:6px;margin:10px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px}
 .zoom img{display:block;width:100%;max-height:60vh;object-fit:contain}
 .zoom span{display:block;font-size:12px;color:#59626d;margin-top:4px}
+.how{margin:10px 0 0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:center}
+.how img{display:block;max-width:100%;max-height:260px;margin:0 auto;object-fit:contain}
+.how figcaption{font-size:12px;color:#59626d;margin-top:4px}
 .tips{margin:8px 0 0;padding:10px 12px;background:var(--bg);border-left:4px solid var(--pin);border-radius:0 8px 8px 0}
 .tips h4{margin:0;font:700 18px/1.1 var(--disp);text-transform:uppercase}
 .tips ul{margin:6px 0 0;padding-left:18px}
 .tips li{font-size:14px;margin:3px 0}
+.muscles{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+.muscles b{font-size:12px;font-weight:500;color:var(--dim);align-self:center;margin-right:2px}
+.muscles span{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.muscles .pri{border-color:#d0453a;font-weight:700}
+.muscles .pri i{font-style:normal;font-size:10px;font-weight:700;color:#d0453a;text-transform:uppercase;margin-left:3px}
+.mbox{display:flex;gap:10px;align-items:center;margin:10px 0 0}
+.mbox img{flex:none;width:64px;height:auto;max-height:86px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
+.mbox .muscles{margin:0}
 .setupmach{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .setupmach img{flex:none;width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
 </style>
@@ -129,7 +141,7 @@ const M={
 const E=(k,name,station,m,sets,lo,hi,note,x)=>Object.assign({k,name,station,m,sets,lo,hi,note},x);
 const HS="Hammer Strength",LF="Life Fitness Dual Pulley",TM={cardio:true};
 const DAYS={
-1:{tag:"Baseline",items:[Object.assign({mode:"steady"},TM),
+1:{tag:"Full body",items:[Object.assign({mode:"steady"},TM),
  E("legpress","Seated Leg Press",HS+" Leg Press","legpress",3,10,12,"Feet shoulder-width. Find the weight where rep 12 feels like 7/10."),
  E("chest","Chest Press",HS+" Multi-Press","multipress",3,10,12,"Set the seat so handles align with mid-chest."),
  E("row","Seated Low Row",HS+" Seated Row","row",3,10,12,"Chest on the pad, squeeze shoulder blades."),
@@ -159,8 +171,13 @@ const DAYS={
 };
 const PIC={smith:["smith-machine","Smith machine"],pulley:["dual-pulley","Dual adjustable pulley"],chest:["multi-press","Multi-press machine"],legpress:["leg-press","Seated leg press"],row:["seated-row","Seated row"],legcurl:["leg-curl","Seated leg curl"],pec:["pec-fly-rear-delt","Pec fly / rear delt machine"],assist:["assisted-dip-chin","Assisted dip / chin-up machine"],legext:["leg-extension","Leg extension machine"],dumbbells:["dumbbell-rack","Dumbbell rack"],barbells:["barbell-rack","Fixed barbell rack (EZ curl bar)"],bench:["adjustable-bench","Adjustable weight bench"]};
 const EXPIC={smith:"smith",pallof:"pulley",facepull:"pulley",pushdown:"pulley",cablerow:"pulley",chest:"chest",legpress:"legpress",row:"row",legcurl:"legcurl",pecfly:"pec",reardelt:"pec",chinup:"assist",dip:"assist",knees:"assist",legext:"legext",rdl:"dumbbells",lunge:"dumbbells",lateral:"dumbbells",incline:"bench",curl:"barbells"};
+const HOW=new Set(["cablerow", "chest", "chinup", "curl", "dip", "facepull", "incline", "knees", "lateral", "legcurl", "legext", "legpress", "lunge", "pallof", "pecfly", "pushdown", "rdl", "reardelt", "row", "smith"]);
 const STACKPIC={legpress:"legpress",multipress:"chest",row:"row",legcurl:"legcurl",pec:"pec",assist:"assist",cable:"pulley",smith:"smith",legext:"legext",db:"dumbbells",ez:"barbells"};
 const TIPS={"legpress": ["Keep your lower back and hips flat against the pad the whole rep.", "Stop just short of locking your knees.", "Keep your knees tracking over your toes, not caving in."], "chest": ["Set the seat so the handles sit at mid-chest.", "Keep your shoulder blades pinched back against the pad.", "Press without shrugging, and control the weight on the way back."], "row": ["Keep your chest on the pad so your back does the work, not a lean.", "Lead with your elbows and squeeze your shoulder blades together.", "Return slowly until your arms are straight, without rounding forward."], "legcurl": ["Line your knees up with the machine's pivot point.", "Curl smoothly and take 2–3 seconds to return.", "Keep your hips down and don't let them lift off the seat."], "legext": ["Line your knees up with the pivot and rest the pad on your lower shin.", "Pause briefly at the top without snapping your knees straight.", "Lower under control, with no bouncing."], "pec": ["Keep a slight bend in your elbows and bring your hands together in an arc.", "For rear delts, face the pad and pull out and back, not up.", "Keep your shoulders down and away from your ears."], "assist": ["More pin weight means more help, so move the pin down as you get stronger.", "Start each rep from a full hang with your shoulders pulled down.", "On dips, stay upright for triceps and lean forward a little for chest."], "pulley": ["Set the pulley height first, then step back so the cable has tension.", "On the Pallof press, keep your hips and shoulders square as the cable pulls you.", "Keep your ribs down and avoid arching your lower back."], "smith": ["Place your feet slightly forward of the bar and sit back into your hips.", "Know how to rotate the bar onto the safety catches before you load it.", "Keep your heels down and your knees tracking over your toes."], "dumbbells": ["Romanian deadlift: hinge at the hips with soft knees and a flat back.", "Reverse lunge: step back, keep your torso upright and the front knee steady.", "Lateral raise: go only to shoulder height, with a light weight."], "barbells": ["Keep your elbows pinned at your sides.", "Don't swing your back to lift the bar.", "Keep your wrists straight."], "bench": ["Set the bench to about 30°.", "Lower the dumbbells to chest level with control.", "Keep your feet planted and your wrists straight."]};
+const MUSCLES={"pallof": ["Obliques", "Transverse Abdominis", "Core"], "legpress": ["Quadriceps*", "Glutes", "Hamstrings"], "chest": ["Pectorals*", "Anterior Deltoids", "Triceps"], "row": ["Latissimus Dorsi*", "Rhomboids", "Trapezius", "Biceps"], "legcurl": ["Hamstrings*", "Gastrocnemius (Calves)"], "smith": ["Quadriceps", "Glutes*", "Adductors", "Core"], "legext": ["Quadriceps (isolated)"], "rdl": ["Hamstrings", "Glutes", "Lower Back (Erector Spinae)"], "knees": ["Rectus Abdominis", "Hip Flexors"], "facepull": ["Rear Deltoids", "Upper Trapezius", "Rotator Cuff"], "chinup": ["Latissimus Dorsi", "Biceps", "Upper Back"], "incline": ["Upper Pectorals", "Anterior Deltoids", "Triceps"], "pecfly": ["Pectoralis Major (Chest)"], "reardelt": ["Posterior Deltoids", "Rhomboids", "Mid-Trapezius"], "curl": ["Biceps Brachii", "Brachialis"], "pushdown": ["Triceps Brachii"], "lunge": ["Quadriceps", "Glutes", "Hamstrings"], "dip": ["Lower Pectorals", "Triceps", "Anterior Deltoids"], "cablerow": ["Latissimus Dorsi", "Rhomboids", "Biceps"], "lateral": ["Lateral Deltoids (Shoulders)"], "plank": ["Entire Core", "Rectus Abdominis", "Obliques", "Transverse Abdominis", "Deep Core"]};
+const chips=a=>a?`<p class="muscles"><b>Works</b>${a.map(m=>m.endsWith("*")?`<span class="pri">${m.slice(0,-1)} <i>primary</i></span>`:`<span>${m}</span>`).join("")}</p>`:"";
+const MIMG={"legpress":"legpress","pallof": "pallof", "chest": "chest", "row": "row", "legcurl": "legcurl", "smith": "smith", "legext": "legext", "rdl": "rdl", "knees": "knees", "facepull": "facepull", "chinup": "chinup", "incline": "incline", "pecfly": "pecfly", "reardelt": "reardelt", "curl": "curl", "pushdown": "pushdown", "lunge": "lunge", "dip": "dip", "cablerow": "cablerow", "lateral": "lateral", "plank": "plank"};
+const mbox=(list,img)=>list?`<div class="mbox">${img?`<img src="muscles/${img}.jpg" alt="" width="64" loading="lazy">`:""}${chips(list)}</div>`:"";
 const tipList=a=>`<ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`;
 const pic=p=>p&&PIC[p]?{src:"img/"+PIC[p][0]+".jpg",alt:PIC[p][1]}:null;
 const defs=d=>DAYS[d].items.flatMap(i=>i.cardio?[]:i.superset||[i]);
@@ -175,7 +192,7 @@ const MODES={steady:{n:"Steady pace",speed:3.5,incline:8,mins:15},incline:{n:"In
 /* ---------- storage ---------- */
 const KEY="third-floor-workout-v1";
 let S={sessions:{},settings:{stacks:{},rest:75,updatedAt:0},drafts:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false};
-let zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
+let zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 function cleanSession(s){
  if(!s||!/^s_\w+$/.test(s.id)||!DAYS[s.day])return null;
@@ -277,13 +294,13 @@ function foot(e){
 function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
  return`<button class="mach" data-a="zoom" data-k="${e.k}" aria-expanded="${zoom===e.k}" aria-label="${zoom===e.k?"Hide":"Show"} photo: ${p.alt}"><img src="${p.src}" alt="" width="76" height="76" loading="lazy"></button>`}
 function zoomPanel(e){const p=pic(EXPIC[e.k]);if(!p||zoom!==e.k)return"";
- return`<button class="zoom" data-a="zoom" data-k="${e.k}" aria-label="Hide photo"><img src="${p.src}" alt="${p.alt}"><span>${p.alt}. Tap to close.</span></button>${TIPS[EXPIC[e.k]]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[EXPIC[e.k]])}</div>`:""}`}
+ return`<button class="zoom" data-a="zoom" data-k="${e.k}" aria-label="Hide photo"><img src="${p.src}" alt="${p.alt}"><span>${p.alt}. Tap to close.</span></button>${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}"><figcaption>How it looks</figcaption></figure>`:""}${TIPS[EXPIC[e.k]]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[EXPIC[e.k]])}</div>`:""}`}
 const scheme=e=>`${e.sets} × ${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}${e.time?" s":""}${e.side?" / side":""}`;
 function exCard(e){
- return`<section class="card"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)}</div>${zoomPanel(e)}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
+ return`<section class="card"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${zoomPanel(e)}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
 function superCard([a,b]){
- const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${zoomPanel(e)}${head(e)}`;
+ const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${zoomPanel(e)}${head(e)}`;
  return`<section class="card"><h2>Superset: curls + pushdowns</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${half(a,"A")}${half(b,"B")}
  ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 style="margin-top:12px">A. Curls</h3>${foot(a)}<h3 style="margin-top:12px">B. Pushdowns</h3>${foot(b)}</section>`;
 }
@@ -397,7 +414,7 @@ document.addEventListener("click",ev=>{
  if(a==="view"){view=v;summary=null;scrollTo(0,0)}
  else if(a==="day"){zoom=null;S.day=+n;summary=null;S.wiz=0;hold=null}
  else if(a==="pin")dx(e).w=+w;
- else if(a==="zoom")zoom=zoom===k?null:k;
+ else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
  else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k)))startRest()}}
  else if(a==="hold"){hold={e,i:+i,day:S.day,end:Date.now()+dx(e).reps[i]*1000};S.restEnd=0;awake();tick();return}
@@ -426,6 +443,7 @@ document.addEventListener("click",ev=>{
  else if(a==="del"){if(confirmDel===id){Object.assign(S.sessions[id],{deleted:true,updatedAt:Date.now()});confirmDel=null;resetDrafts()}else confirmDel=id}
  else if(a==="export"){exportBackup();return}
  render();tick();
+ if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);if(th){const want=zopen?12:Math.max(12,zy);scrollBy(0,th.getBoundingClientRect().top-want)}}
 });
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="prog"){progKey=ev.target.value;render()}
