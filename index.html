@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#f2b705">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="3rd Floor">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -86,6 +88,10 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .equip img{display:block;width:100%;height:auto;aspect-ratio:240/181}
 .equip figcaption{font-size:12px;line-height:1.2;color:#59626d;padding:2px 0 4px}
 .card{scroll-margin-top:12px}
+.setup{display:flex;align-items:center;gap:8px;margin:8px 0 10px}.setup label{font-size:13px;color:var(--dim);white-space:nowrap}.setup .field{margin:0;min-height:40px}
+.xnote{margin-top:8px}.xnote .field{margin:0;min-height:40px}
+.banner{border-left:6px solid var(--pin)}
+.hs{display:block;font-size:12px;color:var(--dim);font-weight:400}
 .pulse{animation:pulse 1.2s ease-out}
 @keyframes pulse{0%{box-shadow:0 0 0 4px var(--pin)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
 #olbtn{position:absolute;left:12px;bottom:100%;margin-bottom:10px;min-height:40px;padding:0 16px;border-radius:99px;background:#d9480f;color:#fff;border-color:#d9480f;font-weight:700;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -301,8 +307,14 @@ function hubCard(){
  <p class="sub">About ${g[cur].min} minutes.${lock?" Finish this session to change the focus.":""}</p></section>`;
 }
 const mkAlt=(a,o)=>Object.assign({k:a.k,name:a.name,station:a.station,m:a.m,sets:o.sets,lo:o.lo,hi:o.hi,note:a.note,orig:o.k},a.side?{side:true}:{},o.warm?{warm:true}:{},a.own||{});
-function applySwaps(){const sw=S.settings.swaps||{};[1,2,3,4].forEach(d=>{const sub=x=>{const a=ALTBY[sw[d+":"+x.k]];return a?mkAlt(a,x):x};
- DAYS[d].items=BASE[d].map(it=>it.cardio?((c=>CALT[d]?.includes(c)?Object.assign({},it,{mode:c}):it)(sw[d+":cardio"]??CALT[d]?.[0])):it.superset?Object.assign({},it,{superset:it.superset.map(sub)}):sub(it))});[5,6,7].forEach(d=>{const g=HF[d],f=g[S.hf?.[d]]||g[Object.keys(g)[0]];DAYS[d].items=f.k.map(k=>hx(k,f.o))})}
+const FRESH=12*36e5,DAY=864e5;
+const deloadOn=()=>{const d=S.settings.deload;return!!d&&Date.now()<d.end};
+const lighter=e=>e.sets>2?Object.assign({},e,{sets:Math.max(2,Math.ceil(e.sets/2)),fullSets:e.sets}):e;
+const todaySwaps=d=>{const dr=S.drafts[d];return dr&&dr.swaps&&Date.now()-(dr.swapAt||0)<FRESH?dr.swaps:{}};
+function applySwaps(){[1,2,3,4].forEach(d=>{const sw=Object.assign({},S.settings.swaps||{},todaySwaps(d)),sub=x=>{const a=ALTBY[sw[d+":"+x.k]];return a?mkAlt(a,x):x};
+ DAYS[d].items=BASE[d].map(it=>it.cardio?((c=>CALT[d]?.includes(c)?Object.assign({},it,{mode:c}):it)(sw[d+":cardio"]??CALT[d]?.[0])):it.superset?Object.assign({},it,{superset:it.superset.map(sub)}):sub(it))});
+ [5,6,7].forEach(d=>{const g=HF[d],f=g[S.hf?.[d]]||g[Object.keys(g)[0]];DAYS[d].items=f.k.map(k=>hx(k,f.o))});
+ if(deloadOn())[1,2,3,4,5,6,7].forEach(d=>{DAYS[d].items=DAYS[d].items.map(it=>it.cardio?it:it.superset?Object.assign({},it,{superset:it.superset.map(lighter)}):lighter(it))})}
 const PHASES={
  steady:[["Brisk walk warm-up",300],["Steady jog or incline walk (RPE 6)",480],["Cool-down",120]],
  incline:[["Incline walk, 3.0–3.5 mph at 6–8%",300]],
@@ -327,12 +339,14 @@ let editNote=null,zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 function cleanSession(s){
  if(!s||!/^s_\w+$/.test(s.id)||!DAYS[s.day])return null;
- const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,note:typeof s.note==="string"?s.note.slice(0,1000):"",focus:HF[s.day]&&HF[s.day][s.focus]?s.focus:"",ex:{},cardio:null};
- for(const k in s.ex||{}){if(!ALL[k])continue;const x=s.ex[k];o.ex[k]={clean:x.clean!==false,rpe:x.rpe==null?null:num(x.rpe),sets:(Array.isArray(x.sets)?x.sets:[]).slice(0,10).map(t=>({w:t.w==null?null:num(t.w),r:num(t.r)}))}}
+ const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,deload:!!s.deload,note:typeof s.note==="string"?s.note.slice(0,1000):"",focus:HF[s.day]&&HF[s.day][s.focus]?s.focus:"",ex:{},cardio:null};
+ for(const k in s.ex||{}){if(!ALL[k])continue;const x=s.ex[k];o.ex[k]={clean:x.clean!==false,rpe:x.rpe==null?null:num(x.rpe),note:typeof x.note==='string'?x.note.slice(0,300):'',from:ALL[x.from]&&x.from!==k?x.from:null,sets:(Array.isArray(x.sets)?x.sets:[]).slice(0,10).map(t=>({w:t.w==null?null:num(t.w),r:num(t.r)}))}}
  const c=s.cardio;if(c&&MODES[c.mode])o.cardio={mode:c.mode,speed:num(c.speed),incline:num(c.incline),mins:num(c.mins),rpe:c.rpe==null?null:num(c.rpe)};
  return o;
 }
-function cleanSettings(s){const o={stacks:{},rest:[60,75,90].includes(+s?.rest)?+s.rest:75,updatedAt:num(s?.updatedAt)};
+function cleanSettings(s){const o={stacks:{},rest:[60,75,90].includes(+s?.rest)?+s.rest:75,awake:s?.awake!==false,updatedAt:num(s?.updatedAt)};
+ o.seats={};for(const k in s?.seats||{})if(ALL[k]&&typeof s.seats[k]==='string'&&s.seats[k].trim())o.seats[k]=s.seats[k].slice(0,60);
+ o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
  for(const k in s?.stacks||{})if(M[k]&&Array.isArray(s.stacks[k])){const a=[...new Set(s.stacks[k].map(Number).filter(x=>Number.isFinite(x)&&x>=0))].sort((a,b)=>a-b);if(a.length>1)o.stacks[k]=a}
  o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
@@ -353,7 +367,7 @@ function judge(e,day,x){
  let dir="hold";
  if(!def.warm){
   const effortOk=day===1?(x.rpe!=null&&x.rpe<=7):(x.rpe==null||x.rpe<=8);
-  if(x.sets.length>=def.sets&&harder&&x.sets.every(t=>t.r>=def.hi)&&x.clean&&effortOk)dir="up";
+  if(x.sets.length>=(def.fullSets??def.sets)&&harder&&x.sets.every(t=>t.r>=def.hi)&&x.clean&&effortOk)dir="up";
   else if(atW.some(t=>t.r<def.lo))dir="down";
  }
  if(!e.m)return{dir,w:null};
@@ -362,8 +376,9 @@ function judge(e,day,x){
  if(step&&j===i)return{dir:"hold",w:a[i],end:dir};
  return{dir,w:a[j],from:w,help};
 }
+function deloadW(e,n){const a=stackOf(e.m),help=M[e.m].assist,i=nearest(a,n.from??n.w);return a[help?Math.min(a.length-1,i+1):Math.max(0,i-1)]}
 function nextFor(e){
- const s=live().find(s=>s.ex[e.k]?.sets.length);
+ const s=live().find(s=>!s.deload&&s.ex[e.k]?.sets.length);
  return s?judge(e,s.day,s.ex[e.k]):null;
 }
 function badge(e,j){
@@ -383,11 +398,11 @@ function dx(e){
  const d=draft();
  if(!d.ex[e.k]){
   const n=nextFor(e);
-  d.ex[e.k]={w:e.m?stackOf(e.m)[nearest(stackOf(e.m),n?n.w:M[e.m].start)]:null,reps:range(0,e.sets-1,1).map(i=>(n?.dir==="hold"&&live().find(s=>s.ex[e.k]?.sets.length).ex[e.k].sets[i]?.r)||e.lo),done:Array(e.sets).fill(null),clean:true,rpe:null};
+  d.ex[e.k]={w:e.m?stackOf(e.m)[nearest(stackOf(e.m),n?(deloadOn()?deloadW(e,n):n.w):M[e.m].start)]:null,reps:range(0,e.sets-1,1).map(i=>(n?.dir==="hold"&&live().find(s=>!s.deload&&s.ex[e.k]?.sets.length).ex[e.k].sets[i]?.r)||e.lo),done:Array(e.sets).fill(null),clean:true,rpe:null,note:""};
  }
  return d.ex[e.k];
 }
-function logged(x){return{clean:x.clean,rpe:x.rpe,sets:x.done.map((t,i)=>t&&{w:t.w,r:x.reps[i]}).filter(Boolean)}}
+function logged(x){return{clean:x.clean,rpe:x.rpe,note:(x.note||"").trim(),sets:x.done.map((t,i)=>t&&{w:t.w,r:x.reps[i]}).filter(Boolean)}}
 function cardioDraft(mode){
  const d=draft();
 if(d.cardio&&!d.cardio.done&&d.cardio.mode!==mode&&(MODES[mode].alt||MODES[d.cardio.mode].alt))d.cardio=null;
@@ -412,28 +427,34 @@ function setRow(e,i,lab){
  ${stepper("reps",`data-k="${e.k}" data-i="${i}"`,x.reps[i],unit(e))}
  ${e.time&&!t?btn("hold","▶",`data-k="${e.k}" data-i="${i}" aria-label="Start ${x.reps[i]} second hold"`,null,"check"):btn("set","✓",`data-k="${e.k}" data-i="${i}" aria-label="Set ${lab} done"`,!!t,"check")}</div>`;
 }
+const SEATLESS=["db","kb","ez"];
+const seatBox=e=>!e.m||SEATLESS.includes(e.m)||isHome(e.k)?"":`<div class="setup"><label for="seat-${e.k}">Seat &amp; setup</label><input class="field" id="seat-${e.k}" data-seat="${e.k}" maxlength="60" placeholder="e.g. seat 5, back pad 3" value="${esc(S.settings.seats?.[e.k]||"")}"></div>`;
+const lastNote=k=>live().find(s=>s.ex[k]?.note)?.ex[k].note;
+const exNote=e=>{const ln=lastNote(e.k);return`<div class="xnote"><input class="field" id="xn-${e.k}" data-xnote="${e.k}" maxlength="300" placeholder="Note for this exercise" aria-label="Note for ${esc(e.name)}" value="${esc(dx(e).note||"")}">${ln?`<p class="sub">Last time: ${esc(ln)}</p>`:""}</div>`};
 function head(e){
  const n=nextFor(e),x=dx(e);
- return`<div class="target">${e.m?`<span class="big">${n?n.w+" lb":"Find it"}</span>`:`<span class="big">${e.lo}–${e.hi} ${unit(e)}</span>`}${n?badge(e,n):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}`;
+ return`<div class="target">${e.m?`<span class="big">${n?(deloadOn()?deloadW(e,n):n.w)+" lb":"Find it"}</span>`:`<span class="big">${e.lo}–${e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
 }
-function foot(e){if(e.norest)return"";
+function foot(e){const nb=exNote(e);if(e.norest)return nb;
  const x=dx(e),l=logged(x);
  const j=l.sets.length>=e.sets?judge(e,S.day,l):null;
  return`<div class="seg">Form ${btn("clean","Clean",`data-k="${e.k}" data-v="1"`,x.clean)}${btn("clean","Broke down",`data-k="${e.k}" data-v="0"`,!x.clean)}</div>${effort("rpe",`data-k="${e.k}"`,x.rpe)}
- ${j&&j.dir==="up"?`<p><strong>${e.m?"Ready to move the pin.":"Ready to progress."}</strong> ${e.m?`Next time: ${j.w} lb.`:""}</p>`:""}
- ${S.day===1&&l.sets.length>=e.sets&&x.rpe==null?'<p class="sub">Tap your effort so Day 2 can be calibrated.</p>':""}`;
+ ${j&&j.dir==="up"&&!deloadOn()?`<p><strong>${e.m?"Ready to move the pin.":"Ready to progress."}</strong> ${e.m?`Next time: ${j.w} lb.`:""}</p>`:""}
+ ${S.day===1&&l.sets.length>=e.sets&&x.rpe==null?'<p class="sub">Tap your effort so Day 2 can be calibrated.</p>':""}${nb}`;
 }
 function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
  return`<button class="mach" data-a="zoom" data-k="${e.k}" aria-expanded="${zoom===e.k}" aria-label="${zoom===e.k?"Hide":"Show"} photo: ${p.alt}"><img src="${p.src}" alt="" width="76" height="76" loading="lazy"></button>`}
 function zoomPanel(e){const p=pic(EXPIC[e.k]);if(!p||zoom!==e.k)return"";
  return`<div class="zpanel">${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}" width="${IMGD["how/"+e.k][0]}" height="${IMGD["how/"+e.k][1]}"></figure>`:""}${TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}<button class="zclose" data-a="zoom" data-k="${e.k}">Close</button></div>`}
 const scheme=e=>`${e.sets} × ${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}${e.time?" s":""}${e.side?" / side":""}`;
-let swapOpen=null;
-const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list||dx(e).done.some(Boolean))return"";
- const slot=S.day+":"+o,open=swapOpen===slot;
- let h=`<button class="swap" data-a="swapOpen" data-s="${slot}" aria-expanded="${open}">${e.orig?"Change exercise":"Machine busy? Swap exercise"}</button>`;
+let swapOpen=null,swapKeep=false;
+const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list)return"";
+ const slot=S.day+":"+o,open=swapOpen===slot,t=todaySwaps(S.day)[slot],today=!!e.orig&&t!=null&&t!==o,locked=dx(e).done.some(Boolean);
+ const note=e.orig?`<p class="sub">${today?`Swapped for today only. Your next workout goes back to ${ALL[o].name}.`:`Your saved swap for Day ${S.day}.`}${today&&!locked?" "+btn("keepSwap","Keep this swap",`data-s="${slot}" data-o="${e.k}"`,null,"link"):""}</p>`:"";
+ if(locked)return note;
+ let h=`<button class="swap" data-a="swapOpen" data-s="${slot}" aria-expanded="${open}">${e.orig?"Change exercise":"Machine busy? Swap exercise"}</button>`+note;
  if(open){const used=defs(S.day).map(x=>x.k),ch=(e.orig?[o]:[]).concat(list).filter(k=>k!==e.k&&!used.includes(k));
-  h+=`<div class="swapopts">${ch.length?ch.map(k=>`<button data-a="swap" data-s="${slot}" data-o="${k}">${k===o?"Back to "+ALL[o].name:ALTBY[k].name}</button>`).join(""):'<p class="sub">No other options for this exercise today.</p>'}</div>`}
+  h+=`<div class="swapopts">${ch.length?ch.map(k=>`<button data-a="swap" data-s="${slot}" data-o="${k}">${k===o?"Back to "+ALL[o].name:ALTBY[k].name}</button>`).join("")+`<div class="seg">${btn("swapKeep","Keep for future workouts","",swapKeep)}</div><p class="sub">${swapKeep?"This swap becomes your default for Day "+S.day+".":"Just for today. Whatever you do is logged under the exercise you actually did."}</p>`:'<p class="sub">No other options for this exercise today.</p>'}</div>`}
  return h};
 function exCard(e){
  return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
@@ -465,8 +486,8 @@ function cardioCard(preset){
 }
 function itemHTML(i){return i.cardio?cardioCard(i.mode):i.superset?superCard(i.superset):exCard(i)}
 function logView(){
- if(summary){return`<section class="card"><h2>${dayTitle(summary.day)} saved</h2><p class="sub">Targets for next time:</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${summary.id}"`,null,"wide")}</p>${summary.day<=4?`<p>${btn("goFin","Add a home finisher (10-15 min)","",null,"wide")}</p>`:""}<p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
- const items=DAYS[S.day].items,top=S.day>=5?hubCard():'<button class="swap tiny" data-a="goTravel">Switch to a no-gear workout</button>',wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
+ if(summary){return`<section class="card"><h2>${dayTitle(summary.day)} saved</h2><p class="sub">${summary.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${summary.id}"`,null,"wide")}</p>${summary.day<=4?`<p>${btn("goFin","Add a home finisher (10-15 min)","",null,"wide")}</p>`:""}<p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
+ const items=DAYS[S.day].items,top=deloadCard()+(S.day>=5?hubCard():'<button class="swap tiny" data-a="goTravel">Switch to a no-gear workout</button>'),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
  const noteBox=`<section class="card" id="c-note"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
  const finish=noteBox+btn("finish","Finish and save "+dayTitle(S.day),'id="c-finish"',null,"wide primary");
  if(!wiz)return top+items.map(itemHTML).join("")+finish+(stackMsg?`<p role="status">${stackMsg}</p>`:"");
@@ -474,6 +495,17 @@ function logView(){
  return top+`<div><strong>Calibration: step ${n+1} of ${items.length}</strong><p class="sub">Day 1 sets your starting weights. ${btn("all","Show all at once","",null,"link")}</p></div>${itemHTML(items[n])}
  <div class="two">${btn("wiz","Back",'data-d="-1"')}${n<items.length-1?btn("wiz","Next",'data-d="1"',null,"primary"):finish}</div>${stackMsg?`<p role="status">${stackMsg}</p>`:""}`;
 }
+function blockInfo(){
+ const lastEnd=S.settings.deload?.end||0,ss=live().filter(s=>!s.deload&&s.at>lastEnd);
+ if(!ss.length||Date.now()-ss[0].at>9*DAY)return{weeks:0,n:0,start:0};
+ let start=ss[0].at,n=1;
+ for(let i=1;i<ss.length;i++){if(start-ss[i].at>9*DAY)break;start=ss[i].at;n++}
+ return{weeks:(Date.now()-start)/(7*DAY),n,start}}
+function deloadDue(){const w=S.settings.deloadWeeks??5;if(!w||deloadOn()||Date.now()<(S.settings.deloadSnooze||0))return null;const b=blockInfo();return b.weeks>=w&&b.n>=6?b:null}
+function deloadCard(){
+ if(deloadOn()){const d=S.settings.deload;return`<section class="card banner"><h2>Deload week</h2><p class="sub">Lighter targets until ${date(d.end)}: machines one notch lighter and about half the sets. These workouts will not change your normal weights.</p><div class="seg">${btn("deloadEnd","End deload early","",null,"link")}</div></section>`}
+ const b=deloadDue();if(!b)return"";
+ return`<section class="card banner"><h2>Time for a lighter week?</h2><p>You have trained about ${Math.floor(b.weeks)} weeks in a row (${b.n} workouts) since ${date(b.start)}. A deload week helps you recover and come back stronger.</p><p class="sub">For 7 days, machines drop one notch and sets are cut to about half. Your normal weights stay saved.</p><div class="seg">${btn("deloadStart","Start deload week","",null,"primary")}${btn("deloadSnooze","Remind me in a week")}</div></section>`}
 const date=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 function chart(pts,u){
  const W=320,H=120,v=pts.map(p=>p.v),lo=Math.min(...v),hi=Math.max(...v);
@@ -485,13 +517,13 @@ function chart(pts,u){
  <text x="40" y="${H-4}" font-size="12" fill="var(--dim)">${date(pts[0].at)}</text>${pts.length>1?`<text x="${W-4}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--dim)">${date(pts[pts.length-1].at)}</text>`:""}</svg>`;
 }
 function workoutText(s){
- const L=[`${s.day<=4?"Day "+s.day+" · "+DAYS[s.day].tag:sTitle(s)} · ${date(s.at)}`];
+ const L=[`${s.day<=4?"Day "+s.day+" · "+DAYS[s.day].tag:sTitle(s)} · ${date(s.at)}${s.deload?" · Deload":""}`];
  if(s.cardio){const m=MODES[s.cardio.mode];L.push(m.alt?`${m.n} · ${s.cardio.mins} min`:`Treadmill · ${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%`)}
  for(const[k,x]of Object.entries(s.ex)){const e=ALL[k];if(!e||!x.sets.length)continue;let t;
   if(e.time)t=x.sets.map(q=>q.r+" s").join(", ");
   else{const g=[];x.sets.forEach(q=>{const l=g[g.length-1];if(l&&l.w===q.w)l.r.push(q.r);else g.push({w:q.w,r:[q.r]})});
    t=g.map(q=>q.w==null?q.r.join(", ")+" reps":`${q.w} lb × ${q.r.join(", ")}`).join("; ")}
-  L.push(`${e.name}${e.side?" (each side)":""}: ${t}`)}
+  L.push(`${e.name}${e.side?" (each side)":""}: ${t}${x.from&&ALL[x.from]?` (instead of ${ALL[x.from].name})`:""}${x.note?` — ${x.note}`:""}`)}
  if(s.note)L.push("","Note: "+s.note);
  L.push("","3rd Floor Workout Plan");return L.join("\n")}
 async function shareWorkout(id,btnEl){
@@ -510,13 +542,15 @@ function histView(){
  const u=e.m?"lb":unit(e);
  return`<section class="card"><h2>Progress</h2><div class="seg">Show ${[["all","All"],["gym","Gym"],["home","Home"]].map(([k,l])=>btn("hkind",l,`data-v="${k}"`,hk===k)).join("")}</div><select class="field" id="prog" aria-label="Exercise">${opts.map(a=>`<option value="${a.k}" ${a.k===progKey?"selected":""}>${a.name}</option>`).join("")}</select>
  ${pts.length?chart(pts,u)+`<p class="sub" id="tip">Latest: ${pts[pts.length-1].v} ${u}. ${e.m&&M[e.m].assist?"Assistance weight, so lower is stronger. ":""}Tap a point for its date.</p>`:'<p class="sub">Nothing logged for this exercise yet.</p>'}</section>
- ${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${ss.map(s=>`<section class="card"><h2>${sTitle(s)} · ${date(s.at)}</h2>${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
- ${Object.entries(s.ex).map(([k,x])=>`<div class="line"><span>${ALL[k].name}</span><span class="sub">${x.sets.map(t=>(t.w==null?"":t.w+"×")+t.r+(ALL[k].time?"s":"")).join(", ")}</span></div>`).join("")}
+ ${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${ss.map(s=>`<section class="card"><h2>${sTitle(s)} · ${date(s.at)}${s.deload?" · Deload":""}</h2>${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
+ ${Object.entries(s.ex).map(([k,x])=>`<div class="line"><span>${ALL[k].name}${x.from&&ALL[x.from]?`<span class="hs">instead of ${ALL[x.from].name}</span>`:""}${x.note?`<span class="hs">${esc(x.note)}</span>`:""}</span><span class="sub">${x.sets.map(t=>(t.w==null?"":t.w+"×")+t.r+(ALL[k].time?"s":"")).join(", ")}</span></div>`).join("")}
  ${s.note&&editNote!==s.id?`<p class="notetext">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="3" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
  <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
 }
 function setupView(){
  return`<section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the yellow flash.</p></section>
+ <section class="card"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
+ <section class="card"><h2>Deload reminder</h2><div class="seg">Suggest a lighter week after ${[0,4,5,6].map(n=>btn("deloadWeeks",n?n+" weeks":"Off",`data-n="${n}"`,(S.settings.deloadWeeks??5)===n)).join("")}</div><p class="sub">Counts weeks of training in a row. A gap of more than 9 days or a deload week restarts the count.</p></section>
  <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb. Type them separated by spaces or commas, or use Fill for an even step.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="setupmach"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]||M[k].real?"":' <span class="sub">(placeholder)</span>'}</label>${(()=>{const p=pic(STACKPIC[k]);return p?`<img src="${p.src}" alt="${p.alt}" loading="lazy">`:""})()}</div><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="text" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">${(()=>{const a=stackOf(k),st=a.length>1?+(a[1]-a[0]).toFixed(2):"";return`<div class="fill"><label>Start<input class="field" id="fs-${k}" inputmode="decimal" value="${a[0]??""}"></label><label>Step<input class="field" id="fp-${k}" inputmode="decimal" value="${st}"></label><label>Count<input class="field" id="fc-${k}" inputmode="numeric" value="${a.length||""}"></label>${btn("fillStack","Fill",`data-m="${k}"`)}</div><p class="sub" id="fm-${k}" role="status"></p>`})()}${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
  ${equipCard()}
  <section class="card"><h2>Backup</h2><div class="seg">${btn("export","Save a backup file")}<label for="imp">Restore from a backup:</label><input type="file" id="imp" accept=".json,application/json"></div></section>`;
@@ -549,13 +583,29 @@ function render(){
  patch(document.getElementById("main"),view==="log"?logView():view==="hist"?histView():setupView());
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
   if(p&&p[1]===s?.dataset.w)el.scrollLeft=p[0];else if(s)el.scrollLeft=s.offsetLeft-el.offsetLeft-el.clientWidth/2+27});
- scrollTo(0,y);save();
+ scrollTo(0,y);save();awake();
 }
 
 /* ---------- alerts and timers ---------- */
-let ac=null,lock=null,lastPhase=null,hold=null;
+let ac=null,lastPhase=null,hold=null;
 function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
-async function awake(){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
+/* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
+let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
+function wantAwake(){
+ if(S.settings.awake===false||document.hidden||summary)return false;
+ if(S.restEnd||hold||(S.timer&&S.timer.paused==null))return true;
+ const live=Object.values(S.drafts).some(d=>Object.values(d.ex||{}).some(x=>x.done?.some(Boolean))||d.cardio?.done);
+ return live&&Date.now()-lastTouch<45*60e3}
+async function awake(){
+ if(wlBusy||!navigator.wakeLock)return;
+ const want=wantAwake();
+ if(want===!!wl||(want&&Date.now()<wlRetry))return;
+ wlBusy=true;
+ try{
+  if(want){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}
+  else{const l=wl;wl=null;await l.release()}
+ }catch(e){wl=null;wlRetry=Date.now()+30000}
+ wlBusy=false}
 function alertNow(times=2){
  for(let i=0;i<times;i++)try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.3);o.stop(ac.currentTime+i*.3+.18)}catch(e){}
  try{navigator.vibrate?.([200,100,200])}catch(e){}
@@ -614,15 +664,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")olClose(true)});
 /* ---------- actions ---------- */
 function finish(){
  const d=draft(),ex={};
- defs(S.day).forEach(e=>{if(d.ex[e.k]){const l=logged(d.ex[e.k]);if(l.sets.length)ex[e.k]=l}});
+ defs(S.day).forEach(e=>{if(d.ex[e.k]){const l=logged(d.ex[e.k]);if(l.sets.length){if(e.orig)l.from=e.orig;ex[e.k]=l}}});
  const c=d.cardio?.done?d.cardio:null;
  if(!Object.keys(ex).length&&!c){stackMsg=S.day>=5?"Nothing to save yet. Check off a set first.":"Nothing to save yet. Check off a set or log the treadmill first.";return}
  const now=Date.now(),id="s_"+now,day=S.day;
- S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,ex,cardio:c,note:d.note,focus:S.hf?.[day]});
- const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,`<strong>${n.w} lb</strong> ${badge(e,n)}`]});
+ S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn(),ex,cardio:c,note:d.note,focus:S.hf?.[day]});
+ const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n)}`:"Pick a weight next time"]});
  delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;if(day<=4)S.day=day%4+1;resetDrafts();
  const g=live().find(q=>q.day<=4);
- summary={day,next:day<=4?S.day:(g?g.day%4+1:1),lines,id};scrollTo(0,0);
+ summary={day,next:day<=4?S.day:(g?g.day%4+1:1),lines,id,deload:deloadOn()};scrollTo(0,0);
 }
 async function exportBackup(){
  const file=new File([JSON.stringify({sessions:S.sessions,settings:S.settings})],"3rd-floor-workout-backup.json",{type:"application/json"});
@@ -667,6 +717,11 @@ document.addEventListener("click",ev=>{
  else if(a==="more"){S.restEnd+=15000;tick();save();return}
  else if(a==="skip"){S.restEnd=0;tick();save();return}
  else if(a==="goStack"){view="setup";scrollTo(0,0)}
+ else if(a==="awakeOn"){S.settings.awake=S.settings.awake===false;S.settings.updatedAt=Date.now()}
+ else if(a==="deloadStart"){const now=Date.now();S.settings.deload={start:now,end:now+7*DAY};S.settings.updatedAt=now;applySwaps();resetDrafts()}
+ else if(a==="deloadEnd"){S.settings.deload={start:S.settings.deload?.start||Date.now(),end:Date.now()};S.settings.updatedAt=Date.now();applySwaps();resetDrafts()}
+ else if(a==="deloadSnooze"){S.settings.deloadSnooze=Date.now()+7*DAY;S.settings.updatedAt=Date.now()}
+ else if(a==="deloadWeeks"){S.settings.deloadWeeks=+n;S.settings.updatedAt=Date.now()}
  else if(a==="restLen"){S.settings.rest=+n;S.settings.updatedAt=Date.now()}
  else if(a==="test"){alertNow();return}
  else if(a==="saveStack"){const arr=document.getElementById("st-"+m).value.split(/[,\s]+/).filter(Boolean).map(Number);
@@ -674,8 +729,13 @@ document.addEventListener("click",ev=>{
   else{S.settings.stacks[m]=arr;S.settings=cleanSettings({...S.settings,updatedAt:Date.now()});resetDrafts();stackMsg="Saved "+M[m].n+"."}}
  else if(a==="del"){if(confirmDel===id){Object.assign(S.sessions[id],{deleted:true,updatedAt:Date.now()});confirmDel=null;resetDrafts()}else confirmDel=id}
  else if(a==="cswap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{});sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();swapOpen=null;if(S.drafts[S.day])S.drafts[S.day].cardio=null;S.timer=null;lastPhase=null;applySwaps()}
- else if(a==="swapOpen"){swapOpen=swapOpen===b.dataset.s?null:b.dataset.s}
- else if(a==="swap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{});if(o===sl.split(":")[1])delete sw[sl];else sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();swapOpen=null;zoom=null;applySwaps();resetDrafts()}
+ else if(a==="swapOpen"){swapOpen=swapOpen===b.dataset.s?null:b.dataset.s;swapKeep=false}
+ else if(a==="swap"){const sl=b.dataset.s,o=b.dataset.o,orig=sl.split(":")[1],dr=draft();
+  if(swapKeep){const sw=Object.assign({},S.settings.swaps||{});if(o===orig)delete sw[sl];else sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();if(dr.swaps)delete dr.swaps[sl]}
+  else{dr.swaps=dr.swaps||{};dr.swaps[sl]=o;dr.swapAt=Date.now()}
+  swapOpen=null;swapKeep=false;zoom=null;applySwaps();resetDrafts()}
+ else if(a==="swapKeep"){swapKeep=!swapKeep}
+ else if(a==="keepSwap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{}),dr=draft();sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();if(dr.swaps)delete dr.swaps[sl]}
  else if(a==="export"){exportBackup();return}
  else if(a==="share"){shareWorkout(b.dataset.id,b);return}
  else if(a==="editNote"){editNote=editNote===b.dataset.id?null:b.dataset.id;render();tick();if(editNote)document.getElementById("note-"+editNote)?.focus();return}
@@ -687,7 +747,10 @@ document.addEventListener("click",ev=>{
   const pn=zopen&&document.querySelector(".zpanel");if(pn){const r=pn.getBoundingClientRect(),room=innerHeight-90;if(r.bottom>room)scrollBy(0,Math.min(r.bottom-room,th.getBoundingClientRect().top-12))}}}
  else if(anchor&&anchor.sel){const el=document.querySelector(anchor.sel);if(el)scrollBy(0,el.getBoundingClientRect().top-anchor.top)}
 });
-document.addEventListener("input",ev=>{const t=ev.target,k=t.dataset?.note;if(!k)return;
+document.addEventListener("input",ev=>{const t=ev.target,D=t.dataset||{};
+ if(D.seat){const m=Object.assign({},S.settings.seats||{}),v=t.value.slice(0,60);if(v.trim())m[D.seat]=v;else delete m[D.seat];S.settings.seats=m;S.settings.updatedAt=Date.now();save();return}
+ if(D.xnote){const x=draft().ex[D.xnote];if(x){x.note=t.value.slice(0,300);save()}return}
+ const k=D.note;if(!k)return;
  if(k==="draft")draft().note=t.value.slice(0,1000);
  else if(S.sessions[k]){S.sessions[k].note=t.value.slice(0,1000);S.sessions[k].updatedAt=Date.now()}
  save()});
@@ -702,7 +765,9 @@ document.addEventListener("change",async ev=>{
   render();
  }
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();awake()});
+addEventListener("pointerdown",()=>{lastTouch=Date.now();awake()},{passive:true});
+setInterval(awake,5000);
 function startDay(){
  const live1=d=>{const dr=S.drafts[d];return dr&&(Object.values(dr.ex||{}).some(x=>x.done?.some(Boolean))||dr.cardio?.done)};
  if(live1(S.day))return S.day;
