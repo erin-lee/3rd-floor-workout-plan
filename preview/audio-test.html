@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound test</title>
+<style>body{font:18px/1.4 system-ui,sans-serif;margin:0;padding:20px;max-width:480px;margin:auto}
+button{display:block;width:100%;min-height:56px;margin:12px 0 4px;font-size:18px;font-weight:600;border-radius:12px;border:1px solid #999;background:#f2b705}
+p{margin:2px 0 14px;color:#444;font-size:15px}#info{font-size:13px;color:#555;white-space:pre-wrap;margin-top:24px}</style></head>
+<body>
+<h1>Sound test</h1>
+<p>Turn the volume up, then tap each button and note which ones you hear.</p>
+<button id="b1">1. Play a tone (audio element)</button><p>Plays like a video.</p>
+<button id="b2">2. Play a beep (Web Audio)</button><p>What the rest timer uses.</p>
+<button id="b3">3. Speak a sentence</button><p>What the coach uses.</p>
+<button id="b4">4. Tone from a video element</button><p>Same as a video on any site.</p>
+<div id="info"></div>
+<script>
+const log=t=>{info.textContent+=t+"\n"};
+const wav=(hz,sec)=>{const r=8000,n=r*sec,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+ w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+ for(let i=0;i<n;i++)b[44+i]=128+Math.round(100*Math.sin(2*Math.PI*hz*i/r));return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))};
+b1.onclick=()=>{const a=new Audio(wav(660,2));a.volume=1;a.play().then(()=>log("1: audio element started")).catch(e=>log("1: blocked: "+e.name))};
+b4.onclick=()=>{const a=document.createElement("video");a.src=wav(520,2);a.setAttribute("playsinline","");a.volume=1;a.play().then(()=>log("4: video element started")).catch(e=>log("4: blocked: "+e.name))};
+b2.onclick=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)();c.resume();const o=c.createOscillator(),g=c.createGain();g.gain.value=.8;o.frequency.value=880;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.5);log("2: Web Audio state: "+c.state)}catch(e){log("2: error "+e.name)}};
+b3.onclick=()=>{try{const u=new SpeechSynthesisUtterance("This is the audio coach. Can you hear me?");u.onstart=()=>log("3: speech started");u.onend=()=>log("3: speech ended");u.onerror=e=>log("3: speech error "+e.error);speechSynthesis.speak(u)}catch(e){log("3: error "+e.name)}};
+log("Audio session: "+(navigator.audioSession?navigator.audioSession.type:"not supported")+"\nVoices: "+(window.speechSynthesis?speechSynthesis.getVoices().length:"no speech support")+"\n"+navigator.userAgent);
+</script></body></html>
