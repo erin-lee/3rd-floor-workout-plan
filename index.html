@@ -51,6 +51,13 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .card h2{font-size:25px}
 .sub{font-size:13px;color:var(--dim);margin:3px 0 0}
+.pbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0 8px;margin:-6px 0 -2px}
+.pbar .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700}
+.pbar .row span:last-child{color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+.pbar .trk{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}
+.pbar .fill{height:100%;border-radius:99px;background:var(--series);transition:width .35s ease}
+.pbar.full .fill{background:var(--good)}
+@media (prefers-reduced-motion:reduce){.pbar .fill{transition:none}}
 .target{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0 4px}
 .big{font:700 30px/1 var(--disp);font-variant-numeric:tabular-nums}
 .badge{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;border:1.5px solid currentColor}
@@ -494,9 +501,15 @@ function cardioCard(preset){
  ${effort("tmRpe","",c.rpe)}<p style="margin:10px 0 0">${btn("tmDone",c.done?(alt?"✓ Logged":"✓ Treadmill logged"):(alt?"Log it":"Log treadmill"),"",c.done,c.done?"wide":"wide primary")}</p></section>`;
 }
 function itemHTML(i){return i.cardio?cardioCard(i.mode):i.superset?superCard(i.superset):exCard(i)}
+function progressBar(){
+ let total=0,done=0;
+ DAYS[S.day].items.forEach(it=>{if(it.cardio)return;(it.superset||[it]).forEach(e=>{total+=e.sets;done+=Math.min(e.sets,dx(e).done.filter(Boolean).length)})});
+ if(!total)return"";
+ const pct=Math.round(done/total*100),full=done>=total;
+ return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="row"><span>${full?"All sets done. Add a note and finish.":"Sets completed"}</span><span>${done} of ${total}</span></div><div class="trk"><div class="fill" style="width:${pct}%"></div></div></div>`}
 function logView(){
  if(summary){return`<section class="card"><h2>${dayTitle(summary.day)} saved</h2><p class="sub">${summary.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${summary.id}"`,null,"wide")}</p>${summary.day<=4?`<p>${btn("goFin","Add a home finisher (10-15 min)","",null,"wide")}</p>`:""}<p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
- const items=DAYS[S.day].items,top=deloadCard()+(S.day>=5?hubCard():'<button class="swap tiny" data-a="goTravel">Switch to a no-gear workout</button>'),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
+ const items=DAYS[S.day].items,top=progressBar()+deloadCard()+(S.day>=5?hubCard():'<button class="swap tiny" data-a="goTravel">Switch to a no-gear workout</button>'),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
  const noteBox=`<section class="card" id="c-note"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
  const finish=noteBox+btn("finish","Finish and save "+dayTitle(S.day),'id="c-finish"',null,"wide primary");
  if(!wiz)return top+items.map(itemHTML).join("")+finish+(stackMsg?`<p role="status">${stackMsg}</p>`:"");
