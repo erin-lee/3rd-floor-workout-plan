@@ -158,6 +158,14 @@ html{overflow-anchor:none}
 .setupmach{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .setupmach img{flex:none;width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
 </style>
+<style>
+.coach{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.coach button{min-height:44px;font-weight:700}
+.coach .go{background:var(--pin);border-color:var(--pin);color:var(--on-pin)}
+.coach .cstat{flex:1 1 100%;margin:0;font-size:14px;min-height:58px}
+.coach .cstat b{display:block;font:700 19px/1.1 var(--disp);text-transform:uppercase}
+.coach .cstat span{color:var(--dim)}
+</style>
 <main class="wrap" id="main"><div class="card">Loading your log…</div></main>
 <style>
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -348,7 +356,7 @@ function cleanSettings(s){const o={stacks:{},rest:[60,75,90].includes(+s?.rest)?
  o.seats={};for(const k in s?.seats||{})if(ALL[k]&&typeof s.seats[k]==='string'&&s.seats[k].trim())o.seats[k]=s.seats[k].slice(0,60);
  o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
  for(const k in s?.stacks||{})if(M[k]&&Array.isArray(s.stacks[k])){const a=[...new Set(s.stacks[k].map(Number).filter(x=>Number.isFinite(x)&&x>=0))].sort((a,b)=>a-b);if(a.length>1)o.stacks[k]=a}
- o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}return o}
+ o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("Saved on this phone")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
 function load(hot){let d=hot;if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d)Object.assign(S,d)}
@@ -457,7 +465,7 @@ const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list)return"";
   h+=`<div class="swapopts">${ch.length?ch.map(k=>`<button data-a="swap" data-s="${slot}" data-o="${k}">${k===o?"Back to "+ALL[o].name:ALTBY[k].name}</button>`).join("")+`<div class="seg">${btn("swapKeep","Keep for future workouts","",swapKeep)}</div><p class="sub">${swapKeep?"This swap becomes your default for Day "+S.day+".":"Just for today. Whatever you do is logged under the exercise you actually did."}</p>`:'<p class="sub">No other options for this exercise today.</p>'}</div>`}
  return h};
 function exCard(e){
- return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
+ return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
 function superCard([a,b]){
  const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
@@ -550,6 +558,7 @@ function histView(){
 function setupView(){
  return`<section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the yellow flash.</p></section>
  <section class="card"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
+ ${coachSetup()}
  <section class="card"><h2>Deload reminder</h2><div class="seg">Suggest a lighter week after ${[0,4,5,6].map(n=>btn("deloadWeeks",n?n+" weeks":"Off",`data-n="${n}"`,(S.settings.deloadWeeks??5)===n)).join("")}</div><p class="sub">Counts weeks of training in a row. A gap of more than 9 days or a deload week restarts the count.</p></section>
  <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb. Type them separated by spaces or commas, or use Fill for an even step.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="setupmach"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]||M[k].real?"":' <span class="sub">(placeholder)</span>'}</label>${(()=>{const p=pic(STACKPIC[k]);return p?`<img src="${p.src}" alt="${p.alt}" loading="lazy">`:""})()}</div><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="text" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">${(()=>{const a=stackOf(k),st=a.length>1?+(a[1]-a[0]).toFixed(2):"";return`<div class="fill"><label>Start<input class="field" id="fs-${k}" inputmode="decimal" value="${a[0]??""}"></label><label>Step<input class="field" id="fp-${k}" inputmode="decimal" value="${st}"></label><label>Count<input class="field" id="fc-${k}" inputmode="numeric" value="${a.length||""}"></label>${btn("fillStack","Fill",`data-m="${k}"`)}</div><p class="sub" id="fm-${k}" role="status"></p>`})()}${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
  ${equipCard()}
@@ -587,13 +596,13 @@ function render(){
 }
 
 /* ---------- alerts and timers ---------- */
-let ac=null,lastPhase=null,hold=null;
+let ac=null,lastPhase=null,hold=null,coach=null,coachE=null,coachId=0;
 function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 /* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
 function wantAwake(){
  if(S.settings.awake===false||document.hidden||summary)return false;
- if(S.restEnd||hold||(S.timer&&S.timer.paused==null))return true;
+ if(S.restEnd||hold||coach||(S.timer&&S.timer.paused==null))return true;
  const live=Object.values(S.drafts).some(d=>Object.values(d.ex||{}).some(x=>x.done?.some(Boolean))||d.cardio?.done);
  return live&&Date.now()-lastTouch<45*60e3}
 async function awake(){
@@ -625,6 +634,128 @@ function tick(){
   if(S.timer.day===S.day&&view==="log"){const k=document.getElementById("clock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("phase").textContent=p?p.name:"Finished";document.querySelectorAll("#bd li").forEach(li=>li.classList.toggle("on",!!p&&p.i>=+li.dataset.a&&p.i<=+li.dataset.b))}}
   if(!p){S.timer=null;lastPhase=null;save();render()}}
 }
+
+/* ---------- audio coach (Day 1) ----------
+   Tap Coach on an exercise: the phone speaks the setup, the muscles you're working and the form tips,
+   counts you in, then paces a set with form cues and encouragement. Uses the phone's built-in voice. */
+const canSpeak=()=>"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+function cleanCoach(c){return{voice:typeof c?.voice==="string"?c.voice.slice(0,200):"",rate:[.85,1,1.15].includes(+c?.rate)?+c.rate:1,pace:[3,4,5].includes(+c?.pace)?+c.pace:4}}
+const CS=()=>cleanCoach(S.settings.coach);
+const CALM="Pick a weight you can control for every rep.";
+const CPLAN={
+ legpress:{setup:["Sit back with your head and hips flat against the pad.","Put your feet shoulder-width apart in the middle of the platform.","Pick a weight where your last rep feels like seven out of ten."],
+  muscles:"This works mainly your quadriceps, the front of your thighs. Your glutes and hamstrings help.",
+  cues:["Hips flat on the pad.","Knees over your toes.","Don't lock out your knees.","Push through your whole foot."]},
+ chest:{setup:["Set the seat so the handles sit level with the middle of your chest.","Sit back, pinch your shoulder blades together against the pad, and grip the handles.",CALM],
+  muscles:"This works mainly your chest. Your front shoulders and triceps help.",from:1,
+  cues:["Shoulder blades stay pinned.","Don't shrug.","Press smoothly.","Control the way back."]},
+ row:{setup:["Adjust the seat so you can reach the handles with your arms straight and your chest on the pad.","Sit tall and grip the handles.",CALM],
+  muscles:"This works mainly your lats, the big muscles of your mid back. Your upper back and biceps help.",
+  cues:["Chest stays on the pad.","Lead with your elbows.","Squeeze your shoulder blades.","Slow on the way back."]},
+ legcurl:{setup:["Adjust the seat so your knees line up with the machine's pivot point.","Set the pad against your lower calves and keep the thigh pad snug.",CALM],
+  muscles:"This works mainly your hamstrings, the back of your thighs. Your calves help.",from:1,
+  cues:["Hips stay down.","Smooth curl.","Take three seconds to return.","Squeeze at the end of the curl."]},
+ pallof:{setup:["Set the cable at chest height and stand side-on to the stack, feet shoulder-width apart.","Hold the handle at your chest with both hands and step out until the cable is tight.","Start light. The cable will try to twist you."],
+  muscles:"This works your core, mainly your obliques and deep abdominals. They fight the cable trying to twist you.",from:1,
+  cues:["Hips and shoulders square.","Ribs down.","Press straight out.","Don't let it twist you."]}};
+const GEN=["Smooth and controlled.","Keep your form tight.","Breathe out on the effort.","Nice and steady."];
+const PRAISE=["You've got this.","Strong. Keep it smooth.","That's it. Stay controlled.","Looking good. Keep going."];
+const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+const joinNames=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const spoken=m=>m.replace(/\*$/,"").replace(/\s*\(.*?\)/g,"").toLowerCase();
+function coachPlan(e){
+ const c=CPLAN[e.k]||{},ms=MUSCLES[e.k]||[];
+ return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN}}
+const coachable=e=>S.day===1&&!e.cardio&&!e.time&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
+function coachInner(e){
+ const x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,c=coach&&coach.k===e.k?coach:null;
+ if(c){const rep=c.total?" · rep "+c.rep+" of "+c.total:"";
+  return btn("coachStop","■ Stop",`data-k="${e.k}"`,null,"go")+(c.phase==="brief"&&c.mode==="set"?btn("coachSkip","Skip to set",`data-k="${e.k}"`):"")
+   +`<p class="cstat" aria-live="off"><b>${esc(c.stage+(c.side?" · "+c.side:"")+rep)}</b><span>${esc(c.warn||c.cap)}</span></p>`}
+ return(si<0?btn("coach","▶ Replay tips",`data-k="${e.k}" data-m="tips"`,null,"go"):btn("coach","▶ Coach set "+(si+1)+" of "+n,`data-k="${e.k}" data-m="set"`,null,"go")+btn("coach","Tips only",`data-k="${e.k}" data-m="tips"`))
+  +`<p class="cstat"><span>Spoken setup, muscles and form tips, then a set paced at about ${CS().pace} seconds a rep.</span></p>`}
+const coachPanel=e=>S.day===1&&canSpeak()&&coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
+function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
+function coachSetup(){
+ if(!canSpeak())return`<section class="card"><h2>Audio coach</h2><p class="sub">This browser can't speak. Open the app in Safari or Chrome to use the audio coach.</p></section>`;
+ const c=CS(),vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Day 1, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up and your ringer on.</p>
+ <div class="seg"><label for="coachVoice">Voice</label></div><select class="field" id="coachVoice"><option value="">Phone default</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===c.voice?" selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>
+ <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
+ <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
+ <div class="seg">${btn("cTest","Test the voice")}</div><p class="sub" id="ctestmsg" role="status"></p></section>`}
+function speak(text){return new Promise(res=>{
+ const c=coach;if(!c){res(false);return}
+ c.cap=text;coachUI();
+ let done=false,tm=0;
+ const fin=ok=>{if(done)return;done=true;clearTimeout(tm);c.rs=c.rs.filter(f=>f!==fin);res(ok)};
+ tm=setTimeout(()=>fin(true),2500+text.length*110);
+ c.rs.push(fin);
+ const u=new SpeechSynthesisUtterance(text),cs=CS(),v=speechSynthesis.getVoices().find(v=>v.voiceURI===cs.voice);
+ if(v){u.voice=v;u.lang=v.lang}else u.lang=navigator.language||"en-US";
+ u.rate=cs.rate;u.onstart=()=>{c.heard=true;c.warn=""};u.onend=()=>fin(true);u.onerror=e=>{if(e&&e.error&&e.error!=="canceled"&&e.error!=="interrupted"){c.warn="The phone refused to speak ("+e.error+"). Open the app in Safari or Chrome instead of inside Claude.";coachUI()}fin(false)};c.us.push(u);
+ setTimeout(()=>{if(coach===c&&!c.heard&&!c.warn){c.warn="No sound started. Check that your ringer is on and volume is up. If it stays silent, open the app in Safari or Chrome instead of inside Claude.";coachUI()}},2200);
+ try{speechSynthesis.speak(u)}catch(err){fin(false)}
+})}
+const nap=ms=>new Promise(r=>{const c=coach;if(!c)return r(false);c.nap=r;setTimeout(()=>{if(c.nap===r)c.nap=null;r(coach===c)},ms)});
+function cue(t,force){if(!coach||(!force&&speechSynthesis.speaking))return;speak(t)}
+function cueMap(reps,cues){
+ const m={},put=(r,t,f)=>{if(r>=1&&r<=reps&&!m[r])m[r]={t,f}};
+ put(1,"Go. Smooth and controlled.",1);put(reps,"Last rep. Finish strong.",1);
+ if(reps>=6){put(reps-2,"Three to go. Stay tight.",1);put(Math.ceil(reps/2),"Halfway. "+pr(),1)}
+ let j=0;for(let r=3;r<reps-2&&j<cues.length;r+=2)if(!m[r])put(r,cues[j++]);
+ return m}
+function coachStop(){
+ const c=coach;if(!c)return;coach=null;
+ try{speechSynthesis.cancel()}catch(err){}
+ c.nap?.(false);[...c.rs].forEach(f=>f(false));coachUI();awake()}
+function coachSkip(){if(!coach||coach.phase!=="brief")return;coach.skip=true;try{speechSynthesis.cancel()}catch(err){}[...coach.rs].forEach(f=>f(true))}
+async function coachTest(){coachStop();const id=++coachId,c=coach={id,k:"",rs:[],us:[],phase:"test",stage:"",cap:""},m=document.getElementById("ctestmsg");
+ if(m)m.textContent="Speaking…";
+ await speak("Audio coach ready. Setup, muscles, form tips and encouragement, one exercise at a time.");
+ if(m)m.textContent=c.heard?"The voice started. If you couldn't hear it, turn the volume up.":(c.warn||"No sound started. Check that your ringer is on and volume is up. If it stays silent, open the app in Safari or Chrome instead of inside Claude.");
+ if(coach&&coach.id===id)coach=null}
+const briefed=new Set();
+async function runCoach(e,mode){
+ if(!e||!canSpeak()||!coachable(e))return;
+ coachStop();
+ const id=++coachId,x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,P=coachPlan(e),cs=CS();
+ if(si<0)mode="tips";
+ coachE=e;coach={id,k:e.k,mode,phase:"brief",stage:"Setup",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
+ awake();coachUI();
+ const alive=()=>!!coach&&coach.id===id;
+ const say=async t=>{if(!alive())return false;await speak(t);return alive()};
+ const part=async(stage,list)=>{if(!alive())return false;if(coach.skip||!list.length)return true;coach.stage=stage;coachUI();
+  for(const t of list){if(!alive())return false;if(coach.skip)break;if(!await say(t))return false}return alive()};
+ const end=()=>{if(alive()){coach=null;coachUI();awake()}};
+ const full=mode==="tips"||!briefed.has(e.k);
+ if(full){
+  if(!await part("Setup",P.setup))return;
+  if(!await part("Muscles",P.muscles?[P.muscles]:[]))return;
+  if(!await part("Form tips",P.tips.length?["Form tips."].concat(P.tips):[]))return;
+  briefed.add(e.k);
+ }else if(!await say("Set "+(si+1)+" of "+n+". Same setup. Let's go."))return;
+ if(mode==="tips"){await say("That's the rundown. Tap Coach set when you're ready.");return end()}
+ coach.skip=false;coach.phase="set";coach.stage="Set "+(si+1)+" of "+n;coachUI();
+ const reps=Math.max(1,x.reps[si]||e.lo),T=cs.pace*1000;
+ const count=async()=>{for(const w of["Three","Two","One"]){if(!await say(w))return false;if(!await nap(450))return false}return true};
+ const block=async()=>{
+  const ev=cueMap(reps,P.cues),t0=Date.now();let last=0;coach.total=reps;
+  while(alive()){
+   const el=Date.now()-t0;if(el>=reps*T)break;
+   const rep=Math.floor(el/T)+1;
+   if(rep!==last){last=rep;coach.rep=rep;coachUI();const c=ev[rep];if(c)cue(c.t,c.f)}
+   await nap(80)}
+  return alive()};
+ for(let r=0;r<(e.side?2:1);r++){
+  coach.side=e.side?(r?"Other side":"First side"):"";coach.rep=0;coach.total=0;coachUI();
+  if(r){if(!await say("Switch sides. Get in position."))return;if(!await nap(4000))return}
+  else if(!await say("Get in position."+(e.side?" First side.":"")))return;
+  if(!await count())return;
+  if(!await block())return}
+ coach.side="";coach.total=0;coachUI();
+ await say("Set done. Nice work. Log your set, then rest.");
+ end()}
 
 /* ---------- outline sidebar ---------- */
 const inWiz=()=>S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
@@ -683,6 +814,11 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("[data-a]");if(!b)return;
  const{a,k,i,v,w,n,d,f,m,id}=b.dataset,e=k&&defs(S.day).find(x=>x.k===k);
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
+ if(a==="coach"){runCoach(e,b.dataset.m);return}
+ if(a==="coachStop"){coachStop();return}
+ if(a==="coachSkip"){coachSkip();return}
+ if(a==="cTest"){coachTest();return}
+ if(coach&&["view","day","wiz","all","finish","swap","cswap","goFin","goTravel","hmode","set","hold","tmGo","olGo"].includes(a))coachStop();
  const KEEP=!["view","day","wiz","goStack","finish","closeSum","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
  const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
@@ -723,6 +859,8 @@ document.addEventListener("click",ev=>{
  else if(a==="deloadSnooze"){S.settings.deloadSnooze=Date.now()+7*DAY;S.settings.updatedAt=Date.now()}
  else if(a==="deloadWeeks"){S.settings.deloadWeeks=+n;S.settings.updatedAt=Date.now()}
  else if(a==="restLen"){S.settings.rest=+n;S.settings.updatedAt=Date.now()}
+ else if(a==="cRate"){S.settings.coach=Object.assign(CS(),{rate:+n/100});S.settings.updatedAt=Date.now()}
+ else if(a==="cPace"){S.settings.coach=Object.assign(CS(),{pace:+n});S.settings.updatedAt=Date.now()}
  else if(a==="test"){alertNow();return}
  else if(a==="saveStack"){const arr=document.getElementById("st-"+m).value.split(/[,\s]+/).filter(Boolean).map(Number);
   if(arr.length<2||arr.some(x=>!Number.isFinite(x)||x<0))stackMsg=M[m].n+": enter at least two numbers, like 10, 25, 40.";
@@ -756,6 +894,7 @@ document.addEventListener("input",ev=>{const t=ev.target,D=t.dataset||{};
  save()});
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="prog"){progKey=ev.target.value;render()}
+ if(ev.target.id==="coachVoice"){S.settings.coach=Object.assign(CS(),{voice:ev.target.value});S.settings.updatedAt=Date.now();save()}
  if(ev.target.id==="imp"){
   try{const d=JSON.parse(await ev.target.files[0].text());let c=0;
    for(const k in d.sessions){const s=cleanSession(d.sessions[k]);if(s&&(!S.sessions[s.id]||s.updatedAt>S.sessions[s.id].updatedAt)){S.sessions[s.id]=s;c++}}
@@ -766,6 +905,8 @@ document.addEventListener("change",async ev=>{
  }
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();awake()});
+addEventListener("pagehide",()=>{try{speechSynthesis.cancel()}catch(e){}});
+if("speechSynthesis" in window)speechSynthesis.addEventListener?.("voiceschanged",()=>{if(view==="setup"&&!coach)render()});
 addEventListener("pointerdown",()=>{lastTouch=Date.now();awake()},{passive:true});
 setInterval(awake,5000);
 function startDay(){
