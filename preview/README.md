@@ -1,0 +1,9 @@
+# 3rd Floor Workout Plan
+
+A four-day workout log. It runs in the browser and saves to localStorage on your device. Use Setup > Backup to export or restore your data.
+
+Add it to your Home Screen to install it. After the first visit it works offline, including the machine photos. While you are logging a workout the screen stays on; turn that off in Setup > Screen.
+
+Swapping an exercise because a machine is busy is for today only by default, and the workout is logged under what you actually did. Choose "Keep for future workouts" to make a swap your default. Each machine card has a Seat & setup box that is remembered, and each exercise has a note. After about 5 weeks of training in a row the app suggests a deload week (change this in Setup).
+
+Audio coach (Days 1 and 3): each exercise has a Coach button. It speaks the setup, the muscles you are working and form tips, counts you in, then paces a set with form cues and encouragement. The voice is recorded (coach/*.mp3), so it plays like a video even with the ringer on silent and works offline. Choose the speech speed and seconds per rep in Setup > Audio coach.
