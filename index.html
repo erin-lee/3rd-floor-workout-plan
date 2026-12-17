@@ -435,7 +435,7 @@ function setRow(e,i,lab){
  ${stepper("reps",`data-k="${e.k}" data-i="${i}"`,x.reps[i],unit(e))}
  ${e.time&&!t?btn("hold","▶",`data-k="${e.k}" data-i="${i}" aria-label="Start ${x.reps[i]} second hold"`,null,"check"):btn("set","✓",`data-k="${e.k}" data-i="${i}" aria-label="Set ${lab} done"`,!!t,"check")}</div>`;
 }
-const SEATLESS=["db","kb","ez"];
+const SEATLESS=["db","kb","ez","assist"];
 const seatBox=e=>!e.m||SEATLESS.includes(e.m)||isHome(e.k)?"":`<div class="setup"><label for="seat-${e.k}">Seat &amp; setup</label><input class="field" id="seat-${e.k}" data-seat="${e.k}" maxlength="60" placeholder="e.g. seat 5, back pad 3" value="${esc(S.settings.seats?.[e.k]||"")}"></div>`;
 const lastNote=k=>live().find(s=>s.ex[k]?.note)?.ex[k].note;
 const exNote=e=>{const ln=lastNote(e.k);return`<div class="xnote"><input class="field" id="xn-${e.k}" data-xnote="${e.k}" maxlength="300" placeholder="Note for this exercise" aria-label="Note for ${esc(e.name)}" value="${esc(dx(e).note||"")}">${ln?`<p class="sub">Last time: ${esc(ln)}</p>`:""}</div>`};
