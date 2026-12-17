@@ -348,7 +348,7 @@ PHASES.core5=[].concat(...range(1,2,1).map(r=>[["Round "+r+" of 2 · Dead bugs",
 
 /* ---------- storage ---------- */
 const KEY="third-floor-workout-v1";
-let S={sessions:{},settings:{stacks:{},rest:75,updatedAt:0},drafts:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false,hf:{5:"full",6:"arms",7:"full"},hkind:"all"};
+let S={sessions:{},settings:{stacks:{},rest:75,updatedAt:0},drafts:{},redo:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false,hf:{5:"full",6:"arms",7:"full"},hkind:"all"};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let editNote=null,zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
@@ -368,6 +368,18 @@ function syncText(t){const el=document.getElementById("sync");if(el.textContent!
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("Saved on this phone")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
 function load(hot){let d=hot;if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d)Object.assign(S,d)}
 const live=()=>Object.values(S.sessions).filter(s=>!s.deleted).sort((a,b)=>b.at-a.at);
+/* A finished day keeps showing its overview for five days (unless you start it again or have already begun a new run of it). */
+const KEEP5=5*864e5;
+function doneSession(day=S.day){
+ if(day>4)return null;
+ const dr=S.drafts[day];if(dr&&(Object.values(dr.ex||{}).some(x=>x.done?.some(Boolean))||dr.cardio?.done))return null;
+ const r=(S.redo||{})[day]||0;
+ return live().find(s=>s.day===day&&s.at>r&&Date.now()-s.at<KEEP5)||null}
+function overviewOf(s){
+ const lines=Object.keys(s.ex).map(k=>ALL[k]).filter(e=>e&&e.m).map(e=>{let n=null;try{n=nextFor(e)}catch(_){}return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n)}`:"Pick a weight next time"]});
+ return{day:s.day,next:s.day%4+1,lines,id:s.id,deload:!!s.deload,at:s.at,kept:true}}
+const ovrData=()=>summary||(view==="log"&&S.day<=4?(s=>s&&overviewOf(s))(doneSession()):null);
+const ovrOn=()=>!!(summary||(S.day<=4&&doneSession()));
 
 /* ---------- progression ---------- */
 const stackOf=m=>S.settings.stacks[m]||M[m].d;
@@ -508,7 +520,8 @@ function progressBar(){
  const pct=Math.round(done/total*100),full=done>=total;
  return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="row"><span>${full?"All sets done. Add a note and finish.":"Sets completed"}</span><span>${done} of ${total}</span></div><div class="trk"><div class="fill" style="width:${pct}%"></div></div></div>`}
 function logView(){
- if(summary){return`<section class="card"><h2>${dayTitle(summary.day)} saved</h2><p class="sub">${summary.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${summary.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${summary.id}"`,null,"wide")}</p>${summary.day<=4?`<p>${btn("goFin","Add a home finisher (10-15 min)","",null,"wide")}</p>`:""}<p>${btn("closeSum",`Go to Day ${summary.next}`,"",null,"wide primary")}</p></section>`}
+ const ov=ovrData();
+ if(ov){return`<section class="card"><h2>${dayTitle(ov.day)} ${ov.kept?"done":"saved"}</h2><p class="sub">${ov.kept?"Finished "+date(ov.at)+". ":""}${ov.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${ov.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${ov.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to Day ${ov.next}`,"",null,"wide primary")}</p>${ov.kept?`<p class="sub">This stays here for 5 days. ${btn("redoDay","Start this day again","",null,"link")}</p>`:""}</section>`}
  const items=DAYS[S.day].items,top=progressBar()+deloadCard()+(S.day>=5?hubCard():'<button class="swap tiny" data-a="goTravel">Switch to a no-gear workout</button>'),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
  const noteBox=`<section class="card" id="c-note"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
  const finish=noteBox+btn("finish","Finish and save "+dayTitle(S.day),'id="c-finish"',null,"wide primary");
@@ -602,7 +615,7 @@ function render(){
  document.getElementById("days").innerHTML=[1,2,3,4].map(d=>btn("day","Day "+d+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home gym<small>session, finisher, travel</small>",'data-n="5"',S.day>=5,"homebtn");
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
  document.getElementById("days").style.display=view==="log"?"":"none";
- document.getElementById("olbtn").hidden=!(view==="log"&&!summary);
+ document.getElementById("olbtn").hidden=!(view==="log"&&!ovrOn());
  patch(document.getElementById("main"),view==="log"?logView():view==="hist"?histView():setupView());
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
   if(p&&p[1]===s?.dataset.w)el.scrollLeft=p[0];else if(s)el.scrollLeft=s.offsetLeft-el.offsetLeft-el.clientWidth/2+27});
@@ -615,7 +628,7 @@ function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioCon
 /* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
 function wantAwake(){
- if(S.settings.awake===false||document.hidden||summary)return false;
+ if(S.settings.awake===false||document.hidden||ovrOn())return false;
  if(S.restEnd||hold||coach||(S.timer&&S.timer.paused==null))return true;
  const live=Object.values(S.drafts).some(d=>Object.values(d.ex||{}).some(x=>x.done?.some(Boolean))||d.cardio?.done);
  return live&&Date.now()-lastTouch<45*60e3}
@@ -849,9 +862,9 @@ function finish(){
  const now=Date.now(),id="s_"+now,day=S.day;
  S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn(),ex,cardio:c,note:d.note,focus:S.hf?.[day]});
  const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n)}`:"Pick a weight next time"]});
- delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;if(day<=4)S.day=day%4+1;resetDrafts();
+ delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;resetDrafts();
  const g=live().find(q=>q.day<=4);
- summary={day,next:day<=4?S.day:(g?g.day%4+1:1),lines,id,deload:deloadOn()};scrollTo(0,0);
+ summary=day<=4?null:{day,next:g?g.day%4+1:1,lines,id,deload:deloadOn()};scrollTo(0,0);
 }
 async function exportBackup(){
  const file=new File([JSON.stringify({sessions:S.sessions,settings:S.settings})],"3rd-floor-workout-backup.json",{type:"application/json"});
@@ -867,7 +880,7 @@ document.addEventListener("click",ev=>{
  if(a==="coachSkip"){coachSkip();return}
  if(a==="cTest"){vox=vox||new Audio();coachTest();return}
  if(coach&&["view","day","wiz","all","finish","swap","cswap","goFin","goTravel","hmode","set","hold","tmGo","olGo"].includes(a))coachStop();
- const KEEP=!["view","day","wiz","goStack","finish","closeSum","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
+ const KEEP=!["view","day","wiz","goStack","finish","closeSum","redoDay","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
  const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
  if(a==="olOpen"){olOpen();return}
@@ -897,7 +910,8 @@ document.addEventListener("click",ev=>{
  else if(a==="wiz"){S.wiz=Math.max(0,Math.min(DAYS[1].items.length-1,S.wiz+ +d));scrollTo(0,0)}
  else if(a==="all")S.showAll=true;
  else if(a==="finish")finish();
- else if(a==="closeSum"){if(summary&&summary.day>=5)S.day=summary.next;summary=null}
+ else if(a==="closeSum"){if(summary){if(summary.day>=5)S.day=summary.next;summary=null}else if(S.day<=4){S.day=S.day%4+1;S.wiz=0}}
+ else if(a==="redoDay"){S.redo=Object.assign({},S.redo,{[S.day]:Date.now()});S.wiz=0}
  else if(a==="more"){S.restEnd+=15000;tick();save();return}
  else if(a==="skip"){S.restEnd=0;tick();save();return}
  else if(a==="goStack"){view="setup";scrollTo(0,0)}
