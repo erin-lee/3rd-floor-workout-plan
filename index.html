@@ -596,7 +596,7 @@ function render(){
 }
 
 /* ---------- alerts and timers ---------- */
-let ac=null,lastPhase=null,hold=null,coach=null,coachE=null,coachId=0;
+let ac=null,lastPhase=null,hold=null,coach=null,coachE=null,coachId=0,vox=null,CLIPS={};
 function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 /* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
@@ -674,16 +674,18 @@ function coachInner(e){
    +`<p class="cstat" aria-live="off"><b>${esc(c.stage+(c.side?" · "+c.side:"")+rep)}</b><span>${esc(c.warn||c.cap)}</span></p>`}
  return(si<0?btn("coach","▶ Replay tips",`data-k="${e.k}" data-m="tips"`,null,"go"):btn("coach","▶ Coach set "+(si+1)+" of "+n,`data-k="${e.k}" data-m="set"`,null,"go")+btn("coach","Tips only",`data-k="${e.k}" data-m="tips"`))
   +`<p class="cstat"><span>Spoken setup, muscles and form tips, then a set paced at about ${CS().pace} seconds a rep.</span></p>`}
-const coachPanel=e=>S.day===1&&canSpeak()&&coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
+const coachPanel=e=>S.day===1&&coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
 function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
 function coachSetup(){
- if(!canSpeak())return`<section class="card"><h2>Audio coach</h2><p class="sub">This browser can't speak. Open the app in Safari or Chrome to use the audio coach.</p></section>`;
- const c=CS(),vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
- return`<section class="card"><h2>Audio coach</h2><p class="sub">On Day 1, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up and your ringer on.</p>
- <div class="seg"><label for="coachVoice">Voice</label></div><select class="field" id="coachVoice"><option value="">Phone default</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===c.voice?" selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>
+  const c=CS();
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Day 1, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up.</p>
  <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
  <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
  <div class="seg">${btn("cTest","Test the voice")}</div><p class="sub" id="ctestmsg" role="status"></p></section>`}
+/* The coach plays recorded clips (coach/*.mp3) through one audio element, which iPhone plays like a video even with the ringer on silent.
+   Any sentence without a clip falls back to the phone's own speech voice. */
+fetch("coach/manifest.json").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
+const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
  c.cap=text;coachUI();
@@ -691,14 +693,21 @@ function speak(text){return new Promise(res=>{
  const fin=ok=>{if(done)return;done=true;clearTimeout(tm);c.rs=c.rs.filter(f=>f!==fin);res(ok)};
  tm=setTimeout(()=>fin(true),2500+text.length*110);
  c.rs.push(fin);
- const u=new SpeechSynthesisUtterance(text),cs=CS(),v=speechSynthesis.getVoices().find(v=>v.voiceURI===cs.voice);
+ setTimeout(()=>{if(coach===c&&!c.heard&&!c.warn){c.warn="No sound started. Check that your volume is up.";coachUI()}},2500);
+ const cs=CS(),clip=CLIPS[text];
+ if(clip&&vox){
+  vox.onplaying=()=>{c.heard=true;c.warn=""};vox.onended=()=>fin(true);vox.onerror=()=>fin(false);
+  vox.src="coach/"+clip;vox.defaultPlaybackRate=cs.rate;vox.playbackRate=cs.rate;
+  const p=vox.play();if(p&&p.catch)p.catch(e=>{if(e.name!=="AbortError"){c.warn="The phone blocked the audio ("+e.name+"). Tap Coach again.";coachUI()}fin(false)});
+  return}
+ if(!canSpeak()){fin(false);return}
+ const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().find(v=>v.voiceURI===cs.voice);
  if(v){u.voice=v;u.lang=v.lang}else u.lang=navigator.language||"en-US";
- u.rate=cs.rate;u.onstart=()=>{c.heard=true;c.warn=""};u.onend=()=>fin(true);u.onerror=e=>{if(e&&e.error&&e.error!=="canceled"&&e.error!=="interrupted"){c.warn="The phone refused to speak ("+e.error+"). Open the app in Safari or Chrome instead of inside Claude.";coachUI()}fin(false)};c.us.push(u);
- setTimeout(()=>{if(coach===c&&!c.heard&&!c.warn){c.warn="No sound started. Check that your ringer is on and volume is up. If it stays silent, open the app in Safari or Chrome instead of inside Claude.";coachUI()}},2200);
+ u.rate=cs.rate;u.onstart=()=>{c.heard=true;c.warn=""};u.onend=()=>fin(true);u.onerror=e=>{if(e&&e.error&&e.error!=="canceled"&&e.error!=="interrupted"){c.warn="The phone refused to speak ("+e.error+").";coachUI()}fin(false)};c.us.push(u);
  try{speechSynthesis.speak(u)}catch(err){fin(false)}
 })}
 const nap=ms=>new Promise(r=>{const c=coach;if(!c)return r(false);c.nap=r;setTimeout(()=>{if(c.nap===r)c.nap=null;r(coach===c)},ms)});
-function cue(t,force){if(!coach||(!force&&speechSynthesis.speaking))return;speak(t)}
+function cue(t,force){if(!coach||(!force&&voxBusy()))return;speak(t)}
 function cueMap(reps,cues){
  const m={},put=(r,t,f)=>{if(r>=1&&r<=reps&&!m[r])m[r]={t,f}};
  put(1,"Go. Smooth and controlled.",1);put(reps,"Last rep. Finish strong.",1);
@@ -708,16 +717,17 @@ function cueMap(reps,cues){
 function coachStop(){
  const c=coach;if(!c)return;coach=null;
  try{speechSynthesis.cancel()}catch(err){}
+ try{vox&&vox.pause()}catch(err){}
  c.nap?.(false);[...c.rs].forEach(f=>f(false));coachUI();awake()}
-function coachSkip(){if(!coach||coach.phase!=="brief")return;coach.skip=true;try{speechSynthesis.cancel()}catch(err){}[...coach.rs].forEach(f=>f(true))}
+function coachSkip(){if(!coach||coach.phase!=="brief")return;coach.skip=true;try{speechSynthesis.cancel()}catch(err){}try{vox&&vox.pause()}catch(err){}[...coach.rs].forEach(f=>f(true))}
 async function coachTest(){coachStop();const id=++coachId,c=coach={id,k:"",rs:[],us:[],phase:"test",stage:"",cap:""},m=document.getElementById("ctestmsg");
  if(m)m.textContent="Speaking…";
  await speak("Audio coach ready. Setup, muscles, form tips and encouragement, one exercise at a time.");
- if(m)m.textContent=c.heard?"The voice started. If you couldn't hear it, turn the volume up.":(c.warn||"No sound started. Check that your ringer is on and volume is up. If it stays silent, open the app in Safari or Chrome instead of inside Claude.");
+ if(m)m.textContent=c.heard?"The voice started. If you couldn't hear it, turn the volume up.":(c.warn||"No sound started. Check that your volume is up.");
  if(coach&&coach.id===id)coach=null}
 const briefed=new Set();
 async function runCoach(e,mode){
- if(!e||!canSpeak()||!coachable(e))return;
+ if(!e||!coachable(e))return;
  coachStop();
  const id=++coachId,x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,P=coachPlan(e),cs=CS();
  if(si<0)mode="tips";
@@ -814,10 +824,10 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("[data-a]");if(!b)return;
  const{a,k,i,v,w,n,d,f,m,id}=b.dataset,e=k&&defs(S.day).find(x=>x.k===k);
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
- if(a==="coach"){runCoach(e,b.dataset.m);return}
+ if(a==="coach"){vox=vox||new Audio();runCoach(e,b.dataset.m);return}
  if(a==="coachStop"){coachStop();return}
  if(a==="coachSkip"){coachSkip();return}
- if(a==="cTest"){coachTest();return}
+ if(a==="cTest"){vox=vox||new Audio();coachTest();return}
  if(coach&&["view","day","wiz","all","finish","swap","cswap","goFin","goTravel","hmode","set","hold","tmGo","olGo"].includes(a))coachStop();
  const KEEP=!["view","day","wiz","goStack","finish","closeSum","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
  const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
