@@ -597,18 +597,7 @@ function render(){
 
 /* ---------- alerts and timers ---------- */
 let ac=null,lastPhase=null,hold=null,coach=null,coachE=null,coachId=0;
-function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}silent(true)}
-/* iPhone mutes beeps and speech when the ringer is on silent, but plays audio like a video. A silent looping clip, started by a tap,
-   switches the page to media playback so the rest-timer beeps and the audio coach are heard. It stops when nothing is running. */
-let sil=null,silUntil=0;
-function silent(on){
- try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
- if(on){silUntil=Date.now()+1500;
-  if(!sil){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
-   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
-   sil=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));sil.loop=true;sil.setAttribute("playsinline","")}
-  const p=sil.play();if(p&&p.catch)p.catch(()=>{})}
- else if(sil&&!sil.paused)sil.pause()}
+function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 /* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
 function wantAwake(){
@@ -637,7 +626,6 @@ function tick(){
  if(S.restEnd){const left=Math.ceil((S.restEnd-Date.now())/1000);
   if(left<=0){S.restEnd=0;save();alertNow()}else document.getElementById("restT").textContent=mmss(left)}
  r.classList.toggle("on",!!S.restEnd);
- if(sil&&!sil.paused&&Date.now()>silUntil&&!coach&&!S.restEnd&&!hold&&!(S.timer&&S.timer.paused==null))silent(false);
  if(hold){const left=Math.ceil((hold.end-Date.now())/1000);
   if(left<=0){const{e,i,day}=hold;hold=null;alertNow(3);if(day===S.day){const x=dx(e);x.done[i]={w:null};if(!e.norest)startRest();render()}}
   else{const b=document.querySelector(`[data-a=hold][data-k="${hold.e.k}"][data-i="${hold.i}"]`);if(b)b.textContent=left}}
