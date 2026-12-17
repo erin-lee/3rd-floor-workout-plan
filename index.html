@@ -468,7 +468,7 @@ function exCard(e){
  return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
 function superCard([a,b]){
- const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
+ const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
  return`<section class="card" id="c-${a.k}"><h2>Superset</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${half(a,"A")}${half(b,"B")}
  ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 style="margin-top:12px">A. ${a.name}</h3>${foot(a)}<h3 style="margin-top:12px">B. ${b.name}</h3>${foot(b)}</section>`;
 }
@@ -655,6 +655,27 @@ const CPLAN={
  legcurl:{setup:["Adjust the seat so your knees line up with the machine's pivot point.","Set the pad against your lower calves and keep the thigh pad snug.",CALM],
   muscles:"This works mainly your hamstrings, the back of your thighs. Your calves help.",from:1,
   cues:["Hips stay down.","Smooth curl.","Take three seconds to return.","Squeeze at the end of the curl."]},
+ facepull:{setup:["Set the rope at about face height on the dual pulley.","Take the rope with both hands, palms facing in, and step back until the cable is tight.","Use a light weight. This is a warm-up."],
+  muscles:"This works the back of your shoulders and your upper back, plus the small rotator cuff muscles that keep your shoulders healthy.",from:1,
+  cues:["Elbows high.","Pull toward your face.","Squeeze your shoulder blades.","Don't lean back."]},
+ chinup:{setup:["Get on the platform and take hold of the chin-up handles.","More pin weight means more help, so pick a weight where every rep stays clean.","Start each rep from a full hang."],
+  muscles:"This works mainly your lats, the big muscles of your back. Your biceps and upper back help.",from:1,
+  cues:["Shoulders down.","Pull your elbows toward your ribs.","No swinging.","Chin over the bar."]},
+ incline:{setup:["Set the bench to thirty degrees.","Sit back with a dumbbell in each hand on your thighs, then bring them up to your chest.","Pick weights you can control for every rep."],
+  muscles:"This works mainly your upper chest. Your front shoulders and triceps help.",from:1,
+  cues:["Shoulder blades pinned.","Feet planted.","Press smoothly.","Control the way down."]},
+ pecfly:{setup:["Adjust the seat so the handles are level with your chest.","Sit back with your chest up and take the handles with a slight bend in your elbows.",CALM],
+  muscles:"This works your chest, mainly the pectorals.",
+  cues:["Slight bend in your elbows.","Smooth arc.","Shoulders down.","Squeeze your chest at the end."]},
+ reardelt:{setup:["Face the pad with your chest against it and the handles at shoulder height.","Take the handles with straight arms.","Use a light weight you can control."],
+  muscles:"This works the back of your shoulders. Your upper back helps.",from:1,
+  cues:["Wide arc.","Not up toward your ears.","Squeeze your shoulder blades.","Slow on the way back."]},
+ curl:{setup:["Take the fixed EZ bar with an underhand grip and stand tall.","Keep your elbows at your sides.","Pick a weight you can curl without swinging."],
+  muscles:"This works your biceps. Your forearm muscles help.",
+  cues:["Elbows pinned.","Don't swing.","Squeeze at the top.","Lower slowly."]},
+ pushdown:{setup:["Set the pulley high and attach the bar or rope.","Stand close with your elbows pinned to your sides.","Pick a weight you can push without leaning."],
+  muscles:"This works your triceps, the back of your upper arms.",from:1,
+  cues:["Elbows stay pinned.","Straight arms at the bottom.","Don't shrug.","Slow on the way up."]},
  pallof:{setup:["Set the cable at chest height and stand side-on to the stack, feet shoulder-width apart.","Hold the handle at your chest with both hands and step out until the cable is tight.","Start light. The cable will try to twist you."],
   muscles:"This works your core, mainly your obliques and deep abdominals. They fight the cable trying to twist you.",from:1,
   cues:["Hips and shoulders square.","Ribs down.","Press straight out.","Don't let it twist you."]}};
@@ -666,7 +687,8 @@ const spoken=m=>m.replace(/\*$/,"").replace(/\s*\(.*?\)/g,"").toLowerCase();
 function coachPlan(e){
  const c=CPLAN[e.k]||{},ms=MUSCLES[e.k]||[];
  return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN}}
-const coachable=e=>S.day===1&&!e.cardio&&!e.time&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
+const COACHDAYS=[1,3];
+const coachable=e=>COACHDAYS.includes(S.day)&&!e.cardio&&!e.time&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
 function coachInner(e){
  const x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,c=coach&&coach.k===e.k?coach:null;
  if(c){const rep=c.total?" · rep "+c.rep+" of "+c.total:"";
@@ -674,17 +696,18 @@ function coachInner(e){
    +`<p class="cstat" aria-live="off"><b>${esc(c.stage+(c.side?" · "+c.side:"")+rep)}</b><span>${esc(c.warn||c.cap)}</span></p>`}
  return(si<0?btn("coach","▶ Replay tips",`data-k="${e.k}" data-m="tips"`,null,"go"):btn("coach","▶ Coach set "+(si+1)+" of "+n,`data-k="${e.k}" data-m="set"`,null,"go")+btn("coach","Tips only",`data-k="${e.k}" data-m="tips"`))
   +`<p class="cstat"><span>Spoken setup, muscles and form tips, then a set paced at about ${CS().pace} seconds a rep.</span></p>`}
-const coachPanel=e=>S.day===1&&coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
+const coachPanel=e=>coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
 function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
 function coachSetup(){
   const c=CS();
- return`<section class="card"><h2>Audio coach</h2><p class="sub">On Day 1, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up.</p>
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1 and 3, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up.</p>
  <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
  <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
  <div class="seg">${btn("cTest","Test the voice")}</div><p class="sub" id="ctestmsg" role="status"></p></section>`}
 /* The coach plays recorded clips (coach/*.mp3) through one audio element, which iPhone plays like a video even with the ringer on silent.
    Any sentence without a clip falls back to the phone's own speech voice. */
-fetch("coach/manifest.json").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
+/* Change the number after v= whenever clips are added, so phones never reuse an older list. */
+fetch("coach/manifest.json?v=5").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
 const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
@@ -726,6 +749,7 @@ async function coachTest(){coachStop();const id=++coachId,c=coach={id,k:"",rs:[]
  if(m)m.textContent=c.heard?"The voice started. If you couldn't hear it, turn the volume up.":(c.warn||"No sound started. Check that your volume is up.");
  if(coach&&coach.id===id)coach=null}
 const briefed=new Set();
+const ssPos=e=>{const it=DAYS[S.day].items.find(t=>t.superset&&t.superset.some(x=>x.k===e.k));return it?(it.superset[0].k===e.k?"A":"B"):""};
 async function runCoach(e,mode){
  if(!e||!coachable(e))return;
  coachStop();
@@ -764,7 +788,7 @@ async function runCoach(e,mode){
   if(!await count())return;
   if(!await block())return}
  coach.side="";coach.total=0;coachUI();
- await say("Set done. Nice work. Log your set, then rest.");
+ await say(ssPos(e)==="A"?"Set done. Nice work. Log it, then move to the other exercise.":"Set done. Nice work. Log your set, then rest.");
  end()}
 
 /* ---------- outline sidebar ---------- */
