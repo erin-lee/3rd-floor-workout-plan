@@ -181,7 +181,7 @@ html{overflow-anchor:none}
 #rest b{font:700 34px/1 var(--disp);font-variant-numeric:tabular-nums;min-width:70px}
 #rest span{flex:1;font-size:14px;font-weight:700}
 #rest button{background:transparent;border-color:var(--on-pin);color:var(--on-pin);min-height:38px}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:0 auto}
 #tabs button{border:0;border-radius:0;min-height:52px;background:none;color:var(--dim)}
 #tabs [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--pin)}
 #flash{position:fixed;inset:0;background:var(--pin);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -190,7 +190,7 @@ html{overflow-anchor:none}
 <div id="dock">
   <button id="olbtn" data-a="olOpen" aria-controls="outline" aria-expanded="false" hidden>Outline</button>
   <div id="rest" role="timer"><b id="restT">0:00</b><span>Rest</span><button data-a="more">+15 s</button><button data-a="skip">Skip</button></div>
-  <nav id="tabs"><button data-a="view" data-v="log">Workout</button><button data-a="view" data-v="hist">History</button><button data-a="view" data-v="setup">Setup</button></nav>
+  <nav id="tabs"><button data-a="view" data-v="log">Workout</button><button data-a="view" data-v="quick">Quick add</button><button data-a="view" data-v="hist">History</button><button data-a="view" data-v="setup">Setup</button></nav>
 </div>
 <div id="flash" aria-hidden="true"></div>
 <aside id="outline" aria-label="Workout outline" aria-hidden="true"><div class="olhead"><b id="oltitle">Outline</b><button data-a="olClose" aria-label="Close outline">&#10005;</button></div><div id="olbody"></div></aside>
@@ -618,9 +618,9 @@ function patch(el,html){const t=document.createElement("template");t.innerHTML=h
 function render(){
  applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]);
- document.getElementById("days").innerHTML=[1,2,3,4].map(d=>btn("day","Day "+d+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home gym<small>session, finisher, travel</small>",'data-n="5"',S.day>=5&&S.day<=7,"homebtn")+btn("day","Quick add<small>ab workout or treadmill run, any time</small>",'data-n="8"',S.day===8,"homebtn");
- document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
- document.getElementById("days").style.display=view==="log"?"":"none";
+ document.getElementById("days").innerHTML=[1,2,3,4].map(d=>btn("day","Day "+d+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home gym<small>session, finisher, travel</small>",'data-n="5"',S.day>=5&&S.day<=7,"homebtn");
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="quick"?view==="log"&&S.day===8:b.dataset.v==="log"?view==="log"&&S.day!==8:b.dataset.v===view));
+ document.getElementById("days").style.display=view==="log"&&S.day!==8?"":"none";
  document.getElementById("olbtn").hidden=!(view==="log"&&!ovrOn()&&S.day!==8);
  patch(document.getElementById("main"),view==="log"?logView():view==="hist"?histView():setupView());
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
@@ -893,7 +893,7 @@ document.addEventListener("click",ev=>{
  if(a==="olOpen"){olOpen();return}
  if(a==="olClose"){olClose(true);return}
  if(a==="olGo"){olGo(b.dataset);return}
- if(a==="view"){view=v;summary=null;scrollTo(0,0)}
+ if(a==="view"){if(v==="quick"){if(S.day!==8)S.prevDay=S.day;S.day=8;view="log"}else{if(v==="log"&&S.day===8)S.day=S.prevDay>=1&&S.prevDay<=7?S.prevDay:1;view=v}summary=null;scrollTo(0,0)}
  else if(a==="day"){zoom=null;S.day=(+n===5&&S.day>=5&&S.day<=7)?S.day:+n;summary=null;S.wiz=0;hold=null}
  else if(a==="hmode"){zoom=null;S.day=+n;summary=null;S.wiz=0;hold=null}
  else if(a==="hfocus"){S.hf=Object.assign({},S.hf,{[S.day]:f})}
