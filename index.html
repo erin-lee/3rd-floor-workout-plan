@@ -100,7 +100,7 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips button:disabled{opacity:.5;cursor:not-allowed}
 .target{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0 4px}
-.big{font:700 30px/1 var(--disp);font-variant-numeric:tabular-nums}
+.big{font:700 20px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .badge{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;border:1.5px solid currentColor}
 .badge.up{background:var(--pin);color:var(--on-pin);border-color:var(--pin)}
 .badge.down{color:var(--warn)}
@@ -124,6 +124,8 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .wide{width:100%;min-height:52px}
 .link{background:none;border:0;padding:0;min-height:32px;text-decoration:underline;color:var(--dim);font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two.col{grid-template-columns:1fr}
+.two.col .link{justify-self:center;min-height:36px;font-size:14px;padding:0 12px}
 .clock{font:700 64px/1 var(--disp);font-variant-numeric:tabular-nums;margin:8px 0 2px}
 .line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .note{min-height:88px;padding:10px;font:inherit;resize:vertical;display:block}
@@ -282,7 +284,7 @@ body.tmlock{overflow:hidden}
 :root[data-skin] .card h2.he{font-size:17px}
 :root[data-skin] .he .hn{color:var(--pin)}
 :root[data-skin] .histcount b{font:800 24px var(--disp)}
-:root[data-skin] .big{font-size:26px;font-weight:800}
+:root[data-skin] .big{font-size:19px;font-weight:700}
 :root[data-skin] .clock{font-size:56px;font-weight:800}
 :root[data-skin] .pb-r{font-weight:800}
 :root[data-skin] .pb-segs i.on,:root[data-skin] .pb-bar b{background:var(--pin)}
@@ -565,7 +567,7 @@ function nextFor(e){
 }
 function badge(e,j){
  if(!j)return"";
- if(!e.m)return j.dir==="up"&&!e.norest?'<span class="badge up">Top of range: make it harder</span>':"";
+ if(!e.m)return j.dir==="up"&&!e.norest&&e.lo!==e.hi?'<span class="badge up">Top of range: make it harder</span>':"";
  if(j.dir==="up")return`<span class="badge up">${j.help?`↓ Less help: ${j.w} lb`:`Next notch: +${+(j.w-j.from).toFixed(2)} lb`}</span>`;
  if(j.dir==="down")return`<span class="badge down">${j.help?"More help: one notch":"Back one notch"}</span>`;
  return`<span class="badge hold">${j.end==="up"?"At the end of the stack":"Same weight"}</span>`;
@@ -616,7 +618,7 @@ const lastNote=k=>live().find(s=>s.ex[k]?.note)?.ex[k].note;
 const exNote=e=>{const ln=lastNote(e.k);return`<div class="xnote"><input class="field" id="xn-${e.k}" data-xnote="${e.k}" maxlength="300" placeholder="Note for this exercise" aria-label="Note for ${esc(e.name)}" value="${esc(dx(e).note||"")}">${ln?`<p class="sub">Last time: ${esc(ln)}</p>`:""}</div>`};
 function head(e){
  const n=nextFor(e),x=dx(e);
- return`<div class="target">${e.m?`<span class="big">${n?(deloadOn()?deloadW(e,n):n.w)+" lb":"Find it"}</span>`:`<span class="big">${e.lo}–${e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
+ return`<div class="target">${e.m?`<span class="big">${n?(deloadOn()?deloadW(e,n):n.w)+" lb":"Find it"}</span>`:`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
 }
 function foot(e){const nb=exNote(e);if(e.norest)return nb;
  const x=dx(e),l=logged(x);
@@ -650,21 +652,36 @@ function superCard([a,b]){
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function phaseAt(mode,sec){let t=0;const p=PHASES[mode];for(let i=0;i<p.length;i++){t+=p[i][1];if(sec<t)return{i,name:p[i][0],left:Math.ceil(t-sec),next:p[i+1]?.[0]}}return null}
 const elapsed=()=>S.timer?(S.timer.paused??(Date.now()-S.timer.start)/1000):0;
-let tmOpen=false,tmFin=false,tmInfo={title:"Timer"},tmDotsKey="";
+let tmOpen=false,tmFin=false,tmInfo={title:"Timer"},tmDotsKey="",holdFin=null;
 const niceCase=t=>t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase():t;
 function parseStep(n){const a=String(n).split(" · ").map(niceCase);if(a.length===2)return/^round/i.test(a[0])?{t:a[1],r:a[0]}:{t:a[0],r:a[1].charAt(0).toUpperCase()+a[1].slice(1)};return{t:niceCase(String(n)),r:""}}
 const isRest=t=>/rest|recover|cool/i.test(t);
-function roundOf(mode,i){return mode==="core15"?i>>2:mode==="interval"?(i===0?-1:(i-1)>>1):-9}
+const RND={core15:{per:4,rounds:4,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core5:{per:3,rounds:2,names:["Dead bugs","Bicycle crunches","Rest"]}};
+function roundOf(mode,i){return RND[mode]?Math.floor(i/RND[mode].per):mode==="interval"?(i===0?-1:(i-1)>>1):-9}
 function tmSync(){
- const el=document.getElementById("tm"),t=S.timer,c=t&&S.drafts[t.day]?.cardio,live=!!(t&&c&&tmOpen);
+ const el=document.getElementById("tm"),t=S.timer,c=t&&S.drafts[t.day]?.cardio,h=hold&&hold.day===S.day?hold:null,hl=!!(h&&tmOpen),live=!hl&&!!(t&&c&&tmOpen);
  if(live)tmInfo={title:MODES[c.mode]?.alt?MODES[c.mode].n:"Treadmill"};
- const show=live||(tmOpen&&tmFin);el.hidden=!show;document.body.classList.toggle("tmlock",show);
+ if(hl)tmInfo={title:"Timed set"};
+ const show=hl||live||(tmOpen&&tmFin);el.hidden=!show;document.body.classList.toggle("tmlock",show);
  if(!show)return;
  const set=(id,v)=>{const n=document.getElementById(id);if(n.textContent!==v)n.textContent=v};
- const p=live?phaseAt(c.mode,elapsed()):null,fin=!live||!p;
- set("tm-title",tmInfo.title);
+ const p=live?phaseAt(c.mode,elapsed()):null,fin=!hl&&(!live||!p);
+ set("tm-title",holdFin&&fin?holdFin.title:tmInfo.title);
  const ctl=document.querySelector(".tm-ctl"),pb=document.getElementById("tm-pause");
- if(fin){el.dataset.kind="done";el.dataset.paused="0";set("tm-kind","Complete");set("tm-name","Nice work");set("tm-round","");set("tm-clock","0:00");set("tm-left","");
+ if(hl){const e=h.e,x=dx(e),paused=h.paused!=null,left=Math.max(0,Math.ceil((paused?h.paused:h.end-Date.now())/1000)),tot=Math.max(1,h.total);
+  el.dataset.kind="work";el.dataset.paused=paused?"1":"0";
+  set("tm-kind",paused?"Paused":"Hold");set("tm-name",e.name);set("tm-round","Set "+(h.i+1)+" of "+e.sets+(e.side?" · one side":""));set("tm-clock",mmss(left));
+  document.getElementById("tm-fill").style.width=Math.min(100,(tot-left)/tot*100)+"%";
+  const more=e.sets-h.i-1;set("tm-left",more>0?more+(more===1?" more set":" more sets")+" after this":"Last set of this exercise");
+  const nb=document.getElementById("tm-next");nb.hidden=false;
+  if(more>0){set("tm-nx",e.norest?"Set "+(h.i+2)+" of "+e.sets:"Rest, then set "+(h.i+2));set("tm-nxt",e.norest?"":mmss(S.settings.rest))}
+  else{const L=defs(S.day),nx=L[L.findIndex(q=>q.k===e.k)+1];set("tm-nx",nx?nx.name:"Finish");set("tm-nxt","")}
+  document.getElementById("tm-end").hidden=false;ctl.classList.remove("one");set("tm-pause",paused?"Resume":"Pause");pb.dataset.a="tmPause";
+  const dots=document.getElementById("tm-dots"),dk="h"+e.k+e.sets;dots.hidden=false;
+  if(tmDotsKey!==dk){dots.innerHTML=range(1,e.sets,1).map(n=>`<i>${n}</i>`).join("");tmDotsKey=dk}
+  dots.querySelectorAll("i").forEach((d,r)=>{const k=x.done[r]?"done":r===h.i?"cur":"";if(d.className!==k)d.className=k});
+  return}
+ if(fin){el.dataset.kind="done";el.dataset.paused="0";set("tm-kind","Complete");set("tm-name","Nice work");set("tm-round",holdFin?holdFin.txt:"");set("tm-clock","0:00");set("tm-left",holdFin?holdFin.sub:"");
   document.getElementById("tm-fill").style.width="100%";document.getElementById("tm-next").hidden=true;document.getElementById("tm-end").hidden=true;ctl.classList.add("one");
   set("tm-pause","Back to workout");pb.dataset.a="tmMin";document.getElementById("tm-dots").hidden=true;tmDotsKey="";return}
  const P=PHASES[c.mode],total=P.reduce((a,x)=>a+x[1],0),e=elapsed(),cur=parseStep(p.name),paused=t.paused!=null;
@@ -674,23 +691,22 @@ function tmSync(){
  const nx=P[p.i+1],nb=document.getElementById("tm-next");nb.hidden=false;
  if(nx){const n=parseStep(nx[0]);set("tm-nx",n.t+(n.r&&n.r!==cur.r?" · "+n.r:""));set("tm-nxt",mmss(nx[1]))}else{set("tm-nx","Finish");set("tm-nxt","")}
  document.getElementById("tm-end").hidden=false;ctl.classList.remove("one");set("tm-pause",paused?"Resume":"Pause");pb.dataset.a="tmPause";
- const R={core15:4,interval:6}[c.mode],dots=document.getElementById("tm-dots");
+ const R=RND[c.mode]?RND[c.mode].rounds:{interval:6}[c.mode],dots=document.getElementById("tm-dots");
  if(R){dots.hidden=false;if(tmDotsKey!==c.mode){dots.innerHTML=range(1,R,1).map(n=>`<i>${n}</i>`).join("");tmDotsKey=c.mode}
   const ri=roundOf(c.mode,p.i);dots.querySelectorAll("i").forEach((d,r)=>{const k=r<ri?"done":r===ri?"cur":"";if(d.className!==k)d.className=k})}
  else{dots.hidden=true;tmDotsKey=""}
 }
-const CORE=["Dead bugs","Bicycle crunches","Mountain climbers","Rest"];
-function dotCls(r,p,run){if(!run)return"";const c=p&&p.i!=null?p.i>>2:4;return r<c?"done":r===c?"cur":""}
+function dotCls(r,p,run,mode){if(!run)return"";const c=p&&p.i!=null?roundOf(mode,p.i):99;return r<c?"done":r===c?"cur":""}
 function bdHtml(mode,run,p){
- if(mode==="core15"){const P=PHASES.core15,per=P.slice(0,4).reduce((a,x)=>a+x[1],0);
-  return`<div class="bdwrap"><div class="bdh"><h4>Each round</h4><div class="rdots" id="rdots" role="img" aria-label="Round progress">${[0,1,2,3].map(r=>`<i class="${dotCls(r,p,run)}">${r+1}</i>`).join("")}</div></div><ul class="bd iv" id="bd">${CORE.map((n,j)=>`<li data-m="${j}" class="${(j===3?"rest ":"")+(run&&p&&p.i!=null&&p.i%4===j?"on":"")}"><strong>${n}</strong><span>${mmss(P[j][1])}</span></li>`).join("")}</ul><p class="sub" style="margin:6px 2px 0">${mmss(per)} per round, repeated 4 times</p></div>`}
+ const R=RND[mode];
+ if(R){const P=PHASES[mode],per=P.slice(0,R.per).reduce((a,x)=>a+x[1],0);
+  return`<div class="bdwrap"><div class="bdh"><h4>Each round</h4><div class="rdots" id="rdots" data-mode="${mode}" role="img" aria-label="Round progress">${range(0,R.rounds-1,1).map(r=>`<i class="${dotCls(r,p,run,mode)}">${r+1}</i>`).join("")}</div></div><ul class="bd iv" id="bd" data-per="${R.per}">${R.names.map((n,j)=>`<li data-m="${j}" class="${(n==="Rest"?"rest ":"")+(run&&p&&p.i!=null&&p.i%R.per===j?"on":"")}"><strong>${n}</strong><span>${mmss(P[j][1])}</span></li>`).join("")}</ul><p class="sub" style="margin:6px 2px 0">${mmss(per)} per round, repeated ${R.rounds} times</p></div>`}
  return`<div class="bdwrap"><h4>Breakdown</h4><ul class="bd" id="bd">${breakdown(mode).map(r=>`<li data-a="${r.a}" data-b="${r.b}" class="${run&&p.i>=r.a&&p.i<=r.b?"on":""}"><strong>${r.l}</strong><span>${r.d}</span></li>`).join("")}</ul></div>`}
 function bdMark(p,run){
- document.querySelectorAll("#bd li").forEach(li=>li.classList.toggle("on",!!p&&(li.dataset.m!=null?p.i%4===+li.dataset.m:p.i>=+li.dataset.a&&p.i<=+li.dataset.b)));
- document.querySelectorAll("#rdots i").forEach((d,r)=>{d.className=dotCls(r,p,run)})}
+ const bd=document.getElementById("bd"),per=+(bd&&bd.dataset.per)||4;
+ document.querySelectorAll("#bd li").forEach(li=>li.classList.toggle("on",!!p&&(li.dataset.m!=null?p.i%per===+li.dataset.m:p.i>=+li.dataset.a&&p.i<=+li.dataset.b)));
+ const rd=document.getElementById("rdots");if(rd)rd.querySelectorAll("i").forEach((d,r)=>{d.className=dotCls(r,p,run,rd.dataset.mode)})}
 function breakdown(mode){const P=PHASES[mode],t=i=>mmss(P[i][1]);
- if(mode==="core5")return P.map((p,i)=>({l:p[0].replace(/ of \d+/,""),d:t(i),a:i,b:i}));
- if(mode==="core15")return range(0,3,1).map(r=>({l:"Round "+(r+1)+" of 4",d:["Dead bugs "+t(4*r),"Bicycle crunches "+t(4*r+1),"Mountain climbers "+t(4*r+2),"Rest "+t(4*r+3)].join(" · "),a:4*r,b:4*r+3}));
  if(mode==="climbers")return[{l:"Warm-up",d:"Dead bugs, easy pace · "+t(0),a:0,b:0},{l:"6 rounds",d:"Mountain climbers "+t(1)+" · Rest "+t(2)+" after each",a:1,b:12},{l:"Cool-down",d:"Slow stretch · "+t(13),a:13,b:13}];
  return[]}
 function cardioCard(preset){
@@ -701,7 +717,7 @@ function cardioCard(preset){
  const swap=CALT[S.day]&&!c.done&&!run?`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":MODES[k].n}</button>`).join("")}</div>`:""}`:"";
  return`<section class="card" id="c-cardio"><h2>${alt?md.n:"Treadmill"}</h2>${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
  <div class="clock" id="clock">${mmss(p.left)}</div><p id="phase" style="margin:0 0 4px;font-weight:700">${p.name}</p><p class="sub" style="margin-bottom:10px">${mmss(total)} total${c.mode==="interval"?": 3 min warm-up, 6 × (1 min work, 2 min easy), 2 min cool-down":alt?": "+md.desc:""}</p>
- <div class="two">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
+ <div class="two col">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset","",undefined,"link")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
  ${alt?`${bdHtml(c.mode,run,p)}<div class="tips"><h4>Form tips</h4>${tipList(md.tips)}</div>`:`<div style="margin-top:10px">${row("speed","Speed (mph)",c.speed.toFixed(1))}${row("incline","Incline (%)",c.incline)}${row("mins","Duration (min)",c.mins)}</div>`}
  ${effort("tmRpe","",c.rpe)}<p style="margin:10px 0 0">${btn("tmDone",c.done?(alt?"✓ Logged":"✓ Treadmill logged"):(alt?"Log it":"Log treadmill"),"",c.done,c.done?"wide":"wide primary")}</p></section>`;
 }
@@ -822,6 +838,7 @@ function setupView(){
  ${coachSetup()}
  <section class="card"><h2>Deload reminder</h2><div class="seg">Suggest a lighter week after ${[0,4,5,6].map(n=>btn("deloadWeeks",n?n+" weeks":"Off",`data-n="${n}"`,(S.settings.deloadWeeks??5)===n)).join("")}</div><p class="sub">Counts weeks of training in a row. A gap of more than 9 days or a deload week restarts the count.</p></section>
  <section class="card"><h2>Machine weights</h2><p class="sub">List every weight you can select, in lb. Type them separated by spaces or commas, or use Fill for an even step.</p>${Object.keys(M).map(k=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="setupmach"><label for="st-${k}"><strong>${M[k].n}</strong>${S.settings.stacks[k]||M[k].real?"":' <span class="sub">(placeholder)</span>'}</label>${(()=>{const p=pic(STACKPIC[k]);return p?`<img src="${p.src}" alt="${p.alt}" loading="lazy">`:""})()}</div><input class="field" id="st-${k}" value="${stackOf(k).join(", ")}" inputmode="text" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">${(()=>{const a=stackOf(k),st=a.length>1?+(a[1]-a[0]).toFixed(2):"";return`<div class="fill"><label>Start<input class="field" id="fs-${k}" inputmode="decimal" value="${a[0]??""}"></label><label>Step<input class="field" id="fp-${k}" inputmode="decimal" value="${st}"></label><label>Count<input class="field" id="fc-${k}" inputmode="numeric" value="${a.length||""}"></label>${btn("fillStack","Fill",`data-m="${k}"`)}</div><p class="sub" id="fm-${k}" role="status"></p>`})()}${btn("saveStack","Save weights",`data-m="${k}"`)}</div>`).join("")}<p role="status">${stackMsg}</p></section>
+
  ${equipCard()}
  <section class="card"><h2>Backup</h2><div class="seg">${btn("export","Save a backup file")}<label for="imp">Restore from a backup:</label><input type="file" id="imp" accept=".json,application/json"></div></section>`;
 }
@@ -889,7 +906,8 @@ function tick(){
   if(left<=0){S.restEnd=0;save();alertNow()}else document.getElementById("restT").textContent=mmss(left)}
  r.classList.toggle("on",!!S.restEnd);
  if(hold){const left=Math.ceil((hold.end-Date.now())/1000);
-  if(left<=0){const{e,i,day}=hold;hold=null;alertNow(3);if(day===S.day){const x=dx(e);x.done[i]={w:null};if(!e.norest)startRest();render()}}
+  if(hold.paused!=null){}
+  else if(left<=0){const{e,i,day}=hold;hold=null;alertNow(3);if(tmOpen&&day===S.day){tmFin=true;holdFin={title:"Timed set",txt:e.name+" · set "+(i+1)+" of "+e.sets,sub:e.norest?"":"Rest timer started"}}if(day===S.day){const x=dx(e);x.done[i]={w:null};if(!e.norest)startRest();render()}}
   else{const b=document.querySelector(`[data-a=hold][data-k="${hold.e.k}"][data-i="${hold.i}"]`);if(b)b.textContent=left}}
  if(S.timer&&S.timer.paused==null){const c=S.drafts[S.timer.day]?.cardio,p=c&&phaseAt(c.mode,elapsed()),id=p?p.i:-1;
   if(lastPhase!=null&&id!==lastPhase)alertNow(p&&p.name.startsWith("WORK")?3:2);lastPhase=id;
@@ -1133,7 +1151,8 @@ document.addEventListener("click",ev=>{
  else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
  else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
- else if(a==="hold"){hold={e,i:+i,day:S.day,end:Date.now()+dx(e).reps[i]*1000};S.restEnd=0;awake();tick();return}
+ else if(a==="hold"){if(hold&&hold.day===S.day&&hold.e.k===e.k&&hold.i===+i){tmOpen=true;tmFin=false;holdFin=null;tick();return}
+  const tot=dx(e).reps[i];hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
  else if(a==="clean")dx(e).clean=v==="1";
  else if(a==="rpe"){const x=dx(e);x.rpe=x.rpe===+n?null:+n}
  else if(a==="mode"){const c=draft().cardio,md=MODES[m];Object.assign(c,{mode:m,speed:md.speed,incline:md.incline,mins:md.mins,done:false});S.timer=null;lastPhase=null}
@@ -1141,12 +1160,13 @@ document.addEventListener("click",ev=>{
  else if(a==="tmRpe"){const c=draft().cardio;c.rpe=c.rpe===+n?null:+n}
  else if(a==="tmDone")draft().cardio.done=!draft().cardio.done;
  else if(a==="tmGo"){const t=S.timer;
-  if(!t||t.day!==S.day){S.timer={day:S.day,start:Date.now()};lastPhase=0;tmOpen=true;tmFin=false;alertNow(1);awake()}
+  if(!t||t.day!==S.day){S.timer={day:S.day,start:Date.now()};lastPhase=0;tmOpen=true;tmFin=false;holdFin=null;alertNow(1);awake()}
   else if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}
  else if(a==="tmReset"){S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
  else if(a==="tmOpen"){tmOpen=true;tmFin=false}
- else if(a==="tmMin"){tmOpen=false;tmFin=false}
- else if(a==="tmEnd"){S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
+ else if(a==="tmMin"){tmOpen=false;tmFin=false;holdFin=null}
+ else if(a==="tmEnd"){if(hold&&hold.day===S.day&&tmOpen){hold=null}else{S.timer=null;lastPhase=null}tmOpen=false;tmFin=false;holdFin=null}
+ else if(a==="tmPause"&&hold&&hold.day===S.day&&tmOpen){if(hold.paused!=null){hold.end=Date.now()+hold.paused;delete hold.paused;awake()}else hold.paused=Math.max(0,hold.end-Date.now())}
  else if(a==="tmPause"){const t=S.timer;if(t){if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}}
  else if(a==="wiz"){S.wiz=Math.max(0,Math.min(DAYS[1].items.length-1,S.wiz+ +d));scrollTo(0,0)}
  else if(a==="all")S.showAll=true;
