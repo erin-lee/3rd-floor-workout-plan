@@ -128,6 +128,10 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .two.col .link{justify-self:center;min-height:36px;font-size:14px;padding:0 12px}
 .clock{font:700 64px/1 var(--disp);font-variant-numeric:tabular-nums;margin:8px 0 2px}
 .line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.line.sm{font-size:14px;padding:5px 0}
+.line.sm>span:first-child{flex:1;min-width:0}
+.line.sm>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.line.sm .badge{font-size:11.5px;padding:2px 8px}
 .note{min-height:88px;padding:10px;font:inherit;resize:vertical;display:block}
 .notetext{white-space:pre-wrap;margin:8px 0;color:var(--ink)}
 .swap.tiny{font-size:11px;min-height:32px;margin:0}
@@ -533,7 +537,7 @@ function doneSession(day=S.day){
  const r=(S.redo||{})[day]||0;
  return live().find(s=>s.day===day&&s.at>r&&Date.now()-s.at<KEEP5)||null}
 function overviewOf(s){
- const lines=Object.keys(s.ex).map(k=>ALL[k]).filter(e=>e&&e.m).map(e=>{let n=null;try{n=nextFor(e)}catch(_){}return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n)}`:"Pick a weight next time"]});
+ const lines=Object.keys(s.ex).map(k=>ALL[k]).filter(e=>e&&e.m).map(e=>{let n=null;try{n=nextFor(e)}catch(_){}return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n,1)}`:"Pick a weight next time"]});
  return{day:s.day,next:s.day%4+1,lines,id:s.id,deload:!!s.deload,at:s.at,kept:true}}
 const ovrData=()=>summary||(view==="log"&&S.day<=4?(s=>s&&overviewOf(s))(doneSession()):null);
 const ovrOn=()=>!!(summary||(S.day<=4&&doneSession()));
@@ -565,11 +569,12 @@ function nextFor(e){
  const s=live().find(s=>!s.deload&&s.ex[e.k]?.sets.length);
  return s?judge(e,s.day,s.ex[e.k]):null;
 }
-function badge(e,j){
+function badge(e,j,quiet){
  if(!j)return"";
  if(!e.m)return j.dir==="up"&&!e.norest&&e.lo!==e.hi?'<span class="badge up">Top of range: make it harder</span>':"";
  if(j.dir==="up")return`<span class="badge up">${j.help?`↓ Less help: ${j.w} lb`:`Next notch: +${+(j.w-j.from).toFixed(2)} lb`}</span>`;
  if(j.dir==="down")return`<span class="badge down">${j.help?"More help: one notch":"Back one notch"}</span>`;
+ if(quiet&&j.end!=="up")return"";
  return`<span class="badge hold">${j.end==="up"?"At the end of the stack":"Same weight"}</span>`;
 }
 
@@ -736,7 +741,7 @@ function quickView(){
  return`<section class="card"><h2>Quick add</h2><p class="sub">Log a short ab workout or a treadmill run any time. It goes into History and does not count as a training day.</p><div class="seg">${picks.map(([m,n])=>btn("qpick",n,`data-m="${m}"`,m==="steady"?tm:cur===m)).join("")}</div></section>${cardioCard(cur)}${note}${btn("finish","Save this entry",'id="c-finish"',null,"wide primary")}${stackMsg?`<p role="status">${stackMsg}</p>`:""}`}
 function logView(){
  const ov=ovrData();
- if(ov){return`<section class="card"><h2>${dayTitle(ov.day)} ${ov.kept?"done":"saved"}</h2><p class="sub">${ov.kept?"Finished "+date(ov.at)+". ":""}${ov.day===8?"Logged:":ov.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${ov.lines.map(l=>`<div class="line"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${ov.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to Day ${ov.next}`,"",null,"wide primary")}</p>${ov.kept?`<p class="sub">This stays here for 5 days. ${btn("redoDay","Start this day again","",null,"link")}</p>`:""}</section>`}
+ if(ov){return`<section class="card"><h2>${dayTitle(ov.day)} ${ov.kept?"done":"saved"}</h2><p class="sub">${ov.kept?"Finished "+date(ov.at)+". ":""}${ov.day===8?"Logged:":ov.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${ov.lines.map(l=>`<div class="line sm"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${ov.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to Day ${ov.next}`,"",null,"wide primary")}</p>${ov.kept?`<p class="sub">This stays here for 5 days. ${btn("redoDay","Start this day again","",null,"link")}</p>`:""}</section>`}
  if(S.day===8)return quickView();
  const items=DAYS[S.day].items,top=(S.day>=5?deloadCard()+hubCard()+progressBar():progressBar()+deloadCard()),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
  const noteBox=`<section class="card" id="c-note"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
@@ -832,7 +837,7 @@ function histView(){
  <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
 }
 function setupView(){
- return`<section class="card"><h2>Theme</h2><div class="seg">${btn("skin","Soft arcade",'data-n="arcade"',S.settings.skin!=="studio")}${btn("skin","Soft studio",'data-n="studio"',S.settings.skin==="studio")}</div><p class="sub">Soft arcade is dark navy with cyan accents. Soft studio is light lavender with purple accents, and its full-screen timer is deep purple. Both use rounded cards.</p></section>
+ return`<section class="card"><h2>Theme</h2><div class="seg">${btn("skin","Soft arcade",'data-n="arcade"',S.settings.skin!=="studio")}${btn("skin","Soft studio",'data-n="studio"',S.settings.skin==="studio")}</div></section>
  <section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the screen flash.</p></section>
  <section class="card"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
  ${coachSetup()}
@@ -1115,7 +1120,7 @@ function finish(){
  if(!Object.keys(ex).length&&!c){stackMsg=S.day===8?"Nothing to save yet. Tap the log button on the entry first.":S.day>=5?"Nothing to save yet. Check off a set first.":"Nothing to save yet. Check off a set or log the treadmill first.";return}
  const now=Date.now(),id="s_"+now,day=S.day;
  S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn(),ex,cardio:c,note:d.note,focus:S.hf?.[day]});
- const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n)}`:"Pick a weight next time"]});
+ const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n,1)}`:"Pick a weight next time"]});
  delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;resetDrafts();
  const g=live().find(q=>q.day<=4);
  if(day===8){const q=S.sessions[id],cm=q.cardio&&MODES[q.cardio.mode];lines.push([sTitle(q),cm?(cm.alt?`${cm.n} · ${q.cardio.mins} min`:`${q.cardio.mins} min · ${q.cardio.speed} mph · ${q.cardio.incline}%`):"Saved"])}
