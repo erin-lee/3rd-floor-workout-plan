@@ -100,7 +100,7 @@ main{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips button:disabled{opacity:.5;cursor:not-allowed}
 .target{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0 4px}
-.big{font:700 20px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.big{font:700 17px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .badge{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;border:1.5px solid currentColor}
 .badge.up{background:var(--pin);color:var(--on-pin);border-color:var(--pin)}
 .badge.down{color:var(--warn)}
@@ -288,7 +288,7 @@ body.tmlock{overflow:hidden}
 :root[data-skin] .card h2.he{font-size:17px}
 :root[data-skin] .he .hn{color:var(--pin)}
 :root[data-skin] .histcount b{font:800 24px var(--disp)}
-:root[data-skin] .big{font-size:19px;font-weight:700}
+:root[data-skin] .big{font-size:16px;font-weight:700}
 :root[data-skin] .clock{font-size:56px;font-weight:800}
 :root[data-skin] .pb-r{font-weight:800}
 :root[data-skin] .pb-segs i.on,:root[data-skin] .pb-bar b{background:var(--pin)}
@@ -623,7 +623,7 @@ const lastNote=k=>live().find(s=>s.ex[k]?.note)?.ex[k].note;
 const exNote=e=>{const ln=lastNote(e.k);return`<div class="xnote"><input class="field" id="xn-${e.k}" data-xnote="${e.k}" maxlength="300" placeholder="Note for this exercise" aria-label="Note for ${esc(e.name)}" value="${esc(dx(e).note||"")}">${ln?`<p class="sub">Last time: ${esc(ln)}</p>`:""}</div>`};
 function head(e){
  const n=nextFor(e),x=dx(e);
- return`<div class="target">${e.m?`<span class="big">${n?(deloadOn()?deloadW(e,n):n.w)+" lb":"Find it"}</span>`:`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
+ return`<div class="target">${e.m?(n?`<span class="big">${(deloadOn()?deloadW(e,n):n.w)+" lb"}</span>`:""):`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
 }
 function foot(e){const nb=exNote(e);if(e.norest)return nb;
  const x=dx(e),l=logged(x);
