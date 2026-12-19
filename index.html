@@ -366,7 +366,7 @@ const M={
  assist:{n:"Assisted Dip/Chin stack",d:range(10,205,15),start:100,assist:true},
  cable:{n:"Dual Pulley stack",d:range(5,100,5),start:15},
  smith:{n:"Smith Machine plates (total added)",d:range(0,270,10),start:20},
- db:{n:"Dumbbells (each hand)",d:range(5,100,5),start:15},
+ db:{n:"Dumbbells (each hand)",d:[5,8].concat(range(10,100,5)),start:15},
  ez:{n:"Fixed EZ bars",d:range(20,110,10),start:30},
  kb:{n:"Kettlebells (one at a time)",d:[8,10,20],start:10,real:true}
 };
@@ -721,6 +721,7 @@ function cardioCard(preset){
  const sl=S.day+":cardio",open=swapOpen===sl,ch=alt?["steady"].concat((CALT[S.day]||[]).filter(k=>k!==c.mode)):CALT[S.day]||[];
  const swap=CALT[S.day]&&!c.done&&!run?`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":MODES[k].n}</button>`).join("")}</div>`:""}`:"";
  return`<section class="card" id="c-cardio"><h2>${alt?md.n:"Treadmill"}</h2>${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
+ ${S.day===4?`<div class="coach" id="coach-warmup" role="group" aria-label="Day 4 intro">${warmInner()}</div>`:""}
  <div class="clock" id="clock">${mmss(p.left)}</div><p id="phase" style="margin:0 0 4px;font-weight:700">${p.name}</p><p class="sub" style="margin-bottom:10px">${mmss(total)} total${c.mode==="interval"?": 3 min warm-up, 6 × (1 min work, 2 min easy), 2 min cool-down":alt?": "+md.desc:""}</p>
  <div class="two col">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset","",undefined,"link")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
  ${alt?`${bdHtml(c.mode,run,p)}<div class="tips"><h4>Form tips</h4>${tipList(md.tips)}</div>`:`<div style="margin-top:10px">${row("speed","Speed (mph)",c.speed.toFixed(1))}${row("incline","Incline (%)",c.incline)}${row("mins","Duration (min)",c.mins)}</div>`}
@@ -984,14 +985,23 @@ const CPLAN={
 const GEN=["Smooth and controlled.","Keep your form tight.","Breathe out on the effort.","Nice and steady."];
 const PRAISE=["You've got this.","Strong. Keep it smooth.","That's it. Stay controlled.","Looking good. Keep going."];
 const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+/* Day 4 script: intro, set walkthrough, rest and wrap-up lines per exercise, plus the spoken warm-up intro. */
+const D4={rest:"Rest for ninety seconds to two minutes. Shake it out and take a sip of water.",later:"Stay tight. Don't let your form slip as it gets hard.",lastset:"Last set done. Nice work. Log your weight and reps."};
+Object.entries({"lunge": {"intro": ["Dumbbell reverse lunges. They build strong legs and balance, and they're easier on your knees than stepping forward.", "Your front leg does most of the work, and you'll switch legs each set.", "Start with one light warm-up set of five reps, with little or no weight."], "set1": ["Set one. Take it slow and learn the rhythm.", "Step back about one stride, and land on the ball of your back foot.", "Lower for two counts and breathe in. Your back knee hovers just above the floor.", "Then drive through your front heel and breathe out as you stand.", "The common mistake is leaning forward. Keep your chest tall."], "wrap": ["When you hit ten clean reps on every set, on both legs, add a little weight next time.", "Walk it out and gently stretch your thighs and hips."]}, "dip": {"intro": ["Assisted dips. They build your triceps and chest, and the machine takes some of your body weight so you can use good form.", "Start with one light warm-up set of five reps, with extra assist."], "set1": ["Set one. Take it slow and find your range.", "Lower for two counts and breathe in.", "Go down until your upper arms are about parallel to the floor, and no deeper.", "Then press up and breathe out, stopping just short of locking your elbows.", "The common mistake is shrugging up toward your ears. Keep your shoulders down."], "wrap": ["When you hit ten clean reps on every set, lower the assist weight a little next time.", "Gently stretch your chest and the backs of your arms."]}, "cablerow": {"intro": ["Single-arm cable rows. They build your back, and working one arm at a time shows any difference between your sides.", "Start with one light warm-up set of eight reps, with a very light weight."], "set1": ["Set one. Keep it light and smooth.", "Pull for one count and breathe out as your elbow passes your ribs.", "Squeeze your shoulder blade, then return for two counts and breathe in.", "Stop when your arm is straight, and keep your shoulders square.", "The common mistake is twisting to pull the handle. Keep your hips and chest facing forward."], "wrap": ["When you hit twelve reps on every set, with each arm, add a little weight next time.", "Reach your arms overhead and stretch your sides."]}, "lateral": {"intro": ["Dumbbell lateral raises. They build the sides of your shoulders and add width to your upper body.", "Go lighter than you think. These are hard, and form matters more than weight.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it light and controlled.", "Raise for two counts and breathe out. Lead with your elbows, with a slight bend.", "Stop at shoulder height. Don't go higher.", "Lower for three counts and breathe in.", "The common mistake is swinging your body. Keep your torso still and your shoulders down."], "wrap": ["When you hit fifteen reps on every set, move up to the next weight next time.", "Roll your shoulders back a few times."]}, "plank": {"intro": ["Plank. It trains your whole core to keep your body straight and steady, which protects your back.", "Take a few slow breaths before your first hold."], "wrap": ["Log how long you held. When you reach sixty seconds on every set with good form, try a longer hold next time.", "Finish by resting on your knees and taking a few slow breaths."]}}).forEach(([k,v])=>Object.assign(CPLAN[k],v,{rest:D4.rest,later:D4.later}));
+const WARM={"all": ["Welcome to Day four. This is your conditioning day.", "You'll start with the warm-up, then do lunges, assisted dips, single-arm cable rows and lateral raises, and finish with planks.", "Nothing today is a max effort. Move smoothly, control every rep, and keep your breathing steady."], "interval": ["First, the treadmill intervals. The first three minutes are your warm-up.", "Start with an easy walk, then build to a brisk walk or light jog. You should still be able to talk.", "Stand tall, relax your shoulders, and let your arms swing.", "After that come six rounds. One minute hard, then two minutes easy.", "Push the hard minutes, but keep them smooth. If your form breaks down, slow down.", "When you're ready, tap Start timer."], "climbers": ["First, the mountain climber intervals. The first three minutes are an easy warm-up with dead bugs.", "Lie on your back, press your lower back into the floor, and move opposite arm and leg slowly.", "After that come six rounds. One minute of mountain climbers, then two minutes of rest.", "Keep your hands under your shoulders and your hips level. Slow down before your form breaks.", "When you're ready, tap Start timer."], "core15": ["First, a four round core circuit. Dead bugs, bicycle crunches and mountain climbers, with a short rest after each round.", "Start slowly and keep your lower back pressed into the floor. Keep your breathing steady.", "Keep your neck relaxed on the crunches, and your hips level on the climbers.", "When you're ready, tap Start timer."], "steady": ["First, a steady treadmill session. Start with a five minute brisk walk to warm up.", "Then settle into a pace where you can speak in short sentences.", "Stand tall, relax your shoulders, and let your arms swing.", "When you're ready, tap Start timer."], "incline": ["First, an incline walk. Start at an easy pace and let the incline do the work.", "Stand tall and try not to lean on the rails.", "When you're ready, tap Start timer."]};
 const joinNames=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const spoken=m=>m.replace(/\*$/,"").replace(/\s*\(.*?\)/g,"").toLowerCase();
 function coachPlan(e){
  const c=CPLAN[e.k]||{},ms=MUSCLES[e.k]||[];
- return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(c.tips||TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN}}
+ return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(c.tips||TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN,intro:c.intro||[],set1:c.set1||[],wrap:c.wrap||[],rest:c.rest||"",later:c.later||""}}
 const COACHDAYS=[1,3,4];
 const coachable=e=>COACHDAYS.includes(S.day)&&!e.cardio&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
+function warmInner(){
+ const c=coach&&coach.k==="warmup"?coach:null;
+ if(c)return btn("coachStop","■ Stop",`data-k="warmup"`,null,"go")+`<p class="cstat" aria-live="off"><b>${esc(c.stage)}</b><span>${esc(c.warn||c.cap)}</span></p>`;
+ return btn("warm","▶ Play Day 4 intro","",null,"go")+`<p class="cstat"><span>Your coach talks you through today's plan and this warm-up.</span></p>`}
 function coachInner(e){
+ if(e.warm)return warmInner();
  const x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,c=coach&&coach.k===e.k?coach:null;
  if(c){const rep=c.total?" · rep "+c.rep+" of "+c.total:"";
   return btn("coachStop","■ Stop",`data-k="${e.k}"`,null,"go")+(c.phase==="brief"&&c.mode==="set"?btn("coachSkip","Skip to set",`data-k="${e.k}"`):"")
@@ -1003,14 +1013,14 @@ const coachPanel=e=>coachable(e)?`<div class="coach" id="coach-${e.k}" role="gro
 function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
 function coachSetup(){
   const c=CS();
- return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1, 3 and 4, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Timed holds like the plank get the spoken tips only. Turn your volume up.</p>
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1, 3 and 4, each exercise has a Coach button. Day 4 also has a spoken intro on the warm-up card. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Timed holds like the plank get the spoken tips only. Turn your volume up.</p>
  <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
  <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
  <div class="seg">${btn("cTest","Test the voice")}</div><p class="sub" id="ctestmsg" role="status"></p></section>`}
 /* The coach plays recorded clips (coach/*.mp3) through one audio element, which iPhone plays like a video even with the ringer on silent.
    Any sentence without a clip falls back to the phone's own speech voice. */
 /* Change the number after v= whenever clips are added, so phones never reuse an older list. */
-fetch("coach/manifest.json?v=7").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
+fetch("coach/manifest.json?v=8").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
 const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
@@ -1067,13 +1077,21 @@ async function runCoach(e,mode){
  const end=()=>{if(alive()){coach=null;coachUI();awake()}};
  const full=mode==="tips"||!briefed.has(e.k);
  if(full){
-  if(!await part("Setup",P.setup))return;
-  if(!await part("Muscles",P.muscles?[P.muscles]:[]))return;
+  if(P.intro.length){
+   if(!await part("Intro",P.intro))return;
+   if(!await part("Muscles",P.muscles?[P.muscles]:[]))return;
+   if(!await part("Setup",P.setup))return;
+  }else{
+   if(!await part("Setup",P.setup))return;
+   if(!await part("Muscles",P.muscles?[P.muscles]:[]))return;
+  }
   if(!await part("Form tips",P.tips.length?["Form tips."].concat(P.tips):[]))return;
   briefed.add(e.k);
  }else if(!await say("Set "+(si+1)+" of "+n+". Same setup. Let's go."))return;
- if(mode==="tips"){await say(e.time?"That's the rundown. Tap the play button on your set to start the hold timer.":"That's the rundown. Tap Coach set when you're ready.");return end()}
+ if(mode==="tips"){if(e.time&&P.wrap.length&&!await part("Wrap-up",P.wrap))return;await say(e.time?"That's the rundown. Tap the play button on your set to start the hold timer.":"That's the rundown. Tap Coach set when you're ready.");return end()}
  coach.skip=false;coach.phase="set";coach.stage="Set "+(si+1)+" of "+n;coachUI();
+ const lead=si===0?P.set1:(P.later?[P.later]:[]);
+ if(lead.length){coach.phase="brief";for(const t of lead){if(coach.skip)break;if(!await say(t))return}coach.skip=false;coach.phase="set";coachUI()}
  const reps=Math.max(1,x.reps[si]||e.lo),T=cs.pace*1000;
  const count=async()=>{for(const w of["Three","Two","One"]){if(!await say(w))return false;if(!await nap(450))return false}return true};
  const block=async()=>{
@@ -1091,8 +1109,22 @@ async function runCoach(e,mode){
   if(!await count())return;
   if(!await block())return}
  coach.side="";coach.total=0;coachUI();
- await say(ssPos(e)==="A"?"Set done. Nice work. Log it, then move to the other exercise.":"Set done. Nice work. Log your set, then rest.");
+ if(P.wrap.length&&si>=n-1){
+  if(!await say(D4.lastset))return;
+  coach.stage="Wrap-up";coachUI();
+  for(const t of P.wrap)if(!await say(t))return;
+ }else{
+  if(!await say(ssPos(e)==="A"?"Set done. Nice work. Log it, then move to the other exercise.":"Set done. Nice work. Log your set, then rest."))return;
+  if(P.rest&&!await say(P.rest))return;
+ }
  end()}
+async function runWarm(){
+ coachStop();
+ const id=++coachId,mode=cardioDraft(DAYS[S.day].items[0].mode).mode,lines=WARM.all.concat(WARM[mode]||WARM.steady);
+ coachE={k:"warmup",warm:true};coach={id,k:"warmup",mode:"warm",phase:"brief",stage:"Day 4 intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
+ awake();coachUI();
+ for(const t of lines){if(!coach||coach.id!==id)return;await speak(t)}
+ if(coach&&coach.id===id){coach=null;coachUI();awake()}}
 
 /* ---------- outline sidebar ---------- */
 const inWiz=()=>S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
@@ -1153,6 +1185,7 @@ document.addEventListener("click",ev=>{
  const{a,k,i,v,w,n,d,f,m,id}=b.dataset,e=k&&defs(S.day).find(x=>x.k===k);
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
  if(a==="coach"){vox=vox||new Audio();runCoach(e,b.dataset.m);return}
+ if(a==="warm"){vox=vox||new Audio();runWarm();return}
  if(a==="coachStop"){coachStop();return}
  if(a==="coachSkip"){coachSkip();return}
  if(a==="cTest"){vox=vox||new Audio();coachTest();return}
