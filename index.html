@@ -921,7 +921,7 @@ function tick(){
  tmSync();
 }
 
-/* ---------- audio coach (Day 1) ----------
+/* ---------- audio coach (Days 1, 3 and 4) ----------
    Tap Coach on an exercise: the phone speaks the setup, the muscles you're working and the form tips,
    counts you in, then paces a set with form cues and encouragement. Uses the phone's built-in voice. */
 const canSpeak=()=>"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
@@ -964,7 +964,23 @@ const CPLAN={
   cues:["Elbows stay pinned.","Straight arms at the bottom.","Don't shrug.","Slow on the way up."]},
  pallof:{setup:["Set the cable at chest height and stand side-on to the stack, feet shoulder-width apart.","Hold the handle at your chest with both hands and step out until the cable is tight.","Start light. The cable will try to twist you."],
   muscles:"This works your core, mainly your obliques and deep abdominals. They fight the cable trying to twist you.",from:1,
-  cues:["Hips and shoulders square.","Ribs down.","Press straight out.","Don't let it twist you."]}};
+  cues:["Hips and shoulders square.","Ribs down.","Press straight out.","Don't let it twist you."]},
+ lunge:{setup:["Stand tall with a dumbbell in each hand at your sides and your feet hip-width apart.","You'll do all your reps stepping back with one leg, then switch legs.","Pick weights you can control. Balance matters here."],
+  muscles:"This works mainly your quadriceps, the front of your thighs. Your glutes and hamstrings help.",
+  cues:["Torso tall.","Front knee over your foot.","Push through your front heel.","Control the step back."]},
+ dip:{setup:["Get onto the platform and take hold of the dip handles with your arms straight.","More pin weight means more help, so pick a weight where every rep stays clean.","Keep your shoulders down and away from your ears."],
+  muscles:"This works mainly your triceps, the back of your upper arms, and your lower chest. Your front shoulders help.",from:1,
+  cues:["Shoulders down.","Lower slowly.","Upper arms about parallel.","Press all the way up."]},
+ cablerow:{setup:["Set the pulley at about waist height and attach a single handle.","Stand facing the stack with your feet shoulder-width apart. Take the handle in one hand and step back until the cable is tight.","Brace your core so your torso stays still.","You'll do all your reps with one arm, then switch. Start light."],
+  muscles:"This works mainly your lats, the big muscles of your mid back. Your upper back and biceps help.",from:1,
+  cues:["Hips square.","Don't twist.","Elbow past your ribs.","Squeeze your shoulder blade."]},
+ lateral:{setup:["Stand tall with a dumbbell in each hand at your sides and your feet hip-width apart.","Brace your core and keep your chest up."],
+  muscles:"This works the sides of your shoulders, your lateral deltoids.",
+  cues:["Lead with your elbows.","Only up to shoulder height.","No shrugging.","Lower slowly."]},
+ plank:{setup:["Get down on the mat with your forearms on the floor and your elbows right under your shoulders.","Step your feet back so your body makes one straight line from head to heels."],
+  muscles:"This works your whole core, including your abdominals, obliques and the deep muscles underneath.",
+  tips:["Squeeze your glutes and brace your core.","Keep your neck long and look at the floor.","End the set when your hips start to sag."],
+  cues:["Brace your core.","Squeeze your glutes.","Hips level.","Breathe steadily."]}};
 const GEN=["Smooth and controlled.","Keep your form tight.","Breathe out on the effort.","Nice and steady."];
 const PRAISE=["You've got this.","Strong. Keep it smooth.","That's it. Stay controlled.","Looking good. Keep going."];
 const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
@@ -972,28 +988,29 @@ const joinNames=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.le
 const spoken=m=>m.replace(/\*$/,"").replace(/\s*\(.*?\)/g,"").toLowerCase();
 function coachPlan(e){
  const c=CPLAN[e.k]||{},ms=MUSCLES[e.k]||[];
- return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN}}
-const COACHDAYS=[1,3];
-const coachable=e=>COACHDAYS.includes(S.day)&&!e.cardio&&!e.time&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
+ return{setup:c.setup||[e.note].filter(Boolean),muscles:c.muscles||(ms.length?"This works your "+joinNames(ms.map(spoken))+".":""),tips:(c.tips||TIPS[e.k]||[]).slice(c.from||0),cues:c.cues||GEN}}
+const COACHDAYS=[1,3,4];
+const coachable=e=>COACHDAYS.includes(S.day)&&!e.cardio&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
 function coachInner(e){
  const x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,c=coach&&coach.k===e.k?coach:null;
  if(c){const rep=c.total?" · rep "+c.rep+" of "+c.total:"";
   return btn("coachStop","■ Stop",`data-k="${e.k}"`,null,"go")+(c.phase==="brief"&&c.mode==="set"?btn("coachSkip","Skip to set",`data-k="${e.k}"`):"")
    +`<p class="cstat" aria-live="off"><b>${esc(c.stage+(c.side?" · "+c.side:"")+rep)}</b><span>${esc(c.warn||c.cap)}</span></p>`}
+ if(e.time)return btn("coach","▶ Play tips",`data-k="${e.k}" data-m="tips"`,null,"go")+`<p class="cstat"><span>Spoken setup, muscles and form tips. Start each hold with the play button on its set.</span></p>`;
  return(si<0?btn("coach","▶ Replay tips",`data-k="${e.k}" data-m="tips"`,null,"go"):btn("coach","▶ Coach set "+(si+1)+" of "+n,`data-k="${e.k}" data-m="set"`,null,"go")+btn("coach","Tips only",`data-k="${e.k}" data-m="tips"`))
   +`<p class="cstat"><span>Spoken setup, muscles and form tips, then a set paced at about ${CS().pace} seconds a rep.</span></p>`}
 const coachPanel=e=>coachable(e)?`<div class="coach" id="coach-${e.k}" role="group" aria-label="Audio coach">${coachInner(e)}</div>`:"";
 function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
 function coachSetup(){
   const c=CS();
- return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1 and 3, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Turn your volume up.</p>
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1, 3 and 4, each exercise has a Coach button. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Timed holds like the plank get the spoken tips only. Turn your volume up.</p>
  <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
  <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
  <div class="seg">${btn("cTest","Test the voice")}</div><p class="sub" id="ctestmsg" role="status"></p></section>`}
 /* The coach plays recorded clips (coach/*.mp3) through one audio element, which iPhone plays like a video even with the ringer on silent.
    Any sentence without a clip falls back to the phone's own speech voice. */
 /* Change the number after v= whenever clips are added, so phones never reuse an older list. */
-fetch("coach/manifest.json?v=6").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
+fetch("coach/manifest.json?v=7").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
 const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
@@ -1040,7 +1057,7 @@ async function runCoach(e,mode){
  if(!e||!coachable(e))return;
  coachStop();
  const id=++coachId,x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,P=coachPlan(e),cs=CS();
- if(si<0)mode="tips";
+ if(si<0||e.time)mode="tips";
  coachE=e;coach={id,k:e.k,mode,phase:"brief",stage:"Setup",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
  awake();coachUI();
  const alive=()=>!!coach&&coach.id===id;
@@ -1055,7 +1072,7 @@ async function runCoach(e,mode){
   if(!await part("Form tips",P.tips.length?["Form tips."].concat(P.tips):[]))return;
   briefed.add(e.k);
  }else if(!await say("Set "+(si+1)+" of "+n+". Same setup. Let's go."))return;
- if(mode==="tips"){await say("That's the rundown. Tap Coach set when you're ready.");return end()}
+ if(mode==="tips"){await say(e.time?"That's the rundown. Tap the play button on your set to start the hold timer.":"That's the rundown. Tap Coach set when you're ready.");return end()}
  coach.skip=false;coach.phase="set";coach.stage="Set "+(si+1)+" of "+n;coachUI();
  const reps=Math.max(1,x.reps[si]||e.lo),T=cs.pace*1000;
  const count=async()=>{for(const w of["Three","Two","One"]){if(!await say(w))return false;if(!await nap(450))return false}return true};
