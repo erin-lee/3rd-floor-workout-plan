@@ -916,6 +916,7 @@ function alertNow(times=2){
 }
 function startRest(){S.restEnd=Date.now()+S.settings.rest*1000;awake();tick()}
 function tick(){
+ trkSync();
  const r=document.getElementById("rest");
  if(S.restEnd){const left=Math.ceil((S.restEnd-Date.now())/1000);
   if(left<=0){S.restEnd=0;save();alertNow()}else document.getElementById("restT").textContent=mmss(left)}
@@ -927,7 +928,7 @@ function tick(){
  if(S.timer&&S.timer.paused==null){const c=S.drafts[S.timer.day]?.cardio,p=c&&phaseAt(c.mode,elapsed()),id=p?p.i:-1;
   const vc=c&&c.mode==="core15"&&tvOn();
   if(lastPhase!=null&&id!==lastPhase&&!vc)alertNow(p&&p.name.startsWith("WORK")?3:2);lastPhase=id;
-  if(vc)timerCues(p);
+  if(vc&&!TRK)timerCues(p);
   if(S.timer.day===S.day&&view==="log"){const k=document.getElementById("clock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("phase").textContent=p?p.name:"Finished";const d=document.getElementById("phase-desc");if(d){const t=p?phaseTips(c.mode,p.i):"";if(d.textContent!==t)d.textContent=t}bdMark(p,true)}}
   if(!p){if(tmOpen)tmFin=true;S.timer=null;lastPhase=null;save();render()}}
  tmSync();
@@ -1009,7 +1010,7 @@ const COACHDAYS=[1,3,4];
 const coachable=e=>COACHDAYS.includes(S.day)&&!e.cardio&&!e.superset&&!!(CPLAN[e.k]||TIPS[e.k]||MUSCLES[e.k]);
 function warmInner(){
  const c=coach&&coach.k==="warmup"?coach:null;
- if(c)return btn("coachStop","■ Stop",`data-k="warmup"`,null,"go")+(c.mode==="circuit"&&c.phase==="brief"?btn("coachSkip","Skip intro",`data-k="warmup"`):"")+`<p class="cstat" aria-live="off"><b>${esc(c.stage)}</b><span>${esc(c.warn||c.cap)}</span></p>`;
+ if(c)return btn("coachStop","■ Stop",`data-k="warmup"`,null,"go")+(c.mode==="circuit"&&TRK?btn("trkTog",TRK.el.paused?"Resume":"Pause"):"")+(c.mode==="circuit"&&c.phase==="brief"?btn("coachSkip","Skip intro",`data-k="warmup"`):"")+`<p class="cstat" aria-live="off"><b>${esc(c.stage)}</b><span>${esc(c.warn||c.cap)}</span></p>`;
  if(!WARM["d"+S.day])return"";
  return btn("warm","▶ Play Day "+S.day+" intro","",null,"go")+`<p class="cstat"><span>Your coach talks you through today's plan and this warm-up.</span></p>`}
 function coachInner(e){
@@ -1025,7 +1026,7 @@ const coachPanel=e=>coachable(e)?`<div class="coach" id="coach-${e.k}" role="gro
 function coachUI(){const el=coachE&&document.getElementById("coach-"+coachE.k);if(el)patch(el,coachInner(coachE))}
 function coachSetup(){
   const c=CS();
- return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1, 3 and 4, each exercise has a Coach button. Days 1 and 4 also have a spoken intro on the warm-up card. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Timed holds like the plank get the spoken tips only. Turn your volume up.</p>
+ return`<section class="card"><h2>Audio coach</h2><p class="sub">On Days 1, 3 and 4, each exercise has a Coach button. Days 1 and 4 also have a spoken intro on the warm-up card. It speaks the setup, the muscles you're working and form tips, then paces a set with cues and encouragement. Timed holds like the plank get the spoken tips only. Turn your volume up.</p><p class="sub">The core circuit plays as one track, so it keeps going when you lock your phone or switch apps. Play and pause from the lock screen. It always plays at normal speed.</p>
  <div class="seg">Speech speed ${[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join("")}</div>
  <div class="seg">Seconds per rep ${[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join("")}</div>
  <div class="seg">Timer voice cues ${btn("cTv","On",'data-n="1"',c.tv)}${btn("cTv","Off",'data-n="0"',!c.tv)}</div>
@@ -1064,11 +1065,12 @@ function cueMap(reps,cues){
  let j=0;for(let r=3;r<reps-2&&j<cues.length;r+=2)if(!m[r])put(r,cues[j++]);
  return m}
 function coachStop(){
+ if(TRK&&TRK.phase==="intro")trkStop();
  const c=coach;if(!c)return;coach=null;
  try{speechSynthesis.cancel()}catch(err){}
  try{vox&&vox.pause()}catch(err){}
  c.nap?.(false);[...c.rs].forEach(f=>f(false));coachUI();awake()}
-function coachSkip(){if(!coach||coach.phase!=="brief")return;coach.skip=true;try{speechSynthesis.cancel()}catch(err){}try{vox&&vox.pause()}catch(err){}[...coach.rs].forEach(f=>f(true))}
+function coachSkip(){if(!coach||coach.phase!=="brief")return;if(TRK&&TRK.phase==="intro"){trkSkip();return}coach.skip=true;try{speechSynthesis.cancel()}catch(err){}try{vox&&vox.pause()}catch(err){}[...coach.rs].forEach(f=>f(true))}
 async function coachTest(){coachStop();const id=++coachId,c=coach={id,k:"",rs:[],us:[],phase:"test",stage:"",cap:""},m=document.getElementById("ctestmsg");
  if(m)m.textContent="Speaking…";
  await speak("Audio coach ready. Setup, muscles, form tips and encouragement, one exercise at a time.");
@@ -1164,7 +1166,7 @@ function timerCues(p){
  for(const w of[3,2,1])if(p.left===w&&!tcF[w]){tcF[w]=1;const n=["","One","Two","Three"][w];cdPlay(n).then(ok=>{if(!ok)tvSay(n,1)})}}
 const circBusy=()=>!!coach&&coach.k==="warmup"&&coach.mode==="circuit";
 function startTimer(){S.timer={day:S.day,start:Date.now()};lastPhase=0;tcI=-2;tmOpen=true;tmFin=false;holdFin=null;awake()}
-async function runCircuit(){
+async function runCircuitClips(){
  coachStop();
  const id=++coachId;
  coachE={k:"warmup",warm:true};coach={id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
@@ -1176,6 +1178,79 @@ async function runCircuit(){
  for(const w of["Three","Two","One"]){if(!alive())return;if(!await cdPlay(w)&&!await speak(w))return;if(!await nap(450))return}
  if(!alive())return;
  coach=null;coachUI();startTimer();render();tick()}
+/* Core circuit as one continuous audio track, so it keeps playing with the phone locked or in another app.
+   The track is the clock: the on-screen timer follows its position. If it can't play, the separate clips above take over. */
+const TRACK={"src":"coach/circuit-v1.mp3","go":76.42,"t0":79.42,"intro":[[0.5,"Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."],[7.54,"Get a mat and lie on your back. I'll walk you through each move first."],[11.38,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."],[17.08,"This works your deep core muscles."],[19.11,"Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."],[26.0,"Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."],[32.29,"This works your abs and the muscles along your sides."],[35.43,"Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."],[42.03,"Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line."],[48.55,"This works your core, shoulders and legs, and gets your heart rate up."],[52.4,"Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks."],[58.65,"Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest."],[67.65,"Before every change, I'll tell you what's next, then count you down."],[71.49,"Get into position for dead bugs. The first round starts after the countdown."]]},TLEN=PHASES.core15.reduce((a,x)=>a+x[1],0);
+let TRK=null,TEL=null,msKey="";
+function msSet(){
+ const M=navigator.mediaSession;if(!M||!TRK||typeof MediaMetadata==="undefined")return;
+ const p=TRK.phase==="run"?phaseAt("core15",Math.max(0,TRK.el.currentTime-TRACK.t0)):null,q=p&&parseStep(p.name);
+ const title=TRK.phase==="intro"?"Get ready":q?q.t+(q.r?" · "+q.r:""):"Circuit complete";
+ try{M.playbackState=TRK.el.paused?"paused":"playing";if(title!==msKey){msKey=title;M.metadata=new MediaMetadata({title,artist:"Core circuit",album:"Ashland Gym Log",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}}catch(e){}}
+function msOn(on){
+ const M=navigator.mediaSession;if(!M)return;
+ const H={play:()=>TRK&&TRK.el.play().catch(()=>{}),pause:()=>TRK&&TRK.el.pause()};
+ for(const k in H)try{M.setActionHandler(k,on?H[k]:null)}catch(e){}
+ if(!on){msKey="";try{M.metadata=null;M.playbackState="none"}catch(e){}}}
+function trkStop(){if(!TRK)return;const el=TRK.el;TRK=null;try{el.pause()}catch(e){}msOn(false)}
+function trkFail(){
+ if(!TRK)return;const ph=TRK.phase;trkStop();
+ if(ph==="intro"){coachStop();runCircuitClips()}
+ else if(S.timer&&S.timer.trk){delete S.timer.trk;if(S.timer.paused!=null){S.timer.start=Date.now()-S.timer.paused*1000;delete S.timer.paused}tick()}}
+function trkBegin(at,phase){
+ trkStop();if(phase==="intro")coachStop();
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ const el=TEL=TEL||new Audio(),me=TRK={el,phase,id:0};
+ if(phase==="intro"){me.id=++coachId;coachE={k:"warmup",warm:true};coach={id:me.id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"Loading the audio…",rep:0,total:0,side:"",skip:false,rs:[],us:[]}}
+ const on=f=>()=>{if(TRK===me)f()};
+ el.ontimeupdate=el.onplay=el.onpause=on(()=>{if(!me.seek)tick()});
+ el.onerror=on(trkFail);
+ el.onended=on(()=>{tick();if(TRK===me)trkStop();awake()});
+ el.onloadedmetadata=on(()=>{if(me.seek){const to=me.seek;try{el.currentTime=to}catch(e){}me.seek=0;if(!el.src.startsWith("blob:"))trkCheck(me,to)}});
+ me.seek=at||0;el.src=TRACK.src;el.playbackRate=1;
+ msOn(true);
+ const p=el.play();if(p&&p.catch)p.catch(e=>{if(TRK===me&&e.name!=="AbortError")trkFail()});
+ awake();coachUI()}
+function trkToggle(){if(!TRK)return;const el=TRK.el;if(el.paused)el.play().catch(()=>{});else el.pause();trkSync();coachUI();awake()}
+function trkSkip(){
+ const me=TRK,el=me.el;if(el.currentTime>=TRACK.go)return;
+ try{el.currentTime=TRACK.go}catch(e){}
+ if(el.paused)el.play().catch(()=>{});
+ trkCheck(me,TRACK.go)}
+/* Some servers can't jump inside a file. Then load the whole track and jump in the local copy. */
+function trkCheck(me,to){
+ const el=me.el;
+ setTimeout(async()=>{
+  if(TRK!==me||el.seeking&&el.seekable.length&&el.seekable.end(0)>to||el.currentTime>=to-1)return;
+  if(coach&&coach.id===me.id){coach.cap="Loading the audio…";coachUI()}
+  me.seek=to;el.pause();
+  try{const r=await fetch(TRACK.src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(TRK!==me){URL.revokeObjectURL(u);return}
+   el.src=u;await el.play()}
+  catch(e){if(TRK!==me||(e&&e.name==="AbortError"))return;
+   if(me.phase==="intro"){trkStop();coachStop();startTimer();render();tick()}else trkFail()}
+ },900)}
+function trkSync(){
+ if(!TRK||TRK.seek)return;
+ const el=TRK.el,ct=el.currentTime;
+ if(TRK.phase==="intro"){
+  if(!coach||coach.id!==TRK.id){trkStop();return}
+  if(ct<TRACK.t0){
+   let cap="";for(const[t,x]of TRACK.intro)if(ct>=t)cap=x;
+   const cd=ct>=TRACK.go;if(cd)cap=["Three","Two","One"][Math.min(2,Math.floor(ct-TRACK.go))];
+   const st=el.paused&&ct>0?"Paused":cd?"Get ready":"Circuit intro";
+   if((cap&&cap!==coach.cap)||st!==coach.stage||(cd&&coach.phase==="brief")){if(cap)coach.cap=cap;coach.stage=st;if(cd)coach.phase="count";coachUI()}
+   msSet();return}
+  coach=null;coachUI();startTimer();S.timer.trk=true;TRK.phase="run";TRK.fresh=true}
+ if(TRK.phase==="run"){
+  if(!S.timer||!S.timer.trk){trkStop();return}
+  if(!tvOn()){delete S.timer.trk;trkStop();return}
+  const pos=Math.max(0,ct-TRACK.t0);
+  if(el.paused&&!el.ended)S.timer.paused=pos;else{delete S.timer.paused;S.timer.start=Date.now()-pos*1000}
+  if(pos>=TLEN)TRK.phase="tail";
+  if(TRK.fresh){TRK.fresh=false;save();render()}}
+ msSet()}
+const trkOwns=()=>!!TRK&&TRK.phase==="run"&&!!S.timer&&!!S.timer.trk&&S.timer.day===S.day;
+function runCircuit(){trkBegin(0,"intro")}
 async function runWarm(){
  coachStop();
  const id=++coachId,mode=cardioDraft(DAYS[S.day].items[0].mode).mode,lines=(WARM["d"+S.day]||[]).concat(WARM[mode]||WARM.steady);
@@ -1242,6 +1317,8 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("[data-a]");if(!b)return;
  const{a,k,i,v,w,n,d,f,m,id}=b.dataset,e=k&&defs(S.day).find(x=>x.k===k);
  unlockAudio();if(a!=="del")confirmDel=null;stackMsg="";
+ if(a==="trkTog"){trkToggle();return}
+ if(TRK&&["coach","warm","cTest"].includes(a)){if(TRK.phase==="run")TRK.el.pause();else trkStop()}
  if(a==="coach"){vox=vox||new Audio();runCoach(e,b.dataset.m);return}
  if(a==="warm"){vox=vox||new Audio();runWarm();return}
  if(a==="coachStop"){coachStop();return}
@@ -1276,12 +1353,16 @@ document.addEventListener("click",ev=>{
   if(circBusy())return;
   if((!t||t.day!==S.day)&&draft().cardio?.mode==="core15"&&tvOn()){vox=vox||new Audio();runCircuit();render();return}
   if(!t||t.day!==S.day){startTimer();alertNow(1)}
+  else if(trkOwns())trkToggle();
+  else if(t.paused!=null&&t.trk&&tvOn())trkBegin(TRACK.t0+t.paused,"run");
   else if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}
  else if(a==="tmReset"){if(coach&&(coach.k==="timercue"||circBusy()))coachStop();S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
  else if(a==="tmOpen"){tmOpen=true;tmFin=false}
  else if(a==="tmMin"){tmOpen=false;tmFin=false;holdFin=null}
  else if(a==="tmEnd"){if(hold&&hold.day===S.day&&tmOpen){hold=null}else{if(coach&&coach.k==="timercue")coachStop();S.timer=null;lastPhase=null}tmOpen=false;tmFin=false;holdFin=null}
  else if(a==="tmPause"&&hold&&hold.day===S.day&&tmOpen){if(hold.paused!=null){hold.end=Date.now()+hold.paused;delete hold.paused;awake()}else hold.paused=Math.max(0,hold.end-Date.now())}
+ else if(a==="tmPause"&&trkOwns())trkToggle();
+ else if(a==="tmPause"&&S.timer&&S.timer.paused!=null&&S.timer.trk&&tvOn())trkBegin(TRACK.t0+S.timer.paused,"run");
  else if(a==="tmPause"){const t=S.timer;if(t){if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}}
  else if(a==="wiz"){S.wiz=Math.max(0,Math.min(DAYS[1].items.length-1,S.wiz+ +d));scrollTo(0,0)}
  else if(a==="all")S.showAll=true;
