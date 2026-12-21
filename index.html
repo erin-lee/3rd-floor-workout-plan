@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="3rd Floor">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
-<script>try{var _d=JSON.parse(localStorage.getItem("third-floor-workout-v1"));document.documentElement.dataset.skin=_d&&_d.settings&&_d.settings.skin==="studio"?"studio":"arcade"}catch(e){document.documentElement.dataset.skin="arcade"}</script>
+<script>try{var _d=JSON.parse(localStorage.getItem("third-floor-workout-v1"));document.documentElement.dataset.skin=_d&&_d.settings&&_d.settings.skin==="studio"?"studio":"arcade";if(!(_d&&_d.settings&&_d.settings.dense===false))document.documentElement.dataset.dense="1"}catch(e){document.documentElement.dataset.skin="arcade";document.documentElement.dataset.dense="1"}</script>
 <style>
 /* plan: iron + chalk, one pin-yellow accent; day tabs, stacked machine cards, bottom nav */
 :root{--bg:#eceef0;--card:#fff;--ink:#15191e;--dim:#59626d;--line:#d5dae0;--pin:#f2b705;--on-pin:#1b1600;--good:#146c43;--warn:#9a4a00;--series:#2a6fdb;--disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif;color-scheme:light}
@@ -331,6 +331,62 @@ body.tmlock{overflow:hidden}
 :root[data-skin] body{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 :root[data-skin=studio] .ups span{font-weight:700}
 </style>
+<style>
+/* Compact layout (Setup > Layout). Only spacing and sizes change here. */
+.more{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin-top:6px;padding:0 12px;font-size:13px;color:var(--dim);text-align:left}
+.more i{font:700 18px/1 var(--disp);font-style:normal}
+:root[data-dense] header{padding-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+:root[data-dense] header nav{flex:1 1 100%}
+:root[data-dense] h1{font-size:20px}
+:root[data-dense] #sync{font-size:12px;margin:0 0 6px}
+:root[data-dense] #days{border-radius:16px;padding:3px}
+:root[data-dense] #days button{min-height:44px;padding:4px 2px;border-radius:13px}
+:root[data-dense] #days small{margin-top:2px}
+:root[data-dense] main{margin-top:8px;gap:8px}
+:root[data-dense] .card{border-radius:18px;padding:12px 14px}
+:root[data-dense] .pbar{padding:4px 0;margin:-4px 0}
+:root[data-dense] .pbi{border-radius:14px;padding:7px 14px;display:flex;align-items:center;gap:12px}
+:root[data-dense] .pb-l{font-size:13px}
+:root[data-dense] .pb-top{flex:none}
+:root[data-dense] .pbar:not(.full) .pb-l{font-size:0}
+:root[data-dense] .pbar:not(.full) .pb-l::after{content:"Sets";font-size:13px}
+:root[data-dense] .pb-r{font-size:17px}
+:root[data-dense] .pb-r small{font-size:13px}
+:root[data-dense] .pb-segs,:root[data-dense] .pb-bar{flex:1;min-width:0;margin-top:0}
+:root[data-dense] .card h2{font-size:18px}
+:root[data-dense] .sub{line-height:1.3;margin-top:2px}
+:root[data-dense] .mach,:root[data-dense] .gear{width:56px;height:56px}
+:root[data-dense] .mbox{margin-top:6px}
+:root[data-dense] .mbox>img{width:46px;max-height:62px;height:auto}
+:root[data-dense] .muscles{gap:3px}
+:root[data-dense] .muscles span{padding:1px 7px;font-size:11.5px}
+:root[data-dense] .coach{margin-top:8px;padding:0;background:none;border:0;gap:6px}
+:root[data-dense] .coach button{min-height:42px;padding:0 13px;font-size:14px}
+:root[data-dense] .coach .cstat{font-size:13px}
+:root[data-dense] .coach .cstat:not(:has(b)){display:none}
+:root[data-dense] .swap{margin:6px 0 0;min-height:36px}
+:root[data-dense] .target{margin:8px 0 2px;gap:4px 8px}
+:root[data-dense] .stack{margin-top:2px;padding-bottom:10px}
+:root[data-dense] .stack button{flex-basis:50px;min-height:42px;font-size:18px}
+:root[data-dense] .stack [aria-pressed=true]::after{left:17px}
+:root[data-dense] .setup{margin:2px 0 6px}
+:root[data-dense] .row{padding:3px 0}
+:root[data-dense] .row .lab{font-size:16px;width:24px}
+:root[data-dense] .step b{font-size:20px;min-width:42px}
+:root[data-dense] .step button{width:44px}
+:root[data-dense] .line{padding:3px 0}
+:root[data-dense] .clock{font-size:44px;margin:8px 0 0}
+:root[data-dense] .two.col{grid-template-columns:1fr auto}
+:root[data-dense] .bd li,:root[data-dense] .bd.iv li{padding:5px 12px;font-size:13px}
+:root[data-dense] .bdh,:root[data-dense] .bdwrap h4{margin:8px 0 4px}
+:root[data-dense] .rdots i{width:22px;height:22px;font-size:12px}
+:root[data-dense] .wide{min-height:46px}
+:root[data-dense] .note{min-height:60px}
+:root[data-dense] #tabs{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+:root[data-dense] #tabs button{min-height:44px}
+:root[data-dense] #olbtn{margin-bottom:8px;padding:0 14px;font-size:13px}
+:root[data-dense] body{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+</style>
 <div id="dock">
   <button id="olbtn" data-a="olOpen" aria-controls="outline" aria-expanded="false" hidden>Outline</button>
   <div id="rest" role="timer"><b id="restT">0:00</b><span>Rest</span><button data-a="more">+15 s</button><button data-a="skip">Skip</button></div>
@@ -526,7 +582,7 @@ function cleanSettings(s){const o={stacks:{},rest:[60,75,90].includes(+s?.rest)?
  o.seats={};for(const k in s?.seats||{})if(ALL[k]&&typeof s.seats[k]==='string'&&s.seats[k].trim())o.seats[k]=s.seats[k].slice(0,60);
  o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
  for(const k in s?.stacks||{})if(M[k]&&Array.isArray(s.stacks[k])){const a=[...new Set(s.stacks[k].map(Number).filter(x=>Number.isFinite(x)&&x>=0))].sort((a,b)=>a-b);if(a.length>1)o.stacks[k]=a}
- o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";return o}
+ o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=s?.dense!==false;return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("Saved on this phone")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
 function load(hot){let d=hot;if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d)Object.assign(S,d)}
@@ -627,7 +683,14 @@ function head(e){
  const n=nextFor(e),x=dx(e);
  return`<div class="target">${e.m?(n?`<span class="big">${(deloadOn()?deloadW(e,n):n.w)+" lb"}</span>`:""):`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}</div>${picker(e,x)}${seatBox(e)}`;
 }
-function foot(e){const nb=exNote(e);if(e.norest)return nb;
+/* Compact layout: form, effort and note fold into one line. It opens by itself once every set is logged. */
+const moreOpen={};
+const moreIs=e=>moreOpen[S.day+":"+e.k]??dx(e).done.every(Boolean);
+function foot(e){
+ if(!dense())return footBody(e);
+ const x=dx(e),o=moreIs(e),sum=e.norest?(x.note?"Note added":"Note"):[x.clean?"Clean":"Broke down",x.rpe!=null?"RPE "+x.rpe:"effort",x.note?"note added":"note"].join(" · ");
+ return`<button class="more" data-a="fold" data-k="${e.k}" aria-expanded="${o}"><span>${sum}</span><i aria-hidden="true">${o?"−":"+"}</i></button>${o?`<div class="morebox">${footBody(e)}</div>`:""}`}
+function footBody(e){const nb=exNote(e);if(e.norest)return nb;
  const x=dx(e),l=logged(x);
  const j=l.sets.length>=e.sets?judge(e,S.day,l):null;
  return`<div class="seg">Form ${btn("clean","Clean",`data-k="${e.k}" data-v="1"`,x.clean)}${btn("clean","Broke down",`data-k="${e.k}" data-v="0"`,!x.clean)}</div>${effort("rpe",`data-k="${e.k}"`,x.rpe)}
@@ -637,7 +700,7 @@ function foot(e){const nb=exNote(e);if(e.norest)return nb;
 function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
  return`<button class="mach" data-a="zoom" data-k="${e.k}" aria-expanded="${zoom===e.k}" aria-label="${zoom===e.k?"Hide":"Show"} photo: ${p.alt}"><img src="${p.src}" alt="" width="76" height="76" loading="lazy"></button>`}
 function zoomPanel(e){const p=pic(EXPIC[e.k]);if(!p||zoom!==e.k)return"";
- return`<div class="zpanel">${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}" width="${IMGD["how/"+e.k][0]}" height="${IMGD["how/"+e.k][1]}"></figure>`:""}${TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}<button class="zclose" data-a="zoom" data-k="${e.k}">Close</button></div>`}
+ return`<div class="zpanel">${dense()?mbox(MUSCLES[e.k],MIMG[e.k]):""}${HOW.has(e.k)?`<figure class="how"><img src="how/${e.k}.jpg" alt="Person doing the ${e.name}" width="${IMGD["how/"+e.k][0]}" height="${IMGD["how/"+e.k][1]}"></figure>`:""}${TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}<button class="zclose" data-a="zoom" data-k="${e.k}">Close</button></div>`}
 const scheme=e=>`${e.sets} × ${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}${e.time?" s":""}${e.side?" / side":""}`;
 let swapOpen=null,swapKeep=false;
 const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list)return"";
@@ -649,10 +712,10 @@ const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list)return"";
   h+=`<div class="swapopts">${ch.length?ch.map(k=>`<button data-a="swap" data-s="${slot}" data-o="${k}">${k===o?"Back to "+ALL[o].name:ALTBY[k].name}</button>`).join("")+`<div class="seg">${btn("swapKeep","Keep for future workouts","",swapKeep)}</div><p class="sub">${swapKeep?"This swap becomes your default for Day "+S.day+".":"Just for today. Whatever you do is logged under the exercise you actually did."}</p>`:'<p class="sub">No other options for this exercise today.</p>'}</div>`}
  return h};
 function exCard(e){
- return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
+ return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],dense()&&pic(EXPIC[e.k])?null:MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
 function superCard([a,b]){
- const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
+ const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],dense()&&pic(EXPIC[e.k])?null:MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
  return`<section class="card" id="c-${a.k}"><h2>Superset</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${half(a,"A")}${half(b,"B")}
  ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 style="margin-top:12px">A. ${a.name}</h3>${foot(a)}<h3 style="margin-top:12px">B. ${b.name}</h3>${foot(b)}</section>`;
 }
@@ -848,6 +911,7 @@ function histView(){
 }
 function setupView(){
  return`<section class="card"><h2>Theme</h2><div class="seg">${btn("skin","Soft arcade",'data-n="arcade"',S.settings.skin!=="studio")}${btn("skin","Soft studio",'data-n="studio"',S.settings.skin==="studio")}</div></section>
+ <section class="card"><h2>Layout</h2><div class="seg">${btn("dense","Compact",'data-n="1"',dense())}${btn("dense","Roomy",'data-n="0"',!dense())}</div><p class="sub">Compact fits more on screen. Form, effort and notes fold away until you finish your sets.</p></section>
  <section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the screen flash.</p></section>
  <section class="card"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
  ${coachSetup()}
@@ -875,7 +939,8 @@ function morph(a,b){
  for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i]);
 }
 function patch(el,html){const t=document.createElement("template");t.innerHTML=html;morph(el,t.content)}
-function applySkin(){const k=S.settings.skin==='studio'?'studio':'arcade';document.documentElement.dataset.skin=k;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='arcade'?'#0B1020':'#F4F1FA'}
+const dense=()=>S.settings.dense!==false;
+function applySkin(){const k=S.settings.skin==='studio'?'studio':'arcade';document.documentElement.dataset.skin=k;if(dense())document.documentElement.dataset.dense='1';else delete document.documentElement.dataset.dense;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='arcade'?'#0B1020':'#F4F1FA'}
 function render(){
  applySkin();applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]);
@@ -1378,6 +1443,8 @@ document.addEventListener("click",ev=>{
  else if(a==="deloadEnd"){S.settings.deload={start:S.settings.deload?.start||Date.now(),end:Date.now()};S.settings.updatedAt=Date.now();applySwaps();resetDrafts()}
  else if(a==="deloadSnooze"){S.settings.deloadSnooze=Date.now()+7*DAY;S.settings.updatedAt=Date.now()}
  else if(a==="deloadWeeks"){S.settings.deloadWeeks=+n;S.settings.updatedAt=Date.now()}
+ else if(a==="dense"){S.settings.dense=n==="1";S.settings.updatedAt=Date.now();applySkin()}
+ else if(a==="fold"){const o=S.day+":"+k;moreOpen[o]=!moreIs(e)}
  else if(a==="skin"){S.settings.skin=n==="studio"?"studio":"arcade";S.settings.updatedAt=Date.now()}
  else if(a==="restLen"){S.settings.rest=+n;S.settings.updatedAt=Date.now()}
  else if(a==="cRate"){S.settings.coach=Object.assign(CS(),{rate:+n/100});S.settings.updatedAt=Date.now()}
