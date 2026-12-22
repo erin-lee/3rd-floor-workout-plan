@@ -332,6 +332,26 @@ body.tmlock{overflow:hidden}
 :root[data-skin=studio] .ups span{font-weight:700}
 </style>
 <style>
+#main .row,#rest,#outline,#outline *{touch-action:pan-y}
+/* Your place */
+.row.here{box-shadow:inset 4px 0 var(--pin);background:var(--bg);margin:0 -8px;padding-left:12px!important;padding-right:8px!important;border-radius:8px}
+#placebtn{position:absolute;right:12px;bottom:100%;margin-bottom:8px;min-height:40px;max-width:calc(100% - 122px);padding:0 14px;border-radius:99px;background:var(--pin);border-color:var(--pin);color:var(--on-pin);font-weight:700;font-size:13px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#placebtn[hidden]{display:none}
+#placebtn span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rest #restNext{flex:1;min-width:0;border:0;padding:0;border-radius:6px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:1}
+#restNext small{display:block;font-size:12px;font-weight:600}
+#rest button:not(#restNext){flex:none;padding:0 11px;white-space:nowrap}
+/* Swap menu: the button and its choices open as one box */
+.swap[aria-expanded]{display:flex;align-items:center;justify-content:center;gap:8px}
+.swap[aria-expanded]::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.swap[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+:root[data-skin] .swap[aria-expanded=true]{margin-bottom:0;border:1px solid var(--line);border-radius:14px 14px 0 0}
+:root[data-skin] .swap[aria-expanded=true]+.swapopts{margin:0 0 10px;gap:0;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
+:root[data-skin] .swap[aria-expanded=true]+.swapopts>button{border:0;border-radius:0;background:var(--card);border-top:1px solid var(--line);padding:0 14px}
+:root[data-skin] .swap[aria-expanded=true]+.swapopts>button:first-child{border-top:0}
+.swap[aria-expanded=true]+.swapopts>button:focus-visible{outline-offset:-3px}
+.swap[aria-expanded=true]+.swapopts>.seg{margin:0;padding:10px 14px 0;border-top:1px solid var(--line)}
+.swap[aria-expanded=true]+.swapopts>.sub{margin:0;padding:6px 14px 12px}
 /* Compact layout (Setup > Layout). Only spacing and sizes change here. */
 .more{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin-top:6px;padding:0 12px;font-size:13px;color:var(--dim);text-align:left}
 .more i{font:700 18px/1 var(--disp);font-style:normal}
@@ -353,13 +373,22 @@ body.tmlock{overflow:hidden}
 :root[data-dense] .pb-r{font-size:17px}
 :root[data-dense] .pb-r small{font-size:13px}
 :root[data-dense] .pb-segs,:root[data-dense] .pb-bar{flex:1;min-width:0;margin-top:0}
+:root[data-dense] .pbar.full .pb-top{flex:1}
+:root[data-dense] .pbar.full .pb-segs,:root[data-dense] .pbar.full .pb-bar{display:none}
 :root[data-dense] .card h2{font-size:18px}
 :root[data-dense] .sub{line-height:1.3;margin-top:2px}
 :root[data-dense] .mach,:root[data-dense] .gear{width:56px;height:56px}
 :root[data-dense] .mbox{margin-top:6px}
 :root[data-dense] .mbox>img{width:46px;max-height:62px;height:auto}
 :root[data-dense] .muscles{gap:3px}
-:root[data-dense] .muscles span{padding:1px 7px;font-size:11.5px}
+:root[data-dense] .muscles span{padding:0 6px;font-size:11px;line-height:17px}
+/* the red outline marks the primary muscle; the word stays for screen readers */
+:root[data-dense] .muscles>b,:root[data-dense] .muscles .pri i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root[data-dense] .badge{font-size:11.5px;padding:1px 8px}
+:root[data-dense] .lvl,:root[data-dense] .ups span{font-size:11.5px;padding:2px 8px}
+:root[data-dense] .seg{margin-top:6px;gap:5px}
+:root[data-dense] .seg button{min-height:34px;padding:0 10px}
+:root[data-dense] .chips button{min-height:36px;padding:0 12px;font-size:13px}
 :root[data-dense] .coach{margin-top:8px;padding:0;background:none;border:0;gap:6px}
 :root[data-dense] .coach button{min-height:42px;padding:0 13px;font-size:14px}
 :root[data-dense] .coach .cstat{font-size:13px}
@@ -389,7 +418,8 @@ body.tmlock{overflow:hidden}
 </style>
 <div id="dock">
   <button id="olbtn" data-a="olOpen" aria-controls="outline" aria-expanded="false" hidden>Outline</button>
-  <div id="rest" role="timer"><b id="restT">0:00</b><span>Rest</span><button data-a="more">+15 s</button><button data-a="skip">Skip</button></div>
+  <button id="placebtn" data-a="goPlace" hidden><span></span></button>
+  <div id="rest" role="timer"><b id="restT">0:00</b><button id="restNext" data-a="goPlace">Rest</button><button data-a="more">+15 s</button><button data-a="skip">Skip</button></div>
   <nav id="tabs"><button data-a="view" data-v="log">Workout</button><button data-a="view" data-v="quick">Quick add</button><button data-a="view" data-v="hist">History</button><button data-a="view" data-v="setup">Setup</button></nav>
 </div>
 <div id="flash" aria-hidden="true"></div>
@@ -558,11 +588,14 @@ const MODES={steady:{n:"Steady pace",speed:3.5,incline:8,mins:15},incline:{n:"In
 const MODE_ALT={
  climbers:{n:"Mountain climber intervals",speed:0,incline:0,mins:23,alt:true,desc:"3 min easy warm-up, 6 × (1 min mountain climbers, 2 min rest), 2 min cool-down",tips:["Keep your hands under your shoulders and your body in a straight line.","Drive your knees toward your chest at a pace you can hold for the full minute.","Keep your hips level and your core tight. Slow down before your form breaks."]},
  core15:{n:"Core circuit",speed:0,incline:0,mins:14,alt:true,desc:"4 rounds: dead bugs, bicycle crunches, mountain climbers, rest",tips:["Dead bug: press your lower back into the floor and move opposite arm and leg slowly.","Bicycle crunch: bring your elbow toward the opposite knee without pulling on your neck.","Mountain climber: keep your hips level and your hands under your shoulders."]},
+ core7:{n:"Short core circuit",speed:0,incline:0,mins:7,alt:true,desc:"2 rounds: dead bugs, bicycle crunches, mountain climbers, rest",tips:[]},
  core5:{n:"Core warm-up",speed:0,incline:0,mins:5,alt:true,desc:"2 rounds: dead bugs, bicycle crunches, rest",tips:["Dead bug: press your lower back into the floor and move opposite arm and leg slowly.","Bicycle crunch: bring your elbow toward the opposite knee without pulling on your neck.","Keep your breathing steady and your ribs down."]}};
 Object.assign(MODES,MODE_ALT);
-const CALT={1:["core15","climbers"],2:["core5"],4:["climbers","core15"]};
+MODES.core7.tips=MODES.core15.tips;
+const CALT={1:["core15","core7","climbers"],2:["core5"],4:["climbers","core15"]};
 PHASES.climbers=[["Warm-up: dead bugs, easy pace",180]].concat(...range(1,6,1).map(i=>[["WORK · mountain climbers · round "+i+" of 6",60],["Recover · round "+i+" of 6",120]]),[["Cool-down: slow stretch",120]]);
 PHASES.core15=[].concat(...range(1,4,1).map(r=>[["Round "+r+" of 4 · Dead bugs",60],["Round "+r+" of 4 · Bicycle crunches",60],["Round "+r+" of 4 · Mountain climbers",45],["Round "+r+" of 4 · Rest",45]]));
+PHASES.core7=PHASES.core15.slice(0,8).map(([n,d])=>[n.replace("of 4","of 2"),d]);
 PHASES.core5=[].concat(...range(1,2,1).map(r=>[["Round "+r+" of 2 · Dead bugs",60],["Round "+r+" of 2 · Bicycle crunches",60],["Round "+r+" of 2 · Rest",30]]));
 
 /* ---------- storage ---------- */
@@ -707,10 +740,10 @@ const swapBtn=e=>{const o=e.orig||e.k,list=OPTS[o];if(!list)return"";
  const slot=S.day+":"+o,open=swapOpen===slot,t=todaySwaps(S.day)[slot],today=!!e.orig&&t!=null&&t!==o,locked=dx(e).done.some(Boolean);
  const note=e.orig?`<p class="sub">${today?`Swapped for today only. Your next workout goes back to ${ALL[o].name}.`:`Your saved swap for Day ${S.day}.`}${today&&!locked?" "+btn("keepSwap","Keep this swap",`data-s="${slot}" data-o="${e.k}"`,null,"link"):""}</p>`:"";
  if(locked)return note;
- let h=`<button class="swap" data-a="swapOpen" data-s="${slot}" aria-expanded="${open}">${e.orig?"Change exercise":"Machine busy? Swap exercise"}</button>`+note;
+ let h=`<button class="swap" data-a="swapOpen" data-s="${slot}" aria-expanded="${open}">${e.orig?"Change exercise":"Machine busy? Swap exercise"}</button>`;
  if(open){const used=defs(S.day).map(x=>x.k),ch=(e.orig?[o]:[]).concat(list).filter(k=>k!==e.k&&!used.includes(k));
   h+=`<div class="swapopts">${ch.length?ch.map(k=>`<button data-a="swap" data-s="${slot}" data-o="${k}">${k===o?"Back to "+ALL[o].name:ALTBY[k].name}</button>`).join("")+`<div class="seg">${btn("swapKeep","Keep for future workouts","",swapKeep)}</div><p class="sub">${swapKeep?"This swap becomes your default for Day "+S.day+".":"Just for today. Whatever you do is logged under the exercise you actually did."}</p>`:'<p class="sub">No other options for this exercise today.</p>'}</div>`}
- return h};
+ return h+note};
 function exCard(e){
  return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],dense()&&pic(EXPIC[e.k])?null:MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
@@ -726,12 +759,14 @@ let tmOpen=false,tmFin=false,tmInfo={title:"Timer"},tmDotsKey="",holdFin=null;
 const niceCase=t=>t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase():t;
 function parseStep(n){const a=String(n).split(" · ").map(niceCase);if(a.length===2)return/^round/i.test(a[0])?{t:a[1],r:a[0]}:{t:a[0],r:a[1].charAt(0).toUpperCase()+a[1].slice(1)};return{t:niceCase(String(n)),r:""}}
 const isRest=t=>/rest|recover|cool/i.test(t);
-const RND={core15:{per:4,rounds:4,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core5:{per:3,rounds:2,names:["Dead bugs","Bicycle crunches","Rest"]}};
+const RND={core15:{per:4,rounds:4,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core7:{per:4,rounds:2,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core5:{per:3,rounds:2,names:["Dead bugs","Bicycle crunches","Rest"]}};
 function roundOf(mode,i){return RND[mode]?Math.floor(i/RND[mode].per):mode==="interval"?(i===0?-1:(i-1)>>1):-9}
+/* The full core circuit and its shorter version share one coach, timer and track player. */
+const isCirc=m=>m==="core15"||m==="core7";
 /* The form tips for the exercise on screen, shown as a description under its name. A rest shows the exercise coming next. */
 function phaseTips(mode,i){
  const T=MODES[mode]?.alt&&MODES[mode].tips;if(!T||i==null)return"";
- if(mode==="core15"){const x=i%4,n=x<3?x:(i<15?0:-1);return n<0?"":T[n]}
+ if(isCirc(mode)){const x=i%4,n=x<3?x:(i<PHASES[mode].length-1?0:-1);return n<0?"":T[n]}
  if(mode==="core5"){const x=i%3,n=x<2?x:(i<5?0:-1);return n<0?"":T[n]+(x<2?"\n"+T[2]:"")}
  if(mode==="climbers"){const nm=PHASES.climbers[i]?.[0]||"";return nm.startsWith("WORK")?T.join("\n"):nm.startsWith("Recover")?T[0]:""}
  return""}
@@ -791,9 +826,9 @@ function cardioCard(preset){
  const total=PHASES[c.mode].reduce((a,p)=>a+p[1],0),p=phaseAt(c.mode,run?elapsed():0)||{name:"Finished",left:0};
  const row=(f,l,v)=>`<div class="line"><span>${l}</span>${stepper("tm",`data-f="${f}"`,v,l)}</div>`;
  const sl=S.day+":cardio",open=swapOpen===sl,ch=alt?["steady"].concat((CALT[S.day]||[]).filter(k=>k!==c.mode)):CALT[S.day]||[];
- const swap=CALT[S.day]&&!c.done&&!run?`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":MODES[k].n}</button>`).join("")}</div>`:""}`:"";
+ const swap=CALT[S.day]&&!c.done&&!run?ch.length===1?`<button class="swap one" data-a="cswap" data-s="${sl}" data-o="${ch[0]}">Switch to ${ch[0]==="steady"?"treadmill":MODES[ch[0]].n.toLowerCase()+" · "+MODES[ch[0]].mins+" min"}</button>`:`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":MODES[k].n+" · "+MODES[k].mins+" min"}</button>`).join("")}</div>`:""}`:"";
  return`<section class="card" id="c-cardio"><h2>${alt?md.n:"Treadmill"}</h2>${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
- ${WARM["d"+S.day]||c.mode==="core15"?`<div class="coach" id="coach-warmup" role="group" aria-label="Warm-up intro">${warmInner()}</div>`:""}
+ ${WARM["d"+S.day]||isCirc(c.mode)?`<div class="coach" id="coach-warmup" role="group" aria-label="Warm-up intro">${warmInner()}</div>`:""}
  <div class="clock" id="clock">${mmss(p.left)}</div><p id="phase" style="margin:0 0 4px;font-weight:700">${p.name}</p>${alt?`<p class="sub" id="phase-desc" style="white-space:pre-line;margin:0 0 8px">${esc(phaseTips(c.mode,p.i))}</p>`:""}<p class="sub" style="margin-bottom:10px">${mmss(total)} total${c.mode==="interval"?": 3 min warm-up, 6 × (1 min work, 2 min easy), 2 min cool-down":alt?": "+md.desc:""}</p>
  <div class="two col">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset","",undefined,"link")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
  ${alt?bdHtml(c.mode,run,p):`<div style="margin-top:10px">${row("speed","Speed (mph)",c.speed.toFixed(1))}${row("incline","Incline (%)",c.incline)}${row("mins","Duration (min)",c.mins)}</div>`}
@@ -912,6 +947,7 @@ function histView(){
 function setupView(){
  return`<section class="card"><h2>Theme</h2><div class="seg">${btn("skin","Soft arcade",'data-n="arcade"',S.settings.skin!=="studio")}${btn("skin","Soft studio",'data-n="studio"',S.settings.skin==="studio")}</div></section>
  <section class="card"><h2>Layout</h2><div class="seg">${btn("dense","Compact",'data-n="1"',dense())}${btn("dense","Roomy",'data-n="0"',!dense())}</div><p class="sub">Compact fits more on screen. Form, effort and notes fold away until you finish your sets.</p></section>
+ <section class="card"><h2>Swipes</h2><p class="sub">Swipe a set right to log it, or left to undo it. Swipe the rest bar sideways to skip your rest. The buttons still work too.</p></section>
  <section class="card"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the screen flash.</p></section>
  <section class="card"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
  ${coachSetup()}
@@ -941,6 +977,37 @@ function morph(a,b){
 function patch(el,html){const t=document.createElement("template");t.innerHTML=html;morph(el,t.content)}
 const dense=()=>S.settings.dense!==false;
 function applySkin(){const k=S.settings.skin==='studio'?'studio':'arcade';document.documentElement.dataset.skin=k;if(dense())document.documentElement.dataset.dense='1';else delete document.documentElement.dataset.dense;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='arcade'?'#0B1020':'#F4F1FA'}
+/* Your place: the exercise whose coach you last played, or where you last logged a set. It points at the next unlogged set. */
+const PLACE_MS=3*36e5;let backTo=false;
+function setPlace(e){if(e&&S.day<=7){S.place={day:S.day,k:e.k,at:Date.now()};save();placeUI()}}
+function placeNow(){
+ const p=S.place;if(!p||!(p.day>=1&&p.day<=7)||!(Date.now()-p.at<PLACE_MS))return null;
+ const seq=[];let from=-1,to=-1;
+ DAYS[p.day].items.forEach((it,w)=>{if(it.cardio)return;const g=it.superset||[it],a=seq.length;
+  for(let i=0;i<g[0].sets;i++)g.forEach(e=>{if(i<e.sets)seq.push({e,i,w,done:!!S.drafts[p.day]?.ex?.[e.k]?.done?.[i]})});
+  if(g.some(e=>e.k===p.k)){from=a;to=seq.length}});
+ if(from<0)return null;
+ const n=seq.slice(from,to).find(x=>!x.done)||seq.slice(to).find(x=>!x.done)||seq.find(x=>!x.done);
+ return n?{day:p.day,e:n.e,i:n.i,w:n.w}:null}
+const placeRow=p=>p&&view==="log"&&S.day===p.day?document.querySelector(`#main .check[data-k="${p.e.k}"][data-i="${p.i}"]`)?.closest(".row"):null;
+function placeUI(){
+ const p=placeNow(),row=placeRow(p),pill=document.getElementById("placebtn"),rt=document.getElementById("restNext");
+ document.querySelectorAll("#main .row.here").forEach(r=>{if(r!==row)r.classList.remove("here")});
+ if(row)row.classList.add("here");
+ const h=p?`<small>Next: set ${p.i+1}</small>${esc(p.e.name)}`:"Rest";if(rt.innerHTML!==h)rt.innerHTML=h;rt.disabled=!p;
+ let show=!!p&&view==="log"&&!S.restEnd,arrow="↩";
+ if(row){const r=row.getBoundingClientRect(),low=document.getElementById("dock").getBoundingClientRect().top;if(r.top>=50&&r.bottom<=low)show=false;arrow=r.top<50?"↑":"↓"}
+ pill.hidden=!show;
+ if(show){const t=arrow+" "+(S.day!==p.day?sTitle({day:p.day})+" · ":"")+p.e.name+" · set "+(p.i+1);if(pill.firstChild.textContent!==t)pill.firstChild.textContent=t}}
+function goPlace(smooth){
+ const p=placeNow();if(!p)return;
+ if(view!=="log"||S.day!==p.day){view="log";S.day=p.day;summary=null;S.wiz=0;render()}
+ if(!placeRow(p)&&p.day===1){S.wiz=p.w;render()}
+ const row=placeRow(p);if(!row)return;
+ row.scrollIntoView({block:"center",behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});
+ if(smooth){const c=row.closest(".card");c.classList.add("pulse");setTimeout(()=>c.classList.remove("pulse"),1400)}
+ placeUI()}
+{let q=0;addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(()=>{q=0;placeUI()})},{passive:true})}
 function render(){
  applySkin();applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]);
@@ -952,6 +1019,7 @@ function render(){
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
   if(p&&p[1]===s?.dataset.w)el.scrollLeft=p[0];else if(s)el.scrollLeft=s.offsetLeft-el.offsetLeft-el.clientWidth/2+27});
  scrollTo(0,y);save();awake();tmSync();
+ if(backTo){backTo=false;goPlace(false)}else placeUI();
 }
 
 /* ---------- alerts and timers ---------- */
@@ -985,15 +1053,15 @@ function tick(){
  const r=document.getElementById("rest");
  if(S.restEnd){const left=Math.ceil((S.restEnd-Date.now())/1000);
   if(left<=0){S.restEnd=0;save();alertNow()}else document.getElementById("restT").textContent=mmss(left)}
- r.classList.toggle("on",!!S.restEnd);
+ if(r.classList.contains("on")!==!!S.restEnd){r.classList.toggle("on",!!S.restEnd);placeUI()}
  if(hold){const left=Math.ceil((hold.end-Date.now())/1000);
   if(hold.paused!=null){}
   else if(left<=0){const{e,i,day}=hold;hold=null;alertNow(3);if(tmOpen&&day===S.day){tmFin=true;holdFin={title:"Timed set",txt:e.name+" · set "+(i+1)+" of "+e.sets,sub:e.norest?"":"Rest timer started"}}if(day===S.day){const x=dx(e);x.done[i]={w:null};if(!e.norest)startRest();render()}}
   else{const b=document.querySelector(`[data-a=hold][data-k="${hold.e.k}"][data-i="${hold.i}"]`);if(b)b.textContent=left}}
  if(S.timer&&S.timer.paused==null){const c=S.drafts[S.timer.day]?.cardio,p=c&&phaseAt(c.mode,elapsed()),id=p?p.i:-1;
-  const vc=c&&c.mode==="core15"&&tvOn();
+  const vc=c&&isCirc(c.mode)&&tvOn();
   if(lastPhase!=null&&id!==lastPhase&&!vc)alertNow(p&&p.name.startsWith("WORK")?3:2);lastPhase=id;
-  if(vc&&!TRK)timerCues(p);
+  if(vc&&!TRK)timerCues(p,c.mode);
   if(S.timer.day===S.day&&view==="log"){const k=document.getElementById("clock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("phase").textContent=p?p.name:"Finished";const d=document.getElementById("phase-desc");if(d){const t=p?phaseTips(c.mode,p.i):"";if(d.textContent!==t)d.textContent=t}bdMark(p,true)}}
   if(!p){if(tmOpen)tmFin=true;S.timer=null;lastPhase=null;save();render()}}
  tmSync();
@@ -1064,8 +1132,9 @@ const PRAISE=["You've got this.","Strong. Keep it smooth.","That's it. Stay cont
 const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 /* Day 4 script: intro, set walkthrough, rest and wrap-up lines per exercise, plus the spoken warm-up intro. */
 const D4={rest:"Rest for ninety seconds to two minutes. Shake it out and take a sip of water.",later:"Stay tight. Don't let your form slip as it gets hard.",lastset:"Last set done. Nice work. Log your weight and reps."};
-const DAYX=Object.fromEntries(Object.entries({"1": {"legpress": {"intro": ["Seated leg press. It's a great way to build leg strength with your back fully supported.", "Start with one light warm-up set of eight reps, with about half your working weight."], "set1": ["Set one. Take it slow and find your range.", "Lower for two counts and breathe in, until your knees are bent about ninety degrees.", "Then push through your whole foot and breathe out, stopping just short of locking your knees.", "The common mistake is letting your hips lift off the pad. Keep them flat."], "wrap": ["When you hit twelve reps on every set at seven out of ten effort, add a little weight next time.", "Walk it out and gently stretch your thighs."]}, "chest": {"intro": ["Machine chest press. It builds your chest, shoulders and triceps, and the machine keeps the path steady.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it smooth.", "Press out for two counts and breathe out, stopping just short of locking your elbows.", "Return for two counts and breathe in, until your hands are about level with your chest.", "The common mistake is letting your shoulders roll forward. Keep your shoulder blades pinned back."], "wrap": ["When you hit twelve reps on every set with good form, add a little weight next time.", "Gently stretch your chest by opening your arms wide."]}, "row": {"intro": ["Seated low row. It builds the big muscles of your back and helps your posture.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Sit tall and keep it smooth.", "Pull for two counts and breathe out, leading with your elbows.", "Squeeze your shoulder blades together, then return for two counts and breathe in, until your arms are straight.", "The common mistake is leaning back to yank the weight. Keep your chest on the pad."], "wrap": ["When you hit twelve reps on every set with good form, add a little weight next time.", "Reach forward and gently round your upper back to stretch it out."]}, "legcurl": {"intro": ["Seated leg curl. It builds your hamstrings, the backs of your thighs, which help protect your knees.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it controlled.", "Curl for two counts and breathe out, squeezing at the end.", "Return for three counts and breathe in, until your legs are almost straight.", "The common mistake is letting your hips rise. Keep them down on the seat."], "wrap": ["When you hit twelve reps on both sets, add a little weight next time.", "Gently stretch the backs of your thighs."]}, "pallof": {"intro": ["Cable Pallof press. It trains your core to resist twisting, which protects your lower back.", "Start with a light weight. It's harder than it looks."], "set1": ["Set one. Keep it light and steady.", "Press straight out for two counts and breathe out. Don't let the cable pull you around.", "Return for two counts and breathe in. Your hips and shoulders stay square.", "The common mistake is twisting or leaning. Brace your core and keep your ribs down."], "wrap": ["When you hit ten clean reps on each side, on every set, add a little weight next time.", "Take a few slow breaths and relax your shoulders."]}}, "4": {"lunge": {"intro": ["Dumbbell reverse lunges. They build strong legs and balance, and they're easier on your knees than stepping forward.", "Your front leg does most of the work, and you'll switch legs each set.", "Start with one light warm-up set of five reps, with little or no weight."], "set1": ["Set one. Take it slow and learn the rhythm.", "Step back about one stride, and land on the ball of your back foot.", "Lower for two counts and breathe in. Your back knee hovers just above the floor.", "Then drive through your front heel and breathe out as you stand.", "The common mistake is leaning forward. Keep your chest tall."], "wrap": ["When you hit ten clean reps on every set, on both legs, add a little weight next time.", "Walk it out and gently stretch your thighs and hips."]}, "dip": {"intro": ["Assisted dips. They build your triceps and chest, and the machine takes some of your body weight so you can use good form.", "Start with one light warm-up set of five reps, with extra assist."], "set1": ["Set one. Take it slow and find your range.", "Lower for two counts and breathe in.", "Go down until your upper arms are about parallel to the floor, and no deeper.", "Then press up and breathe out, stopping just short of locking your elbows.", "The common mistake is shrugging up toward your ears. Keep your shoulders down."], "wrap": ["When you hit ten clean reps on every set, lower the assist weight a little next time.", "Gently stretch your chest and the backs of your arms."]}, "cablerow": {"intro": ["Single-arm cable rows. They build your back, and working one arm at a time shows any difference between your sides.", "Start with one light warm-up set of eight reps, with a very light weight."], "set1": ["Set one. Keep it light and smooth.", "Pull for one count and breathe out as your elbow passes your ribs.", "Squeeze your shoulder blade, then return for two counts and breathe in.", "Stop when your arm is straight, and keep your shoulders square.", "The common mistake is twisting to pull the handle. Keep your hips and chest facing forward."], "wrap": ["When you hit twelve reps on every set, with each arm, add a little weight next time.", "Reach your arms overhead and stretch your sides."]}, "lateral": {"intro": ["Dumbbell lateral raises. They build the sides of your shoulders and add width to your upper body.", "Go lighter than you think. These are hard, and form matters more than weight.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it light and controlled.", "Raise for two counts and breathe out. Lead with your elbows, with a slight bend.", "Stop at shoulder height. Don't go higher.", "Lower for three counts and breathe in.", "The common mistake is swinging your body. Keep your torso still and your shoulders down."], "wrap": ["When you hit fifteen reps on every set, move up to the next weight next time.", "Roll your shoulders back a few times."]}, "plank": {"intro": ["Plank. It trains your whole core to keep your body straight and steady, which protects your back.", "Take a few slow breaths before your first hold."], "wrap": ["Log how long you held. When you reach sixty seconds on every set with good form, try a longer hold next time.", "Finish by resting on your knees and taking a few slow breaths."]}}}).map(([d,o])=>[d,Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Object.assign({},v,{rest:D4.rest,later:D4.later})]))]));
+const DAYX=Object.fromEntries(Object.entries({"1": {"legpress": {"intro": ["Seated leg press. It's a great way to build leg strength with your back fully supported.", "Start with one light warm-up set of eight reps, with about half your working weight."], "set1": ["Set one. Take it slow and find your range.", "Lower for two counts and breathe in, until your knees are bent about ninety degrees.", "Then push through your whole foot and breathe out, stopping just short of locking your knees.", "The common mistake is letting your hips lift off the pad. Keep them flat."], "wrap": ["When you reach the top of your rep range on every set at seven out of ten effort, add a little weight next time.", "Walk it out and gently stretch your thighs."]}, "chest": {"intro": ["Machine chest press. It builds your chest, shoulders and triceps, and the machine keeps the path steady.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it smooth.", "Press out for two counts and breathe out, stopping just short of locking your elbows.", "Return for two counts and breathe in, until your hands are about level with your chest.", "The common mistake is letting your shoulders roll forward. Keep your shoulder blades pinned back."], "wrap": ["When you reach the top of your rep range on every set with good form, add a little weight next time.", "Gently stretch your chest by opening your arms wide."]}, "row": {"intro": ["Seated low row. It builds the big muscles of your back and helps your posture.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Sit tall and keep it smooth.", "Pull for two counts and breathe out, leading with your elbows.", "Squeeze your shoulder blades together, then return for two counts and breathe in, until your arms are straight.", "The common mistake is leaning back to yank the weight. Keep your chest on the pad."], "wrap": ["When you reach the top of your rep range on every set with good form, add a little weight next time.", "Reach forward and gently round your upper back to stretch it out."]}, "legcurl": {"intro": ["Seated leg curl. It builds your hamstrings, the backs of your thighs, which help protect your knees.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it controlled.", "Curl for two counts and breathe out, squeezing at the end.", "Return for three counts and breathe in, until your legs are almost straight.", "The common mistake is letting your hips rise. Keep them down on the seat."], "wrap": ["When you reach the top of your rep range on both sets, add a little weight next time.", "Gently stretch the backs of your thighs."]}, "pallof": {"intro": ["Cable Pallof press. It trains your core to resist twisting, which protects your lower back.", "Start with a light weight. It's harder than it looks."], "set1": ["Set one. Keep it light and steady.", "Press straight out for two counts and breathe out. Don't let the cable pull you around.", "Return for two counts and breathe in. Your hips and shoulders stay square.", "The common mistake is twisting or leaning. Brace your core and keep your ribs down."], "wrap": ["When you reach the top of your rep range on every set, on each side, add a little weight next time.", "Take a few slow breaths and relax your shoulders."]}}, "4": {"lunge": {"intro": ["Dumbbell reverse lunges. They build strong legs and balance, and they're easier on your knees than stepping forward.", "Your front leg does most of the work, and you'll switch legs each set.", "Start with one light warm-up set of five reps, with little or no weight."], "set1": ["Set one. Take it slow and learn the rhythm.", "Step back about one stride, and land on the ball of your back foot.", "Lower for two counts and breathe in. Your back knee hovers just above the floor.", "Then drive through your front heel and breathe out as you stand.", "The common mistake is leaning forward. Keep your chest tall."], "wrap": ["When you reach the top of your rep range on every set, on both legs, add a little weight next time.", "Walk it out and gently stretch your thighs and hips."]}, "dip": {"intro": ["Assisted dips. They build your triceps and chest, and the machine takes some of your body weight so you can use good form.", "Start with one light warm-up set of five reps, with extra assist."], "set1": ["Set one. Take it slow and find your range.", "Lower for two counts and breathe in.", "Go down until your upper arms are about parallel to the floor, and no deeper.", "Then press up and breathe out, stopping just short of locking your elbows.", "The common mistake is shrugging up toward your ears. Keep your shoulders down."], "wrap": ["When you reach the top of your rep range on every set with good form, lower the assist weight a little next time.", "Gently stretch your chest and the backs of your arms."]}, "cablerow": {"intro": ["Single-arm cable rows. They build your back, and working one arm at a time shows any difference between your sides.", "Start with one light warm-up set of eight reps, with a very light weight."], "set1": ["Set one. Keep it light and smooth.", "Pull for one count and breathe out as your elbow passes your ribs.", "Squeeze your shoulder blade, then return for two counts and breathe in.", "Stop when your arm is straight, and keep your shoulders square.", "The common mistake is twisting to pull the handle. Keep your hips and chest facing forward."], "wrap": ["When you reach the top of your rep range on every set, with each arm, add a little weight next time.", "Reach your arms overhead and stretch your sides."]}, "lateral": {"intro": ["Dumbbell lateral raises. They build the sides of your shoulders and add width to your upper body.", "Go lighter than you think. These are hard, and form matters more than weight.", "Start with one light warm-up set of eight reps."], "set1": ["Set one. Keep it light and controlled.", "Raise for two counts and breathe out. Lead with your elbows, with a slight bend.", "Stop at shoulder height. Don't go higher.", "Lower for three counts and breathe in.", "The common mistake is swinging your body. Keep your torso still and your shoulders down."], "wrap": ["When you reach the top of your rep range on every set, move up to the next weight next time.", "Roll your shoulders back a few times."]}, "plank": {"intro": ["Plank. It trains your whole core to keep your body straight and steady, which protects your back.", "Take a few slow breaths before your first hold."], "wrap": ["Log how long you held. When every hold feels steady, try a longer one next time.", "Finish by resting on your knees and taking a few slow breaths."]}}}).map(([d,o])=>[d,Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Object.assign({},v,{rest:D4.rest,later:D4.later})]))]));
 const WARM={"d4": ["Welcome to Day four. This is your conditioning day.", "You'll start with the warm-up, then do lunges, assisted dips, single-arm cable rows and lateral raises, and finish with planks.", "Nothing today is a max effort. Move smoothly, control every rep, and keep your breathing steady."], "interval": ["First, the treadmill intervals. The first three minutes are your warm-up.", "Start with an easy walk, then build to a brisk walk or light jog. You should still be able to talk.", "Stand tall, relax your shoulders, and let your arms swing.", "After that come six rounds. One minute hard, then two minutes easy.", "Push the hard minutes, but keep them smooth. If your form breaks down, slow down.", "When you're ready, tap Start timer."], "climbers": ["First, the mountain climber intervals. The first three minutes are an easy warm-up with dead bugs.", "Lie on your back, press your lower back into the floor, and move opposite arm and leg slowly.", "After that come six rounds. One minute of mountain climbers, then two minutes of rest.", "Keep your hands under your shoulders and your hips level. Slow down before your form breaks.", "When you're ready, tap Start timer."], "core15": ["First, a four round core circuit. Dead bugs, bicycle crunches and mountain climbers, with a short rest after each round.", "Start slowly and keep your lower back pressed into the floor. Keep your breathing steady.", "Keep your neck relaxed on the crunches, and your hips level on the climbers.", "When you're ready, tap Start timer."], "steady": ["First, a steady treadmill session. Start with a five minute brisk walk to warm up.", "Then settle into a pace where you can speak in short sentences.", "Stand tall, relax your shoulders, and let your arms swing.", "When you're ready, tap Start timer."], "incline": ["First, an incline walk. Start at an easy pace and let the incline do the work.", "Stand tall and try not to lean on the rails.", "When you're ready, tap Start timer."], "d1": ["Welcome to Day one. This is your full body day.", "You'll start with the warm-up, then do the leg press, chest press, seated row and leg curl, and finish with the Pallof press.", "Today also sets your starting weights. Pick weights you can control for every rep, move smoothly, and keep your breathing steady."]};
+WARM.core7=["First, a two round core circuit. Dead bugs, bicycle crunches and mountain climbers, with a short rest after each round."].concat(WARM.core15.slice(1));
 const joinNames=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const spoken=m=>m.replace(/\*$/,"").replace(/\s*\(.*?\)/g,"").toLowerCase();
 function coachPlan(e){
@@ -1099,7 +1168,7 @@ function coachSetup(){
 /* The coach plays recorded clips (coach/*.mp3) through one audio element, which iPhone plays like a video even with the ringer on silent.
    Any sentence without a clip falls back to the phone's own speech voice. */
 /* Change the number after v= whenever clips are added, so phones never reuse an older list. */
-fetch("coach/manifest.json?v=10").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
+fetch("coach/manifest.json?v=12").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
 const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
@@ -1148,6 +1217,7 @@ async function runCoach(e,mode){
  coachStop();
  const id=++coachId,x=dx(e),si=x.done.findIndex(t=>!t),n=x.done.length,P=coachPlan(e),cs=CS();
  if(si<0||e.time)mode="tips";
+ if(si>=0)setPlace(e);
  coachE=e;coach={id,k:e.k,mode,phase:"brief",stage:"Setup",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
  awake();coachUI();
  const alive=()=>!!coach&&coach.id===id;
@@ -1200,9 +1270,10 @@ async function runCoach(e,mode){
  end()}
 /* Core circuit timer: spoken intro when you tap Start, then a spoken cue for each exercise, "what's next" and a 3-2-1 before every change. */
 const CIRC={"brief": ["Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round.", "Get a mat and lie on your back. I'll walk you through each move first.", "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips.", "This works your deep core muscles.", "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower.", "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised.", "This works your abs and the muscles along your sides.", "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck.", "Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line.", "This works your core, shoulders and legs, and gets your heart rate up.", "Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks.", "Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for dead bugs. The first round starts after the countdown."], "first": ["Round one of four. Dead bugs.", "Round two of four. Dead bugs.", "Round three of four. Dead bugs.", "Round four of four. Dead bugs."], "start": ["", "Bicycle crunches.", "Mountain climbers.", "Rest. Shake it out, sip some water, and breathe."], "lastRest": "Last rest. Great work.", "tip": ["Press your lower back into the floor and move opposite arm and leg slowly.", "Bring your elbow toward the opposite knee, without pulling on your neck.", "Keep your hands under your shoulders and your hips level."], "mid": [["Low back flat on the floor.", "Slow and controlled."], ["Rotate from your ribs.", "Keep your neck relaxed."], ["Hips level.", "Drive your knees in."]], "next": ["Next: bicycle crunches.", "Next: mountain climbers.", "Next: rest."], "nextRound": ["Next: round two. Dead bugs.", "Next: round three. Dead bugs.", "Next: round four. Dead bugs."], "nextEnd": "Next: all done.", "done": "Circuit complete. Great work. Log it when you're ready."};
+const CIRCS={core15:CIRC,core7:Object.assign({},CIRC,{brief:["Short core circuit. Two rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."].concat(CIRC.brief.slice(1)),first:["Round one of two. Dead bugs.", "Round two of two. Dead bugs."],nextRound:CIRC.nextRound.slice(0,1)})};
 const tvOn=()=>CS().tv!==false;
-const cStart=i=>{const r=Math.floor(i/4),x=i%4;return x===0?CIRC.first[r]:x===3&&r===3?CIRC.lastRest:CIRC.start[x]};
-const cNext=i=>{const r=Math.floor(i/4),x=i%4;return x<3?CIRC.next[x]:r<3?CIRC.nextRound[r]:CIRC.nextEnd};
+const cStart=(i,m)=>{const r=Math.floor(i/4),x=i%4;return x===0?CIRCS[m].first[r]:x===3&&i===PHASES[m].length-1?CIRC.lastRest:CIRC.start[x]};
+const cNext=(i,m)=>{const r=Math.floor(i/4),x=i%4;return x<3?CIRC.next[x]:i<PHASES[m].length-1?CIRCS[m].nextRound[r]:CIRC.nextEnd};
 const CDW={};let cdOk=false;
 function cdPrep(){for(const w of["Three","Two","One"])if(!CDW[w]&&CLIPS[w]){const a=new Audio("coach/"+CLIPS[w]);a.preload="auto";try{a.load()}catch(e){}CDW[w]=a}}
 function cdUnlock(){cdPrep();if(!CDW.One)return;cdOk=true;for(const a of Object.values(CDW)){a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}}
@@ -1217,27 +1288,27 @@ function tvSay(t,force){
  if(coach.k!=="timercue")return Promise.resolve(false);
  if(!force&&voxBusy())return Promise.resolve(false);
  vox=vox||new Audio();return speak(t)}
-function timerCues(p){
+function timerCues(p,m){
  const i=p?p.i:-1;
  if(i!==tcI){tcI=i;tcF={};
   if(i<0){tvSay(CIRC.done,1);return}
-  const r=Math.floor(i/4),x=i%4,lines=[cStart(i)];if(x<3&&r===0)lines.push(CIRC.tip[x]);
-  try{[cNext(i),i<15?cStart(i+1):""].forEach(t=>{const f=CLIPS[t];if(f)fetch("coach/"+f).catch(()=>{})})}catch(e){}
+  const r=Math.floor(i/4),x=i%4,lines=[cStart(i,m)];if(x<3&&r===0)lines.push(CIRC.tip[x]);
+  try{[cNext(i,m),i<PHASES[m].length-1?cStart(i+1,m):""].forEach(t=>{const f=CLIPS[t];if(f)fetch("coach/"+f).catch(()=>{})})}catch(e){}
   (async()=>{for(const t of lines){if(tcI!==i)return;await tvSay(t,1)}})();return}
  if(!p)return;
- const dur=PHASES.core15[i][1],x=i%4,r=Math.floor(i/4);
+ const dur=PHASES[m][i][1],x=i%4,r=Math.floor(i/4);
  if(x<3&&r>0&&!tcF.mid&&p.left<=Math.round(dur/2)&&p.left>8){tcF.mid=1;tvSay(CIRC.mid[x][(r-1)%2])}
- if(p.left===7&&!tcF.next){tcF.next=1;tvSay(cNext(i),1)}
+ if(p.left===7&&!tcF.next){tcF.next=1;tvSay(cNext(i,m),1)}
  for(const w of[3,2,1])if(p.left===w&&!tcF[w]){tcF[w]=1;const n=["","One","Two","Three"][w];cdPlay(n).then(ok=>{if(!ok)tvSay(n,1)})}}
 const circBusy=()=>!!coach&&coach.k==="warmup"&&coach.mode==="circuit";
 function startTimer(){S.timer={day:S.day,start:Date.now()};lastPhase=0;tcI=-2;tmOpen=true;tmFin=false;holdFin=null;awake()}
-async function runCircuitClips(){
+async function runCircuitClips(m){
  coachStop();
  const id=++coachId;
  coachE={k:"warmup",warm:true};coach={id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
  awake();coachUI();
  const alive=()=>!!coach&&coach.id===id;
- for(const t of CIRC.brief){if(!alive())return;if(coach.skip)break;await speak(t)}
+ for(const t of CIRCS[m].brief){if(!alive())return;if(coach.skip)break;await speak(t)}
  if(!alive())return;
  coach.phase="count";coach.stage="Get ready";coachUI();
  for(const w of["Three","Two","One"]){if(!alive())return;if(!await cdPlay(w)&&!await speak(w))return;if(!await nap(450))return}
@@ -1245,13 +1316,14 @@ async function runCircuitClips(){
  coach=null;coachUI();startTimer();render();tick()}
 /* Core circuit as one continuous audio track, so it keeps playing with the phone locked or in another app.
    The track is the clock: the on-screen timer follows its position. If it can't play, the separate clips above take over. */
-const TRACK={"src":"coach/circuit-v1.mp3","go":76.42,"t0":79.42,"intro":[[0.5,"Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."],[7.54,"Get a mat and lie on your back. I'll walk you through each move first."],[11.38,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."],[17.08,"This works your deep core muscles."],[19.11,"Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."],[26.0,"Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."],[32.29,"This works your abs and the muscles along your sides."],[35.43,"Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."],[42.03,"Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line."],[48.55,"This works your core, shoulders and legs, and gets your heart rate up."],[52.4,"Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks."],[58.65,"Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest."],[67.65,"Before every change, I'll tell you what's next, then count you down."],[71.49,"Get into position for dead bugs. The first round starts after the countdown."]]},TLEN=PHASES.core15.reduce((a,x)=>a+x[1],0);
+const TRACKS={core15:{"src":"coach/circuit-v1.mp3","go":76.42,"t0":79.42,"intro":[[0.5,"Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."],[7.54,"Get a mat and lie on your back. I'll walk you through each move first."],[11.38,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."],[17.08,"This works your deep core muscles."],[19.11,"Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."],[26.0,"Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."],[32.29,"This works your abs and the muscles along your sides."],[35.43,"Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."],[42.03,"Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line."],[48.55,"This works your core, shoulders and legs, and gets your heart rate up."],[52.4,"Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks."],[58.65,"Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest."],[67.65,"Before every change, I'll tell you what's next, then count you down."],[71.49,"Get into position for dead bugs. The first round starts after the countdown."]]},
+ core7:{"src":"coach/circuit-short-v1.mp3","go":76.67,"t0":79.67,"intro":[[0.5,"Short core circuit. Two rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."],[7.8,"Get a mat and lie on your back. I'll walk you through each move first."],[11.64,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."],[17.34,"This works your deep core muscles."],[19.36,"Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."],[26.26,"Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."],[32.55,"This works your abs and the muscles along your sides."],[35.69,"Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."],[42.28,"Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line."],[48.81,"This works your core, shoulders and legs, and gets your heart rate up."],[52.65,"Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks."],[58.9,"Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest."],[67.91,"Before every change, I'll tell you what's next, then count you down."],[71.75,"Get into position for dead bugs. The first round starts after the countdown."]]}},tLen=m=>PHASES[m].reduce((a,x)=>a+x[1],0);
 let TRK=null,TEL=null,msKey="";
 function msSet(){
  const M=navigator.mediaSession;if(!M||!TRK||typeof MediaMetadata==="undefined")return;
- const p=TRK.phase==="run"?phaseAt("core15",Math.max(0,TRK.el.currentTime-TRACK.t0)):null,q=p&&parseStep(p.name);
+ const p=TRK.phase==="run"?phaseAt(TRK.mode,Math.max(0,TRK.el.currentTime-TRK.tr.t0)):null,q=p&&parseStep(p.name);
  const title=TRK.phase==="intro"?"Get ready":q?q.t+(q.r?" · "+q.r:""):"Circuit complete";
- try{M.playbackState=TRK.el.paused?"paused":"playing";if(title!==msKey){msKey=title;M.metadata=new MediaMetadata({title,artist:"Core circuit",album:"Ashland Gym Log",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}}catch(e){}}
+ try{M.playbackState=TRK.el.paused?"paused":"playing";if(title!==msKey){msKey=title;M.metadata=new MediaMetadata({title,artist:MODES[TRK.mode].n,album:"Ashland Gym Log",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}}catch(e){}}
 function msOn(on){
  const M=navigator.mediaSession;if(!M)return;
  const H={play:()=>TRK&&TRK.el.play().catch(()=>{}),pause:()=>TRK&&TRK.el.pause()};
@@ -1259,29 +1331,29 @@ function msOn(on){
  if(!on){msKey="";try{M.metadata=null;M.playbackState="none"}catch(e){}}}
 function trkStop(){if(!TRK)return;const el=TRK.el;TRK=null;try{el.pause()}catch(e){}msOn(false)}
 function trkFail(){
- if(!TRK)return;const ph=TRK.phase;trkStop();
- if(ph==="intro"){coachStop();runCircuitClips()}
+ if(!TRK)return;const ph=TRK.phase,m=TRK.mode;trkStop();
+ if(ph==="intro"){coachStop();runCircuitClips(m)}
  else if(S.timer&&S.timer.trk){delete S.timer.trk;if(S.timer.paused!=null){S.timer.start=Date.now()-S.timer.paused*1000;delete S.timer.paused}tick()}}
-function trkBegin(at,phase){
+function trkBegin(at,phase,mode){
  trkStop();if(phase==="intro")coachStop();
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
- const el=TEL=TEL||new Audio(),me=TRK={el,phase,id:0};
+ const el=TEL=TEL||new Audio(),me=TRK={el,phase,id:0,mode,tr:TRACKS[mode]};
  if(phase==="intro"){me.id=++coachId;coachE={k:"warmup",warm:true};coach={id:me.id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"Loading the audio…",rep:0,total:0,side:"",skip:false,rs:[],us:[]}}
  const on=f=>()=>{if(TRK===me)f()};
  el.ontimeupdate=el.onplay=el.onpause=on(()=>{if(!me.seek)tick()});
  el.onerror=on(trkFail);
  el.onended=on(()=>{tick();if(TRK===me)trkStop();awake()});
  el.onloadedmetadata=on(()=>{if(me.seek){const to=me.seek;try{el.currentTime=to}catch(e){}me.seek=0;if(!el.src.startsWith("blob:"))trkCheck(me,to)}});
- me.seek=at||0;el.src=TRACK.src;el.playbackRate=1;
+ me.seek=at||0;el.src=me.tr.src;el.playbackRate=1;
  msOn(true);
  const p=el.play();if(p&&p.catch)p.catch(e=>{if(TRK===me&&e.name!=="AbortError")trkFail()});
  awake();coachUI()}
 function trkToggle(){if(!TRK)return;const el=TRK.el;if(el.paused)el.play().catch(()=>{});else el.pause();trkSync();coachUI();awake()}
 function trkSkip(){
- const me=TRK,el=me.el;if(el.currentTime>=TRACK.go)return;
- try{el.currentTime=TRACK.go}catch(e){}
+ const me=TRK,el=me.el;const go=me.tr.go;if(el.currentTime>=go)return;
+ try{el.currentTime=go}catch(e){}
  if(el.paused)el.play().catch(()=>{});
- trkCheck(me,TRACK.go)}
+ trkCheck(me,go)}
 /* Some servers can't jump inside a file. Then load the whole track and jump in the local copy. */
 function trkCheck(me,to){
  const el=me.el;
@@ -1289,16 +1361,17 @@ function trkCheck(me,to){
   if(TRK!==me||el.seeking&&el.seekable.length&&el.seekable.end(0)>to||el.currentTime>=to-1)return;
   if(coach&&coach.id===me.id){coach.cap="Loading the audio…";coachUI()}
   me.seek=to;el.pause();
-  try{const r=await fetch(TRACK.src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(TRK!==me){URL.revokeObjectURL(u);return}
+  try{const r=await fetch(me.tr.src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(TRK!==me){URL.revokeObjectURL(u);return}
    el.src=u;await el.play()}
   catch(e){if(TRK!==me||(e&&e.name==="AbortError"))return;
    if(me.phase==="intro"){trkStop();coachStop();startTimer();render();tick()}else trkFail()}
  },900)}
 function trkSync(){
  if(!TRK||TRK.seek)return;
- const el=TRK.el,ct=el.currentTime;
+ const el=TRK.el,ct=el.currentTime,TRACK=TRK.tr;
  if(TRK.phase==="intro"){
   if(!coach||coach.id!==TRK.id){trkStop();return}
+  if(S.drafts[S.day]?.cardio?.mode!==TRK.mode){coachStop();return}
   if(ct<TRACK.t0){
    let cap="";for(const[t,x]of TRACK.intro)if(ct>=t)cap=x;
    const cd=ct>=TRACK.go;if(cd)cap=["Three","Two","One"][Math.min(2,Math.floor(ct-TRACK.go))];
@@ -1311,11 +1384,12 @@ function trkSync(){
   if(!tvOn()){delete S.timer.trk;trkStop();return}
   const pos=Math.max(0,ct-TRACK.t0);
   if(el.paused&&!el.ended)S.timer.paused=pos;else{delete S.timer.paused;S.timer.start=Date.now()-pos*1000}
-  if(pos>=TLEN)TRK.phase="tail";
+  if(pos>=tLen(TRK.mode))TRK.phase="tail";
   if(TRK.fresh){TRK.fresh=false;save();render()}}
  msSet()}
 const trkOwns=()=>!!TRK&&TRK.phase==="run"&&!!S.timer&&!!S.timer.trk&&S.timer.day===S.day;
-function runCircuit(){trkBegin(0,"intro")}
+function runCircuit(m){trkBegin(0,"intro",m)}
+function trkResume(){const t=S.timer,m=S.drafts[t.day]?.cardio?.mode;if(TRACKS[m])trkBegin(TRACKS[m].t0+t.paused,"run",m);else{t.start=Date.now()-t.paused*1000;delete t.paused;delete t.trk}}
 async function runWarm(){
  coachStop();
  const id=++coachId,mode=cardioDraft(DAYS[S.day].items[0].mode).mode,lines=(WARM["d"+S.day]||[]).concat(WARM[mode]||WARM.steady);
@@ -1368,7 +1442,7 @@ function finish(){
  const now=Date.now(),id="s_"+now,day=S.day;
  S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn(),ex,cardio:c,note:d.note,focus:S.hf?.[day]});
  const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n,1)}`:"Pick a weight next time"]});
- delete S.drafts[day];S.timer=null;S.wiz=0;S.restEnd=0;resetDrafts();
+ delete S.drafts[day];if(S.place&&S.place.day===day)S.place=null;S.timer=null;S.wiz=0;S.restEnd=0;resetDrafts();
  const g=live().find(q=>q.day<=4);
  if(day===8){const q=S.sessions[id],cm=q.cardio&&MODES[q.cardio.mode];lines.push([sTitle(q),cm?(cm.alt?`${cm.n} · ${q.cardio.mins} min`:`${q.cardio.mins} min · ${q.cardio.speed} mph · ${q.cardio.incline}%`):"Saved"])}
  summary=day<=4?null:{day,next:g?g.day%4+1:1,lines,id,deload:deloadOn()};scrollTo(0,0);
@@ -1396,8 +1470,9 @@ document.addEventListener("click",ev=>{
  if(a==="olOpen"){olOpen();return}
  if(a==="olClose"){olClose(true);return}
  if(a==="olGo"){olGo(b.dataset);return}
- if(a==="view"){if(v==="quick"){if(S.day!==8)S.prevDay=S.day;S.day=8;view="log"}else{if(v==="log"&&S.day===8)S.day=S.prevDay>=1&&S.prevDay<=7?S.prevDay:1;view=v}summary=null;scrollTo(0,0)}
- else if(a==="day"){zoom=null;S.day=(+n===5&&S.day>=5&&S.day<=7)?S.day:+n;summary=null;S.wiz=0;hold=null}
+ if(a==="goPlace"){goPlace(true);return}
+ if(a==="view"){const was=view==="log"?S.day:0;if(v==="quick"){if(S.day!==8)S.prevDay=S.day;S.day=8;view="log"}else{if(v==="log"&&S.day===8)S.day=S.prevDay>=1&&S.prevDay<=7?S.prevDay:1;view=v}summary=null;scrollTo(0,0);backTo=v==="log"&&was!==S.day&&placeNow()?.day===S.day}
+ else if(a==="day"){zoom=null;backTo=S.day!==+n&&placeNow()?.day===+n;S.day=(+n===5&&S.day>=5&&S.day<=7)?S.day:+n;summary=null;S.wiz=0;hold=null}
  else if(a==="hmode"){zoom=null;S.day=+n;summary=null;S.wiz=0;hold=null}
  else if(a==="hfocus"){S.hf=Object.assign({},S.hf,{[S.day]:f})}
  else if(a==="goFin"||a==="goTravel"){zoom=null;S.day=a==="goFin"?6:7;summary=null;S.wiz=0;hold=null;scrollTo(0,0)}
@@ -1405,9 +1480,9 @@ document.addEventListener("click",ev=>{
  else if(a==="pin")dx(e).w=+w;
  else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
- else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
+ else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};setPlace(e);if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
  else if(a==="hold"){if(hold&&hold.day===S.day&&hold.e.k===e.k&&hold.i===+i){tmOpen=true;tmFin=false;holdFin=null;tick();return}
-  const tot=dx(e).reps[i];hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
+  const tot=dx(e).reps[i];hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};setPlace(e);S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
  else if(a==="clean")dx(e).clean=v==="1";
  else if(a==="rpe"){const x=dx(e);x.rpe=x.rpe===+n?null:+n}
  else if(a==="mode"){const c=draft().cardio,md=MODES[m];Object.assign(c,{mode:m,speed:md.speed,incline:md.incline,mins:md.mins,done:false});S.timer=null;lastPhase=null}
@@ -1416,10 +1491,10 @@ document.addEventListener("click",ev=>{
  else if(a==="tmDone")draft().cardio.done=!draft().cardio.done;
  else if(a==="tmGo"){const t=S.timer;
   if(circBusy())return;
-  if((!t||t.day!==S.day)&&draft().cardio?.mode==="core15"&&tvOn()){vox=vox||new Audio();runCircuit();render();return}
+  if((!t||t.day!==S.day)&&isCirc(draft().cardio?.mode)&&tvOn()){vox=vox||new Audio();runCircuit(draft().cardio.mode);render();return}
   if(!t||t.day!==S.day){startTimer();alertNow(1)}
   else if(trkOwns())trkToggle();
-  else if(t.paused!=null&&t.trk&&tvOn())trkBegin(TRACK.t0+t.paused,"run");
+  else if(t.paused!=null&&t.trk&&tvOn())trkResume();
   else if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}
  else if(a==="tmReset"){if(coach&&(coach.k==="timercue"||circBusy()))coachStop();S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
  else if(a==="tmOpen"){tmOpen=true;tmFin=false}
@@ -1427,7 +1502,7 @@ document.addEventListener("click",ev=>{
  else if(a==="tmEnd"){if(hold&&hold.day===S.day&&tmOpen){hold=null}else{if(coach&&coach.k==="timercue")coachStop();S.timer=null;lastPhase=null}tmOpen=false;tmFin=false;holdFin=null}
  else if(a==="tmPause"&&hold&&hold.day===S.day&&tmOpen){if(hold.paused!=null){hold.end=Date.now()+hold.paused;delete hold.paused;awake()}else hold.paused=Math.max(0,hold.end-Date.now())}
  else if(a==="tmPause"&&trkOwns())trkToggle();
- else if(a==="tmPause"&&S.timer&&S.timer.paused!=null&&S.timer.trk&&tvOn())trkBegin(TRACK.t0+S.timer.paused,"run");
+ else if(a==="tmPause"&&S.timer&&S.timer.paused!=null&&S.timer.trk&&tvOn())trkResume();
  else if(a==="tmPause"){const t=S.timer;if(t){if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}}
  else if(a==="wiz"){S.wiz=Math.max(0,Math.min(DAYS[1].items.length-1,S.wiz+ +d));scrollTo(0,0)}
  else if(a==="all")S.showAll=true;
@@ -1493,6 +1568,46 @@ document.addEventListener("change",async ev=>{
   render();
  }
 });
+/* Swipes. Each one presses a button that is also on screen: a set row right = its check (or play) button, left = undo;
+   the rest bar sideways = Skip; the outline panel left = close. Vertical moves stay with the browser as scrolling. */
+let sw=null,swEnd=0;
+const swNeed=w=>Math.max(80,w/3);
+function swPaint(){
+ const{el,kind,dx,w}=sw,on=sw.ok&&Math.abs(dx)>=swNeed(w);
+ if(kind==="row"){
+  const x=sw.ok?Math.abs(dx):0,c=dx>0?"var(--good)":"var(--dim)",mix=`color-mix(in srgb,${c} ${on?45:22}%,transparent)`;
+  el.style.background=x?`linear-gradient(${dx>0?90:270}deg,${mix} ${on?w:x}px,transparent ${on?w:x}px)`:"";
+  el.style.borderRadius="8px";el.style.transform=`translateX(${Math.max(-8,Math.min(8,dx*(sw.ok?.1:.04)))}px)`}
+ else if(kind==="rest"){el.style.transform=`translateX(${dx}px)`;el.style.opacity=String(Math.max(.25,1-Math.abs(dx)/w))}
+ else{el.style.transition="none";el.style.transform=`translateX(${Math.min(0,dx)}px)`}}
+function swDone(commit){
+ const s=sw;sw=null;if(!s||!s.lock)return;
+ swEnd=Date.now();for(const p of["background","borderRadius","transform","opacity","transition"])s.el.style[p]="";
+ if(!commit||!s.ok||Math.abs(s.dx)<swNeed(s.w))return;
+ if(s.kind==="outline")olClose(true);else s.btn.click()}
+addEventListener("pointerdown",ev=>{
+ if(sw&&ev.pointerId!==sw.id){swDone(false);return}
+ if(ev.pointerType==="mouse"||!ev.isPrimary||ev.clientX<24)return;
+ const t=ev.target;if(!t.closest)return;
+ const row=t.closest("#main .row"),el=row||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
+ const btn=row?row.querySelector(".check"):el.id==="rest"?el.querySelector("[data-a=skip]"):null;
+ if(row&&!btn)return;
+ sw={id:ev.pointerId,el,btn,kind:row?"row":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
+addEventListener("pointermove",ev=>{
+ if(!sw||ev.pointerId!==sw.id)return;
+ const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;
+ if(!sw.lock){
+  if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){sw=null;return}
+  if(Math.abs(dx)<12||Math.abs(dx)<1.5*Math.abs(dy))return;
+  sw.lock=true;try{sw.el.setPointerCapture(sw.id)}catch(e){}}
+ sw.dx=dx;
+ if(sw.kind==="row")sw.ok=(dx<0)===(sw.btn.getAttribute("aria-pressed")==="true");
+ if(sw.kind==="outline")sw.ok=dx<0;
+ swPaint()},{passive:true});
+addEventListener("pointerup",ev=>{if(sw&&ev.pointerId===sw.id)swDone(true)});
+addEventListener("pointercancel",ev=>{if(sw&&ev.pointerId===sw.id)swDone(false)});
+/* The finger may lift over a button: ignore the tap that follows a swipe. */
+addEventListener("click",ev=>{if(ev.isTrusted&&Date.now()-swEnd<350){ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();awake()});
 addEventListener("pagehide",()=>{try{speechSynthesis.cancel()}catch(e){}});
 if("speechSynthesis" in window)speechSynthesis.addEventListener?.("voiceschanged",()=>{if(view==="setup"&&!coach)render()});
@@ -1500,10 +1615,12 @@ addEventListener("pointerdown",()=>{lastTouch=Date.now();awake()},{passive:true}
 setInterval(awake,5000);
 function startDay(){
  const live1=d=>{const dr=S.drafts[d];return dr&&(Object.values(dr.ex||{}).some(x=>x.done?.some(Boolean))||dr.cardio?.done)};
+ const pl=placeNow();if(pl)return pl.day;
  if(live1(S.day))return S.day;
  for(const d of [1,2,3,4,5,6,7])if(live1(d))return d;
  const last=live().find(s=>s.day<=4);return last?last.day%4+1:(S.day>4?1:S.day)}
-load();{const d=startDay();if(d!==S.day){S.day=d;S.wiz=0}}render();setInterval(tick,250);
+load();{const d=startDay();if(d!==S.day){S.day=d;S.wiz=0}}try{history.scrollRestoration="manual"}catch(e){}backTo=!!placeNow();render();setInterval(tick,250);
+if(placeNow()){const y=scrollY;let moved=false;["pointerdown","wheel","touchmove"].forEach(t=>addEventListener(t,()=>{moved=true},{once:true,passive:true}));document.fonts?.ready?.then(()=>{if(!moved)goPlace(false)})}
 navigator.storage?.persist?.().catch(()=>{});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
