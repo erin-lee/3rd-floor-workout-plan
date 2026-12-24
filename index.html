@@ -328,6 +328,14 @@ body.tmlock{overflow:hidden}
 <style>
 #sync:empty{display:none}
 :root[data-dense] h1{margin-bottom:6px}
+/* Sick break */
+.sdate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px;font-weight:700}
+.sdate .field{width:auto;min-height:44px;padding:4px 12px}
+.slist{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.4}
+#c-sick .seg{gap:6px;flex-wrap:wrap}
+:root[data-dense] #c-sick .seg button{min-height:44px;padding:0 14px}
+:root[data-dense] #c-sick .seg .link{padding:0;margin-right:14px}
+:root[data-skin][data-dense] #c-sick{border-left:1px solid var(--line);margin-left:0}
 /* Compact workout cards */
 .card.fo{position:relative}
 .xf,:root[data-skin] .xf{position:absolute;top:4px;right:4px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;z-index:1}
@@ -676,12 +684,21 @@ function hubCard(){
 const mkAlt=(a,o)=>Object.assign({k:a.k,name:a.name,station:a.station,m:a.m,sets:o.sets,lo:o.lo,hi:o.hi,note:a.note,orig:o.k},a.side?{side:true}:{},o.warm?{warm:true}:{},a.own||{});
 const FRESH=12*36e5,DAY=864e5;
 const deloadOn=()=>{const d=S.settings.deload;return!!d&&Date.now()<d.end};
+/* Sick break. settings.sick: {start,end (0 while paused),left,total,restart,kind}. Afterwards `left` workouts are lighter and,
+   like a deload, don't change normal weights. settings.breaks keeps past sick spells so those weeks don't break the streak. */
+const pausedOn=()=>{const k=S.settings.sick;return!!k&&!k.end};
+const easyOn=()=>{const k=S.settings.sick;return!!k&&!!k.end&&k.left>0};
+const lightOn=()=>deloadOn()||pausedOn()||easyOn();
+const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const daysOff=(a,b)=>Math.max(1,Math.round((day0(b)-day0(a))/DAY));
+const easyCount=n=>n<=3?1:n<=7?2:Math.min(16,Math.round(n*4/7));
+const isoDay=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const lighter=e=>e.sets>2?Object.assign({},e,{sets:Math.max(2,Math.ceil(e.sets/2)),fullSets:e.sets}):e;
 const todaySwaps=d=>{const dr=S.drafts[d];return dr&&dr.swaps&&Date.now()-(dr.swapAt||0)<FRESH?dr.swaps:{}};
 function applySwaps(){[1,2,3,4].forEach(d=>{const sw=Object.assign({},S.settings.swaps||{},todaySwaps(d)),sub=x=>{const v=sw[d+":"+x.k],a=v!==x.k&&ALTBY[v];return a?mkAlt(a,x):x};
  DAYS[d].items=BASE[d].map(it=>it.cardio?((c=>CALT[d]?.includes(c)?Object.assign({},it,{mode:c}):it)(sw[d+":cardio"]??CALT[d]?.[0])):it.superset?Object.assign({},it,{superset:it.superset.map(sub)}):sub(it))});
  [5,6,7].forEach(d=>{const g=HF[d],f=g[S.hf?.[d]]||g[Object.keys(g)[0]];DAYS[d].items=f.k.map(k=>hx(k,f.o))});
- if(deloadOn())[1,2,3,4,5,6,7].forEach(d=>{DAYS[d].items=DAYS[d].items.map(it=>it.cardio?it:it.superset?Object.assign({},it,{superset:it.superset.map(lighter)}):lighter(it))})}
+ if(lightOn())[1,2,3,4,5,6,7].forEach(d=>{DAYS[d].items=DAYS[d].items.map(it=>it.cardio?it:it.superset?Object.assign({},it,{superset:it.superset.map(lighter)}):lighter(it))})}
 const PHASES={
  steady:[["Brisk walk warm-up",300],["Steady jog or incline walk (RPE 6)",480],["Cool-down",120]],
  incline:[["Incline walk, 3.0–3.5 mph at 6–8%",300]],
@@ -712,7 +729,7 @@ let editNote=null,zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 function cleanSession(s){
  if(!s||!/^s_\w+$/.test(s.id)||!DAYS[s.day])return null;
- const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,deload:!!s.deload,note:typeof s.note==="string"?s.note.slice(0,1000):"",focus:HF[s.day]&&HF[s.day][s.focus]?s.focus:"",ex:{},cardio:null};
+ const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,deload:!!s.deload,easy:!!s.easy,note:typeof s.note==="string"?s.note.slice(0,1000):"",focus:HF[s.day]&&HF[s.day][s.focus]?s.focus:"",ex:{},cardio:null};
  for(const k in s.ex||{}){if(!ALL[k])continue;const x=s.ex[k];o.ex[k]={clean:x.clean!==false,rpe:x.rpe==null?null:num(x.rpe),note:typeof x.note==='string'?x.note.slice(0,300):'',from:ALL[x.from]&&x.from!==k?x.from:null,sets:(Array.isArray(x.sets)?x.sets:[]).slice(0,10).map(t=>({w:t.w==null?null:num(t.w),r:num(t.r)}))}}
  const c=s.cardio;if(c&&MODES[c.mode])o.cardio={mode:c.mode,speed:num(c.speed),incline:num(c.incline),mins:num(c.mins),rpe:c.rpe==null?null:num(c.rpe)};
  return o;
@@ -720,6 +737,8 @@ function cleanSession(s){
 function cleanSettings(s){const o={rest:[60,75,90].includes(+s?.rest)?+s.rest:75,awake:s?.awake!==false,updatedAt:num(s?.updatedAt)};
  o.seats={};for(const k in s?.seats||{})if(ALL[k]&&typeof s.seats[k]==='string'&&s.seats[k].trim())o.seats[k]=s.seats[k].slice(0,60);
  o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
+ {const k=s?.sick;o.sick=k&&num(k.start)>0?{start:num(k.start),end:num(k.end),left:Math.max(0,Math.min(16,num(k.left))),total:num(k.total),restart:!!k.restart,kind:k.kind==="gap"?"gap":"sick"}:null}
+ o.breaks=(Array.isArray(s?.breaks)?s.breaks:[]).filter(b=>num(b?.start)>0&&num(b?.end)>=num(b?.start)).slice(-50).map(b=>({start:num(b.start),end:num(b.end)}));o.gapSeen=num(s?.gapSeen);
  o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=s?.dense!==false;return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
@@ -736,7 +755,7 @@ function overviewOf(s){
  const lines=Object.keys(s.ex).map(k=>ALL[k]).filter(e=>e&&e.m).map(e=>{let n=null;try{n=nextFor(e)}catch(_){}return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n,1)}`:"Pick a weight next time"]});
  return{day:s.day,next:nextDay(s.day),lines,id:s.id,deload:!!s.deload,at:s.at,kept:true}}
 const ovrData=()=>summary||(view==="log"&&S.day<=4?(s=>s&&overviewOf(s))(doneSession()):null);
-const ovrOn=()=>!!(summary||(S.day<=4&&doneSession()));
+const ovrOn=()=>!!(S.day<=4&&(pausedOn()||sickForm)||summary||(S.day<=4&&doneSession()));
 
 /* ---------- progression ---------- */
 /* Which pin plate and how many drop-downs make this weight. Empty when it is a plain pin weight. */
@@ -770,7 +789,8 @@ function judge(e,day,x){
 function deloadW(e,n){const a=stackOf(e.m),help=M[e.m].assist,i=nearest(a,n.from??n.w),by=M[e.m].plate||1;return a[help?Math.min(a.length-1,i+by):Math.max(0,i-by)]}
 function nextFor(e){
  const s=live().find(s=>!s.deload&&s.ex[e.k]?.sets.length);
- return s?judge(e,s.day,s.ex[e.k]):null;
+ const j=s?judge(e,s.day,s.ex[e.k]):null,b=j&&j.dir==="up"&&(S.settings.breaks||[]).some(b=>b.end>s.at&&daysOff(b.start,b.end)>3);
+ return b?Object.assign({},j,{dir:"hold",w:j.from??j.w}):j;
 }
 function badge(e,j,quiet){
  if(!j)return"";
@@ -790,7 +810,7 @@ function dx(e){
  const d=draft();
  if(!d.ex[e.k]){
   const n=nextFor(e);
-  d.ex[e.k]={w:e.m?stackOf(e.m)[nearest(stackOf(e.m),n?(deloadOn()?deloadW(e,n):n.w):e.start??M[e.m].start)]:null,reps:range(0,e.sets-1,1).map(i=>(n?.dir==="hold"&&live().find(s=>!s.deload&&s.ex[e.k]?.sets.length).ex[e.k].sets[i]?.r)||e.lo),done:Array(e.sets).fill(null),clean:true,rpe:null,note:""};
+  d.ex[e.k]={w:e.m?stackOf(e.m)[nearest(stackOf(e.m),n?(lightOn()?deloadW(e,n):n.w):e.start??M[e.m].start)]:null,reps:range(0,e.sets-1,1).map(i=>(n?.dir==="hold"&&live().find(s=>!s.deload&&s.ex[e.k]?.sets.length).ex[e.k].sets[i]?.r)||e.lo),done:Array(e.sets).fill(null),clean:true,rpe:null,note:""};
  }
  return d.ex[e.k];
 }
@@ -827,7 +847,7 @@ const exNote=e=>{const ln=lastNote(e.k);return`<div class="xnote"><input class="
 const hintOf=e=>{const x=dx(e),d=e.m?dropDown(e.m,x.w):"";return d.replace("Pin at ","Pin ").replace(" lb + "," + ").replace("both 5 lb drop-downs","two 5s").replace("one 5 lb drop-down","one 5").replace("a 10 lb add-on on the stack","10 lb add-on")};
 function head(e){
  const n=nextFor(e),x=dx(e);
- return`<div class="target">${e.m?(n?`<span class="big">${(deloadOn()?deloadW(e,n):n.w)+" lb"}</span>`:""):`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(deloadOn()?'<span class="badge hold">Deload: lighter</span>':badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}${dense()&&hintOf(e)?`<span class="xp">${hintOf(e)}</span>`:""}</div>${picker(e,x)}${seatBox(e)}`;
+ return`<div class="target">${e.m?(n?`<span class="big">${(lightOn()?deloadW(e,n):n.w)+" lb"}</span>`:""):`<span class="big">${e.lo===e.hi?e.lo:e.lo+"–"+e.hi} ${unit(e)}</span>`}${n?(lightOn()?`<span class="badge hold">${deloadOn()?"Deload: lighter":"Easing back"}</span>`:badge(e,n)):`<span class="sub">${e.m?"No history yet. Pick a weight where the last 2 reps are hard but clean.":""}</span>`}${dense()&&hintOf(e)?`<span class="xp">${hintOf(e)}</span>`:""}</div>${picker(e,x)}${seatBox(e)}`;
 }
 /* Compact layout: form, effort and note fold into one line. It opens by itself once every set is logged. */
 const moreOpen={};
@@ -840,7 +860,7 @@ function footBody(e){const nb=exNote(e);if(e.norest)return nb;
  const x=dx(e),l=logged(x);
  const j=l.sets.length>=e.sets?judge(e,S.day,l):null;
  return`<div class="seg">Form ${btn("clean","Clean",`data-k="${e.k}" data-v="1"`,x.clean)}${btn("clean","Broke down",`data-k="${e.k}" data-v="0"`,!x.clean)}</div>${effort("rpe",`data-k="${e.k}"`,x.rpe)}
- ${j&&j.dir==="up"&&!deloadOn()?`<p><strong>${e.m?"Ready to move the pin.":"Ready to progress."}</strong> ${e.m?`Next time: ${j.w} lb.`:""}</p>`:""}
+ ${j&&j.dir==="up"&&!lightOn()?`<p><strong>${e.m?"Ready to move the pin.":"Ready to progress."}</strong> ${e.m?`Next time: ${j.w} lb.`:""}</p>`:""}
  ${S.day===1&&l.sets.length>=e.sets&&x.rpe==null?'<p class="sub">Tap your effort so your next workouts can be calibrated.</p>':""}${nb}`;
 }
 function thumb(e){const p=pic(EXPIC[e.k]);if(!p)return"";
@@ -984,7 +1004,7 @@ function progressBar(){
  if(!total)return"";
  const pct=Math.round(done/total*100),full=done>=total;
  const meter=total<=30?`<div class="pb-segs" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i${i<done?' class="on"':""}></i>`).join("")}</div>`:`<div class="pb-bar" aria-hidden="true"><b style="width:${pct}%"></b></div>`;
- return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="pbi"><div class="pb-top"><span class="pb-l">${full?(DAYS[S.day].items.at(-1).cardio&&!draft().cardio?.done?"Sets done. Cardio is next.":"All sets done. Add a note and finish."):"Sets completed"}</span><span class="pb-r">${done}<small>of ${total}</small></span></div>${meter}</div></div>`}
+ return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="pbi"><div class="pb-top"><span class="pb-l">${full?(!lightOn()&&DAYS[S.day].items.at(-1).cardio&&!draft().cardio?.done?"Sets done. Cardio is next.":"All sets done. Add a note and finish."):"Sets completed"}</span><span class="pb-r">${done}<small>of ${total}</small></span></div>${meter}</div></div>`}
 function quickView(){
  const d=draft(),cur=d.cardio?.mode||"steady",tm=!MODES[cur].alt;
  const picks=[["steady","Treadmill run"],["core5","Ab workout · 5 min"],["core9","Ab workout · 9 min"],["core15","Ab workout · 14 min"],["climbers","Conditioning · 10 min"]];
@@ -992,9 +1012,10 @@ function quickView(){
  return`<section class="card"><h2>Quick add</h2><p class="sub">Log a short ab workout or a treadmill run any time. It goes into History and does not count as a training day.</p><div class="seg">${picks.map(([m,n])=>btn("qpick",n,`data-m="${m}"`,m==="steady"?tm:cur===m)).join("")}</div></section>${cardioCard(cur)}${note}${btn("finish","Save this entry",'id="c-finish"',null,"wide primary")}${stackMsg?`<p role="status">${stackMsg}</p>`:""}`}
 function logView(){
  const ov=ovrData();
- if(ov){return`<section class="card"><h2>${dayTitle(ov.day)} ${ov.kept?"done":"saved"}</h2><p class="sub">${ov.kept?"Finished "+date(ov.at)+". ":""}${ov.day===8?"Logged:":ov.deload?"Deload workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${ov.lines.map(l=>`<div class="line sm"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${ov.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to ${dayTitle(ov.next)}`,"",null,"wide primary")}</p>${ov.kept?`<p class="sub">This stays here for 5 days. ${btn("redoDay","Start this day again","",null,"link")}</p>`:""}</section>`}
+ if(S.day<=4&&(pausedOn()||sickForm))return sickCard();
+ if(ov){return`<section class="card"><h2>${dayTitle(ov.day)} ${ov.kept?"done":"saved"}</h2><p class="sub">${ov.kept?"Finished "+date(ov.at)+". ":""}${ov.day===8?"Logged:":ov.deload?"Lighter workout saved. It does not change your normal weights.":"Targets for next time:"}</p>${ov.lines.map(l=>`<div class="line sm"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")||"<p>No strength sets logged.</p>"}<p>${btn("share","Share this workout",`data-id="${ov.id}"`,null,"wide")}</p><p>${btn("closeSum",`Go to ${dayTitle(ov.next)}`,"",null,"wide primary")}</p>${ov.kept?`<p class="sub">This stays here for 5 days. ${btn("redoDay","Start this day again","",null,"link")}</p>`:""}</section>`}
  if(S.day===8)return quickView();
- const items=DAYS[S.day].items,top=(S.day>=5?deloadCard()+hubCard()+progressBar():progressBar()+deloadCard()),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
+ const items=DAYS[S.day].items,top=(S.day>=5?sickCard()+deloadCard()+hubCard()+progressBar():progressBar()+sickCard()+deloadCard()),wiz=S.day===1&&!S.showAll&&!live().some(s=>s.day===1);
  const noteBox=`<section class="card" id="c-note"><h2>Workout note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="3" maxlength="1000" placeholder="How did it go? Anything to remember for next time?">${esc(draft().note||"")}</textarea></section>`;
  const finish=noteBox+btn("finish","Finish and save "+dayTitle(S.day),'id="c-finish"',null,"wide primary");
  if(!wiz)return top+walkCard()+listHTML(items)+finish+(stackMsg?`<p role="status">${stackMsg}</p>`:"");
@@ -1003,13 +1024,45 @@ function logView(){
  <div class="two">${btn("wiz","Back",'data-d="-1"')}${n<items.length-1?btn("wiz","Next",'data-d="1"',null,"primary"):finish}</div>${stackMsg?`<p role="status">${stackMsg}</p>`:""}`;
 }
 function blockInfo(){
- const lastEnd=S.settings.deload?.end||0,ss=live().filter(s=>!s.deload&&s.day!==8&&s.at>lastEnd);
+ const lastEnd=Math.max(S.settings.deload?.end||0,...(S.settings.breaks||[]).filter(b=>daysOff(b.start,b.end)>3).map(b=>b.end)),ss=live().filter(s=>!s.deload&&s.day!==8&&s.at>lastEnd);
  if(!ss.length||Date.now()-ss[0].at>9*DAY)return{weeks:0,n:0,start:0};
  let start=ss[0].at,n=1;
  for(let i=1;i<ss.length;i++){if(start-ss[i].at>9*DAY)break;start=ss[i].at;n++}
  return{weeks:(Date.now()-start)/(7*DAY),n,start}}
-function deloadDue(){const w=S.settings.deloadWeeks??5;if(!w||deloadOn()||Date.now()<(S.settings.deloadSnooze||0))return null;const b=blockInfo();return b.weeks>=w&&b.n>=6?b:null}
+function deloadDue(){const w=S.settings.deloadWeeks??5;if(!w||lightOn()||Date.now()<(S.settings.deloadSnooze||0))return null;const b=blockInfo();return b.weeks>=w&&b.n>=6?b:null}
+/* Sick: the form, the paused page, the check before coming back, and the easing-back banner. */
+let sickForm=false,sickBack=false;
+const lastTrain=()=>live().find(s=>s.day<=7);
+function gapDue(){
+ if(S.settings.sick&&(pausedOn()||easyOn())||sickForm)return null;
+ const l=lastTrain();if(!l||Date.now()-l.at<7*DAY||S.settings.gapSeen===l.at)return null;
+ if([1,2,3,4,5,6,7].some(d=>Object.values(S.drafts[d]?.ex||{}).some(x=>x.done?.some(Boolean))))return null;
+ return l}
+const sickDate=t=>`<label class="sdate">First sick day<input type="date" class="field" data-sick="1" value="${isoDay(t)}" max="${isoDay(Date.now())}"></label>`;
+const easeText=n=>n<=7?easyCount(n)+" lighter workout"+(easyCount(n)===1?"":"s"):easyCount(n)+" lighter workouts, starting at Day 1";
+function sickCard(){
+ const k=S.settings.sick;
+ if(sickForm){const open=[1,2,3,4].filter(d=>Object.values(S.drafts[d]?.ex||{}).some(x=>x.done?.some(Boolean)));
+  return`<section class="card banner" id="c-sick"><h2><span aria-hidden="true">🤒</span> Pause while you're sick?</h2><p class="sub">Your streak freezes and your weights stay saved. You'll ease back in with lighter workouts.${open.length?` The sets you logged on ${open.map(dayTitle).join(" and ")} will be saved first.`:""}</p>${sickDate(sickForm)}<div class="seg">${btn("sickGo","Pause my plan","",null,"primary")}${btn("sickNo","Cancel")}</div></section>`}
+ if(pausedOn()){const n=daysOff(k.start,Date.now());
+  if(sickBack)return`<section class="card banner" id="c-sick"><h2>Ready to come back?</h2><ul class="slist"><li>No fever for a full day, without medicine</li><li>Everyday activities feel fine</li><li>No chest pain, irregular heartbeat or unusual breathlessness. If you have any of these, see a doctor before you train.</li></ul>${sickDate(k.start)}<p class="sub">${n} day${n===1?"":"s"} off: ${easeText(n)}.</p><div class="seg">${btn("sickEnd","Yes, ease me in","",null,"primary")}${btn("sickBackNo","Not yet")}</div></section>`;
+  return`<section class="card banner" id="c-sick"><h2><span aria-hidden="true">🤒</span> Plan paused · day ${n}</h2><p class="sub">Rest up. Your streak is frozen and your weights are saved. When you're back: ${easeText(n)}.</p>${sickDate(k.start)}<div class="seg">${btn("sickBack","I'm better","",null,"primary")}${btn("sickUndo","Cancel the pause","",null,"link")}</div></section>`}
+ if(easyOn())return`<section class="card banner" id="c-sick"><h2>Easing back in · ${k.left} of ${k.total} left</h2><p class="sub">Lighter weights and about half the sets. Cardio is optional. Your normal weights stay saved. If a workout wipes you out, rest 2 to 3 days before the next one.</p><div class="seg">${btn("easyEnd","Back to full weights","",null,"link")}</div></section>`;
+ const l=gapDue();if(l)return`<section class="card banner" id="c-sick"><h2>${daysOff(l.at,Date.now())} days since your last workout</h2><p class="sub">Were you sick, or just away?</p><div class="seg">${btn("gapSick","I was sick","",null,"primary")}${btn("gapStill","Still sick")}${btn("gapAway","Traveling or busy")}</div></section>`;
+ return""}
+function sickPause(start){
+ /* save anything already logged as a normal workout, then stop timers and rest */
+ const day=S.day,had=[1,2,3,4].filter(d=>Object.values(S.drafts[d]?.ex||{}).some(x=>x.done?.some(Boolean))||S.drafts[d]?.cardio?.done);
+ for(const d of had){S.day=d;finish()}
+ S.day=day<=4?day:startDay();summary=null;stackMsg="";
+ coachStop();trkStop();S.timer=null;S.restEnd=0;S.place=null;hold=null;tmOpen=false;
+ S.settings.sick={start:Math.min(start,Date.now()),end:0,left:0,total:0,restart:false,kind:"sick"};S.settings.updatedAt=Date.now();sickForm=false;applySwaps();resetDrafts()}
+function sickReturn(){
+ const k=S.settings.sick,now=Date.now(),n=daysOff(k.start,now),c=easyCount(n);
+ S.settings.breaks=(S.settings.breaks||[]).concat({start:k.start,end:now}).slice(-50);
+ S.settings.sick={start:k.start,end:now,left:c,total:c,restart:n>7,kind:"sick"};S.settings.updatedAt=now;sickBack=false;applySwaps();resetDrafts();S.day=startDay();S.wiz=0}
 function deloadCard(){
+ if(pausedOn()||easyOn()||sickForm||gapDue())return"";
  if(deloadOn()){const d=S.settings.deload;return`<section class="card banner"><h2>Deload week</h2><p class="sub">Lighter targets until ${date(d.end)}: machines one notch lighter and about half the sets. These workouts will not change your normal weights.</p><div class="seg">${btn("deloadEnd","End deload early","",null,"link")}</div></section>`}
  const b=deloadDue();if(!b)return"";
  return`<section class="card banner"><h2>Time for a lighter week?</h2><p>You have trained about ${Math.floor(b.weeks)} weeks in a row (${b.n} workouts) since ${date(b.start)}. A deload week helps you recover and come back stronger.</p><p class="sub">For 7 days, machines drop one plate and sets are cut to about half. Your normal weights stay saved.</p><div class="seg">${btn("deloadStart","Start deload week","",null,"primary")}${btn("deloadSnooze","Remind me in a week")}</div></section>`}
@@ -1024,7 +1077,7 @@ function chart(pts,u){
  <text x="40" y="${H-4}" font-size="12" fill="var(--dim)">${date(pts[0].at)}</text>${pts.length>1?`<text x="${W-4}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--dim)">${date(pts[pts.length-1].at)}</text>`:""}</svg>`;
 }
 function workoutText(s){
- const L=[`${s.day<=4?dayTitle(s.day)+" · "+DAYS[s.day].tag:sTitle(s)} · ${date(s.at)}${s.deload?" · Deload":""}`];
+ const L=[`${s.day<=4?dayTitle(s.day)+" · "+DAYS[s.day].tag:sTitle(s)} · ${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}`];
  if(s.cardio){const m=MODES[s.cardio.mode];L.push(m.alt?`${m.n} · ${s.cardio.mins} min`:`Treadmill · ${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%`)}
  for(const[k,x]of Object.entries(s.ex)){const e=ALL[k];if(!e||!x.sets.length)continue;let t;
   if(e.time)t=x.sets.map(q=>q.r+" s").join(", ");
@@ -1059,15 +1112,18 @@ function rewardCard(all,UP){
  const w=all.filter(s=>s.day<=7),total=w.length,cnt={};
  w.forEach(s=>{const k=WK(s.at);cnt[k]=(cnt[k]||0)+1});
  const cur=WK(Date.now()),now=cnt[cur]||0;
+ const first=Math.min(...Object.keys(cnt).map(Number),cur),off7=(S.settings.breaks||[]).concat(pausedOn()?[{start:S.settings.sick.start,end:Date.now()}]:[]);
+ /* a week with sick days neither adds to the streak nor breaks it */
+ const frozen=q=>off7.some(b=>WK(b.start)<=q&&q<=WK(b.end));
  let k=cur,streak=0;if(now<WGOAL)k=WK(k-DAY);
- while((cnt[k]||0)>=WGOAL){streak++;k=WK(k-DAY)}
- let best=0,run=0;const first=Math.min(...Object.keys(cnt).map(Number),cur);
- for(let q=first;q<=cur;){if((cnt[q]||0)>=WGOAL){run++;best=Math.max(best,run)}else if(q!==cur)run=0;const d=new Date(q);d.setDate(d.getDate()+7);q=d.getTime()}
+ while(k>=first&&((cnt[k]||0)>=WGOAL||frozen(k))){if((cnt[k]||0)>=WGOAL)streak++;k=WK(k-DAY)}
+ let best=0,run=0;
+ for(let q=first;q<=cur;){if((cnt[q]||0)>=WGOAL){run++;best=Math.max(best,run)}else if(q!==cur&&!frozen(q))run=0;const d=new Date(q);d.setDate(d.getDate()+7);q=d.getTime()}
  const next=[1,5,10,25,50,100,150,200,300,500].find(n=>n>total)||Math.ceil((total+1)/100)*100;
  const lu=all.filter(s=>Date.now()-s.at<28*DAY).reduce((a,s)=>a+(UP[s.id]||[]).length,0);
  const B=[["1","First workout",total>=1],["10","10 workouts",total>=10],["4w","4 week streak",best>=4],["25","25 workouts",total>=25],["50","50 workouts",total>=50]];
  const C=163.4,off=(C*(1-Math.min(1,now/WGOAL))).toFixed(1);
- return`<section class="card" id="h-streak" aria-label="Streak and milestones"><div class="rw-top"><svg class="ring" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${now} of ${WGOAL} workouts this week"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" style="font:700 18px var(--disp)" fill="var(--ink)">${now}/${WGOAL}</text></svg><div><p class="rw-big">${streak?streak+" week streak":"Start a streak"}</p><p class="sub">${now} of ${WGOAL} ${dense()?"":"workouts "}this week${lu?` · ${lu} level-up${lu===1?"":"s"} in 4 weeks`:""}</p></div></div>
+ return`<section class="card" id="h-streak" aria-label="Streak and milestones"><div class="rw-top"><svg class="ring" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${now} of ${WGOAL} workouts this week"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" style="font:700 18px var(--disp)" fill="var(--ink)">${now}/${WGOAL}</text></svg><div><p class="rw-big">${streak?streak+" week streak"+(pausedOn()?" · frozen":""):"Start a streak"}</p><p class="sub">${now} of ${WGOAL} ${dense()?"":"workouts "}this week${lu?` · ${lu} level-up${lu===1?"":"s"} in 4 weeks`:""}</p></div></div>
  <div class="rw-next"><span>Next badge: ${next} workouts</span><span>${total} of ${next}</span></div><div class="rw-trk"><i style="width:${Math.min(100,Math.round(total/next*100))}%"></i></div>
  <div class="rw-badges">${B.map(([n,l,ok])=>`<div class="${ok?"":"lock"}" role="img" aria-label="${l}, ${ok?"earned":"locked"}"><b aria-hidden="true">${n}</b><small aria-hidden="true">${l}</small></div>`).join("")}</div></section>`}
 /* Compact history: one line per workout, opened on tap. The newest is open until you close it. */
@@ -1077,7 +1133,7 @@ const setText=(k,x)=>{const g=[];x.sets.forEach(t=>{const l=g[g.length-1];if(l&&
 function histRow(s,i,num,ups){
  const o=histOpen[s.id]??(histAll||i===0),ex=Object.entries(s.ex),c=s.cardio,n=ex.reduce((a,[,x])=>a+x.sets.length,0),rpe=v=>v==null?"":"RPE "+v;
  const meta=[n?n+" set"+(n===1?"":"s"):"",c?c.mins+" min":""].filter(Boolean).join(" · ");
- return`<div class="hw"><button class="hwh" data-a="hopen" data-id="${s.id}" aria-expanded="${o}"><span class="hn" aria-label="Entry ${num}">#${num}</span><b>${sTitle(s)}</b><span class="hd">${date(s.at)}${s.deload?" · Deload":""}</span><span class="hm">${ups.length?`<em aria-label="${ups.length} level-up${ups.length===1?"":"s"}">↑${ups.length}</em> `:""}${meta}</span></button>${o?`<div class="hwb">${upChips(ups)}
+ return`<div class="hw"><button class="hwh" data-a="hopen" data-id="${s.id}" aria-expanded="${o}"><span class="hn" aria-label="Entry ${num}">#${num}</span><b>${sTitle(s)}</b><span class="hd">${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}</span><span class="hm">${ups.length?`<em aria-label="${ups.length} level-up${ups.length===1?"":"s"}">↑${ups.length}</em> `:""}${meta}</span></button>${o?`<div class="hwb">${upChips(ups)}
  ${ex.map(([k,x])=>`<div class="hl"><span class="hx">${ALL[k].name}</span><span class="hv">${setText(k,x)}</span><span class="hr">${x.clean===false?'<i>form</i> ':""}${rpe(x.rpe)}</span></div>${x.note||x.from&&ALL[x.from]?`<p class="hq">${[x.from&&ALL[x.from]?"Instead of "+ALL[x.from].name:"",esc(x.note||"")].filter(Boolean).join(" · ")}</p>`:""}`).join("")}
  ${c?`<div class="hl"><span class="hx">${MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"}</span><span class="hv">${c.mins} min${MODES[c.mode].alt?"":` · ${c.speed} mph · ${c.incline}%`}</span><span class="hr">${rpe(c.rpe)}</span></div>`:""}
  ${s.note&&editNote!==s.id?`<p class="hq hnote">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="2" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
@@ -1094,13 +1150,13 @@ function histView(){
  const u=e.m?"lb":unit(e);
  return`${rw}<section class="card" id="h-prog"><h2>Progress</h2><div class="seg">Show ${[["all","All"],["gym","Gym"],["home","Home"]].map(([k,l])=>btn("hkind",l,`data-v="${k}"`,hk===k)).join("")}</div><select class="field" id="prog" aria-label="Exercise">${opts.map(a=>`<option value="${a.k}" ${a.k===progKey?"selected":""}>${a.name}</option>`).join("")}</select>
  ${pts.length?chart(pts,u)+`<p class="sub" id="tip">Latest: ${pts[pts.length-1].v} ${u}. ${e.m&&M[e.m].assist?"Assistance weight, so lower is stronger. ":""}Tap a point for its date.</p>`:'<p class="sub">Nothing logged for this exercise yet.</p>'}</section>
- <p class="histcount">${hk==="all"?`<b>${all.filter(s=>s.day<=7).length}</b> workouts logged${all.some(s=>s.day===8)?` · ${all.filter(s=>s.day===8).length} quick add${all.filter(s=>s.day===8).length===1?"":"s"}`:""}`:`Showing <b>${ss.length}</b> of ${all.filter(s=>s.day<=7).length} workouts`}${dense()&&ss.length>1?btn("hall",histAll?"Close all":"Open all","",null,"link"):""}</p>${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${dense()?(ss.length?`<section class="card hlist">${ss.map((s,i)=>histRow(s,i,numMap[s.id],UP[s.id]||[])).join("")}</section>`:""):ss.map(s=>`<section class="card"><div class="hrow"><h2 class="he"><span class="hn" aria-label="Entry ${numMap[s.id]}">#${numMap[s.id]}</span>${sTitle(s)} · ${date(s.at)}${s.deload?" · Deload":""}</h2>${lvl(UP[s.id]||[])}</div>${upChips(UP[s.id]||[])}${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
+ <p class="histcount">${hk==="all"?`<b>${all.filter(s=>s.day<=7).length}</b> workouts logged${all.some(s=>s.day===8)?` · ${all.filter(s=>s.day===8).length} quick add${all.filter(s=>s.day===8).length===1?"":"s"}`:""}`:`Showing <b>${ss.length}</b> of ${all.filter(s=>s.day<=7).length} workouts`}${dense()&&ss.length>1?btn("hall",histAll?"Close all":"Open all","",null,"link"):""}</p>${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${dense()?(ss.length?`<section class="card hlist">${ss.map((s,i)=>histRow(s,i,numMap[s.id],UP[s.id]||[])).join("")}</section>`:""):ss.map(s=>`<section class="card"><div class="hrow"><h2 class="he"><span class="hn" aria-label="Entry ${numMap[s.id]}">#${numMap[s.id]}</span>${sTitle(s)} · ${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}</h2>${lvl(UP[s.id]||[])}</div>${upChips(UP[s.id]||[])}${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
  ${Object.entries(s.ex).map(([k,x])=>`<div class="line"><span>${ALL[k].name}${x.from&&ALL[x.from]?`<span class="hs">instead of ${ALL[x.from].name}</span>`:""}${x.note?`<span class="hs">${esc(x.note)}</span>`:""}</span><span class="sub">${x.sets.map(t=>(t.w==null?"":t.w+"×")+t.r+(ALL[k].time?"s":"")).join(", ")}</span></div>`).join("")}
  ${s.note&&editNote!==s.id?`<p class="notetext">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="3" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
  <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
 }
 /* Setup sections, listed in the outline drawer. */
-const SNAV=[["theme","Theme"],["layout","Layout"],["rest","Rest timer"],["screen","Screen"],["coach","Audio coach"],["deload","Deload reminder"],["gym","Gym equipment"],["gear","Home equipment"],["backup","Backup"]];
+const SNAV=[["theme","Theme"],["layout","Layout"],["rest","Rest timer"],["screen","Screen"],["coach","Audio coach"],["sick","Sick break"],["deload","Deload reminder"],["gym","Gym equipment"],["gear","Home equipment"],["backup","Backup"]];
 /* Gym equipment, listed like the home gear. Weights come from M, in lb. */
 const span=a=>a[0]+"–"+a[a.length-1]+" lb";
 const GYM=[["legpress","Leg press","legpress"],["chest","Multi-press","multipress"],["row","Seated row","row"],["latpull","Lat pulldown","latpull"],["legcurl","Leg curl","legcurl"],["legext","Leg extension","legext"],["pec","Pec fly / rear delt","pec"],["assist","Assisted dip / chin","assist"],["pulley","Dual pulley","cable"],["smith","Smith machine","smith","25 lb bar + plates"],["dumbbells","Dumbbells","db"],["barbells","Fixed EZ bars","ez"],["bench","Adjustable bench",null]];
@@ -1119,6 +1175,7 @@ function setupDense(){
  ${row("","Seconds per rep",[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join(""))}
  ${row("","Timer voice",btn("cTv","On",'data-n="1"',c.tv)+btn("cTv","Off",'data-n="0"',!c.tv)+btn("cTest","Test"),"Speaks each exercise and counts down during circuits.")}
  <p class="sh" id="ctestmsg" role="status"></p>
+ ${row("sick",'<span aria-hidden="true">🤒</span> Sick?',btn("sickAsk",pausedOn()?"Paused · open":"Pause my plan"),"Freezes your streak and hides the workouts. When you're better, your first workouts are lighter.")}
  ${row("deload","Deload, weeks",[0,4,5,6].map(n=>btn("deloadWeeks",n||"Off",`data-n="${n}"${n?` aria-label="${n} weeks"`:""}`,(st.deloadWeeks??5)===n)).join(""),"Suggests a lighter week after this many weeks in a row. A gap of more than 9 days or a deload week restarts the count.")}
  <div class="sr shl">${btn("setHelp",setHelp?"Hide explanations":"What do these do?",`aria-expanded="${setHelp}"`,null,"link")}</div></section>
  ${list("gym","Gym equipment",GYM.map(([p,n,m,t])=>[pic(p).src,n,m?t||span(M[m].d):""]))}
@@ -1131,6 +1188,7 @@ function setupView(){
  <section class="card" id="s-rest"><h2>Rest timer</h2><div class="seg">${[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,S.settings.rest===n)).join("")}${btn("test","Test the alert")}</div><p class="sub">Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the screen flash.</p></section>
  <section class="card" id="s-screen"><h2>Screen</h2><div class="seg">${btn("awakeOn","Stay on during workouts","",S.settings.awake!==false)}</div><p class="sub">Keeps the screen awake while you log sets or run a timer. It turns off when you finish the workout or after 45 minutes without a tap. Phones that are low on battery may refuse it.</p></section>
  ${coachSetup()}
+ <section class="card" id="s-sick"><h2><span aria-hidden="true">🤒</span> Sick break</h2><div class="seg">${btn("sickAsk",pausedOn()?"Paused · open":"Pause my plan")}</div><p class="sub">Freezes your streak and hides the workouts. When you're better, your first workouts are lighter.</p></section>
  <section class="card" id="s-deload"><h2>Deload reminder</h2><div class="seg">Suggest a lighter week after ${[0,4,5,6].map(n=>btn("deloadWeeks",n?n+" weeks":"Off",`data-n="${n}"`,(S.settings.deloadWeeks??5)===n)).join("")}</div><p class="sub">Counts weeks of training in a row. A gap of more than 9 days or a deload week restarts the count.</p></section>
  ${gymCard()}
 
@@ -1161,6 +1219,7 @@ function applySkin(){const k=S.settings.skin==='studio'?'studio':'arcade';docume
 const PLACE_MS=3*36e5;let backTo=false;
 function setPlace(e){if(e&&S.day<=7){exOpen[S.day]=e.k;S.place={day:S.day,k:e.k,at:Date.now()};if(S.drafts[S.day])S.drafts[S.day].at=Date.now();save();placeUI()}}
 function placeNow(){
+ if(pausedOn())return null;
  const p=S.place;if(!p||!(p.day>=1&&p.day<=7)||!(Date.now()-p.at<PLACE_MS))return null;
  const seq=[];let from=-1,to=-1;
  DAYS[p.day].items.forEach((it,w)=>{if(it.cardio)return;const g=it.superset||[it],a=seq.length;
@@ -1645,12 +1704,15 @@ function finish(){
  const c=d.cardio?.done?d.cardio:null;
  if(!Object.keys(ex).length&&!c){stackMsg=S.day===8?"Nothing to save yet. Tap the log button on the entry first.":S.day>=5?"Nothing to save yet. Check off a set first.":"Nothing to save yet. Check off a set or log the treadmill first.";return}
  const now=Date.now(),id="s_"+now,day=S.day;
- S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn(),ex,cardio:c,note:d.note,focus:S.hf?.[day]});
+ const ez=day<=7&&(easyOn()||pausedOn());
+ S.sessions[id]=cleanSession({id,day,at:now,updatedAt:now,deload:deloadOn()||ez,easy:ez,ex,cardio:c,note:d.note,focus:S.hf?.[day]});
  const lines=defs(day).filter(e=>ex[e.k]&&e.m).map(e=>{const n=nextFor(e);return[e.name,n?`<strong>${n.w} lb</strong> ${badge(e,n,1)}`:"Pick a weight next time"]});
- delete S.drafts[day];if(S.place&&S.place.day===day)S.place=null;S.timer=null;S.wiz=0;S.restEnd=0;resetDrafts();
+ delete S.drafts[day];if(S.place&&S.place.day===day)S.place=null;S.timer=null;S.wiz=0;S.restEnd=0;
+ if(day<=7&&easyOn()){const k=S.settings.sick;k.left--;if(k.left<=0)S.settings.sick=null;S.settings.updatedAt=now;applySwaps()}
+ resetDrafts();
  const g=live().find(q=>q.day<=4);
  if(day===8){const q=S.sessions[id],cm=q.cardio&&MODES[q.cardio.mode];lines.push([sTitle(q),cm?(cm.alt?`${cm.n} · ${q.cardio.mins} min`:`${q.cardio.mins} min · ${q.cardio.speed} mph · ${q.cardio.incline}%`):"Saved"])}
- summary=day<=4?null:{day,next:g?nextDay(g.day):1,lines,id,deload:deloadOn()};scrollTo(0,0);
+ summary=day<=4?null:{day,next:g?nextDay(g.day):1,lines,id,deload:S.sessions[id].deload};scrollTo(0,0);
 }
 async function exportBackup(){
  const file=new File([JSON.stringify({sessions:S.sessions,settings:S.settings})],"3rd-floor-workout-backup.json",{type:"application/json"});
@@ -1726,6 +1788,16 @@ document.addEventListener("click",ev=>{
  else if(a==="more"){S.restEnd+=15000;tick();save();return}
  else if(a==="skip"){S.restEnd=0;tick();save();return}
  else if(a==="awakeOn"){S.settings.awake=S.settings.awake===false;S.settings.updatedAt=Date.now()}
+ else if(a==="sickAsk"){if(!pausedOn())sickForm=Date.now();if(view!=="log"||S.day>4){view="log";S.day=startDay()}summary=null;scrollTo(0,0)}
+ else if(a==="sickNo"){sickForm=false;view="setup"}
+ else if(a==="sickGo"){sickPause(sickForm);scrollTo(0,0)}
+ else if(a==="sickUndo"){S.settings.sick=null;S.settings.updatedAt=Date.now();sickBack=false;applySwaps();resetDrafts();S.day=startDay()}
+ else if(a==="sickBack")sickBack=true;
+ else if(a==="sickBackNo")sickBack=false;
+ else if(a==="sickEnd"){sickReturn();scrollTo(0,0)}
+ else if(a==="easyEnd"){S.settings.sick=null;S.settings.updatedAt=Date.now();applySwaps();resetDrafts()}
+ else if(a==="gapSick"||a==="gapStill"){const l=lastTrain();sickPause(l.at+DAY);sickBack=a==="gapSick";scrollTo(0,0)}
+ else if(a==="gapAway"){const l=lastTrain(),n=daysOff(l.at,Date.now());S.settings.gapSeen=l.at;if(n>=14)S.settings.sick={start:l.at,end:Date.now(),left:2,total:2,restart:false,kind:"gap"};S.settings.updatedAt=Date.now();applySwaps();resetDrafts()}
  else if(a==="deloadStart"){const now=Date.now();S.settings.deload={start:now,end:now+7*DAY};S.settings.updatedAt=now;applySwaps();resetDrafts()}
  else if(a==="deloadEnd"){S.settings.deload={start:S.settings.deload?.start||Date.now(),end:Date.now()};S.settings.updatedAt=Date.now();applySwaps();resetDrafts()}
  else if(a==="deloadSnooze"){S.settings.deloadSnooze=Date.now()+7*DAY;S.settings.updatedAt=Date.now()}
@@ -1765,6 +1837,9 @@ document.addEventListener("input",ev=>{const t=ev.target,D=t.dataset||{};
  if(k==="draft")draft().note=t.value.slice(0,1000);
  else if(S.sessions[k]){S.sessions[k].note=t.value.slice(0,1000);S.sessions[k].updatedAt=Date.now()}
  save()});
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset?.sick||!t.value)return;
+ const[y,m,d]=t.value.split("-").map(Number),at=Math.min(new Date(y,m-1,d,12).getTime(),Date.now());
+ if(sickForm)sickForm=at;else if(pausedOn()){S.settings.sick.start=at;S.settings.updatedAt=Date.now()}render()});
 document.addEventListener("change",async ev=>{
  if(ev.target.id==="prog"){progKey=ev.target.value;render()}
  if(ev.target.id==="coachVoice"){S.settings.coach=Object.assign(CS(),{voice:ev.target.value});S.settings.updatedAt=Date.now();save()}
@@ -1826,7 +1901,8 @@ setInterval(awake,5000);
    then the next gym day. The home tab opens by itself only for a home workout in the last 3 hours. */
 function startDay(){
  const pl=placeNow();if(pl)return pl.day;
- const last=live().find(s=>s.day<=4),since=last?last.at:0;
+ const last=live().find(s=>s.day<=4),since=last?last.at:0,sk=S.settings.sick;
+ if(sk?.end&&sk.restart&&sk.left>0&&since<sk.end)return 1;
  const open=[1,2,3,4].filter(d=>{const dr=S.drafts[d];if(!dr||!(Object.values(dr.ex||{}).some(x=>x.done?.some(Boolean))||dr.cardio?.done))return false;return dr.at?dr.at>since:d===S.day}).sort((a,b)=>(S.drafts[b].at||0)-(S.drafts[a].at||0));
  return open[0]||(last?nextDay(last.day):S.day>4?1:S.day)}
 /* Phones keep the app alive in the background: after 3 hours away, pick the day again. */
