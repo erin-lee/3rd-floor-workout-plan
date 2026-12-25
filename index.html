@@ -471,6 +471,18 @@ button{transition:background-color .18s ease,color .18s ease,border-color .18s e
 #days,#tabs{position:relative;isolation:isolate}
 #days::before,#tabs::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));background:var(--pin);border-radius:var(--r,16px);transition:transform .24s cubic-bezier(.3,.7,.2,1),width .24s ease}
 :root[data-skin] #days [aria-pressed=true],:root[data-skin] #tabs [aria-pressed=true]{background:none}
+#olfoot{display:flex;justify-content:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#olfoot[hidden]{display:none}
+#olfoot button{width:52px;min-height:48px;padding:0;display:grid;place-items:center}
+#olbody{padding-bottom:12px}
+/* Drag to reorder, while every exercise is closed */
+.card.xl:has(.grip){display:flex;align-items:stretch}
+.xl:has(.grip)>button:first-child{flex:1;min-width:0;padding-right:4px}
+.xl>.grip,:root[data-skin] .xl>.grip,#main .xl>.grip{flex:none;display:grid;place-items:center;width:46px;min-height:0;padding:0;border-radius:0;color:var(--dim);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#main .grip *{touch-action:none}
+#main.drag .card.xl{transition:transform .18s ease}
+#main.drag .card.held{transition:none;z-index:5;position:relative;box-shadow:0 10px 26px rgba(0,0,0,.32);border-color:var(--pin)}
+#main.drag .held .grip{color:var(--pin);cursor:grabbing}
 /* Swipe the top of an open card to change exercise */
 #main.swc,:root:has(#main.swc){overflow-x:clip}
 #days .to,#tabs .to{box-shadow:inset 0 0 0 2px var(--pin)}
@@ -587,7 +599,7 @@ button{transition:background-color .18s ease,color .18s ease,border-color .18s e
   <div class="tm-ctl"><button class="primary" id="tm-pause" data-a="tmPause">Pause</button><button id="tm-end" data-a="tmEnd">End</button></div>
  </div>
 </div>
-<aside id="outline" aria-label="Outline" aria-hidden="true"><div class="olhead"><b id="oltitle">Outline</b><button data-a="olClose" aria-label="Close outline">&#10005;</button></div><div id="olbody"></div></aside>
+<aside id="outline" aria-label="Outline" aria-hidden="true"><div class="olhead"><b id="oltitle">Outline</b><button data-a="olClose" aria-label="Close outline">&#10005;</button></div><div id="olbody"></div><div id="olfoot" hidden><button data-a="exAll"></button></div></aside>
 <div id="olscrim" data-a="olClose"></div>
 <script>
 const range=(a,b,s)=>{const r=[];for(let x=a;x<=b;x+=s)r.push(x);return r};
@@ -740,8 +752,13 @@ const easyCount=n=>n<=3?1:n<=7?2:Math.min(16,Math.round(n*4/7));
 const isoDay=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const lighter=e=>e.sets>2?Object.assign({},e,{sets:Math.max(2,Math.ceil(e.sets/2)),fullSets:e.sets}):e;
 const todaySwaps=d=>{const dr=S.drafts[d];return dr&&dr.swaps&&Date.now()-(dr.swapAt||0)<FRESH?dr.swaps:{}};
+/* Your own exercise order. settings.order: {day:[planned keys]}. A day's warm-up (first in the plan) keeps its place; an exercise missing from the saved order goes last. */
+const planKey=it=>it.cardio?"cardio":(it.superset?it.superset[0]:it).k;
+const lockTop=d=>d<=4&&(BASE[d][0].cardio||BASE[d][0].warm)?1:0;
+function planItems(d){const l=lockTop(d),o=S.settings.order?.[d],b=BASE[d];if(!o)return b;
+ const at=it=>{const i=o.indexOf(planKey(it));return i<0?99:i};return b.slice(0,l).concat(b.slice(l).sort((x,y)=>at(x)-at(y)))}
 function applySwaps(){[1,2,3,4].forEach(d=>{const sw=Object.assign({},S.settings.swaps||{},todaySwaps(d)),sub=x=>{const v=sw[d+":"+x.k],a=v!==x.k&&ALTBY[v];return a?mkAlt(a,x):x};
- DAYS[d].items=BASE[d].map(it=>it.cardio?((c=>CALT[d]?.includes(c)?Object.assign({},it,{mode:c}):it)(sw[d+":cardio"]??CALT[d]?.[0])):it.superset?Object.assign({},it,{superset:it.superset.map(sub)}):sub(it))});
+ DAYS[d].items=planItems(d).map(it=>it.cardio?((c=>CALT[d]?.includes(c)?Object.assign({},it,{mode:c}):it)(sw[d+":cardio"]??CALT[d]?.[0])):it.superset?Object.assign({},it,{superset:it.superset.map(sub)}):sub(it))});
  [5,6,7].forEach(d=>{const g=HF[d],f=g[S.hf?.[d]]||g[Object.keys(g)[0]];DAYS[d].items=f.k.map(k=>hx(k,f.o))});
  if(lightOn())[1,2,3,4,5,6,7].forEach(d=>{DAYS[d].items=DAYS[d].items.map(it=>it.cardio?it:it.superset?Object.assign({},it,{superset:it.superset.map(lighter)}):lighter(it))})}
 const PHASES={
@@ -784,7 +801,8 @@ function cleanSettings(s){const o={rest:60,awake:true,updatedAt:num(s?.updatedAt
  o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
  {const k=s?.sick;o.sick=k&&num(k.start)>0?{start:num(k.start),end:num(k.end),left:Math.max(0,Math.min(16,num(k.left))),total:num(k.total),restart:!!k.restart,kind:k.kind==="gap"?"gap":"sick"}:null}
  o.breaks=(Array.isArray(s?.breaks)?s.breaks:[]).filter(b=>num(b?.start)>0&&num(b?.end)>=num(b?.start)).slice(-50).map(b=>({start:num(b.start),end:num(b.end)}));o.gapSeen=num(s?.gapSeen);
- o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=true;return o}
+ o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.order={};for(const d of[1,2,3,4]){const v=s?.order?.[d],all=BASE[d].slice(lockTop(d)).map(planKey);if(Array.isArray(v)){const k=[...new Set(v)].filter(x=>all.includes(x));if(k.length&&k.concat(all.filter(x=>!k.includes(x))).join()!==all.join())o.order[d]=k}}
+ o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=true;return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
 function load(hot){let d=hot;if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d)Object.assign(S,d)}
@@ -939,13 +957,14 @@ function openIdx(){
  return i<0?its.findIndex(t=>!itDone(t)):i}
 const chev='<i class="xc" aria-hidden="true"></i>';
 const foldBtn=(k,n)=>`<button class="xf" data-a="exo" data-k="${k}" aria-expanded="true" aria-label="Close ${n}">${chev}</button>`;
-function lineCard(it){
+const allShut=()=>!exAll&&openIdx()<0;
+function lineCard(it,mv){
  const g=it.cardio?null:it.superset||[it],k=exKey(it),ok=itDone(it),e=g&&g[0],p=e&&pic(EXPIC[e.k]);
  const src=p?p.src:e&&GEAR[e.k]?`gear/${GEAR[e.k]}.jpg`:e&&MIMG[e.k]?`muscles/${MIMG[e.k]}.jpg`:"";
  const c=it.cardio?cardioDraft(it.mode):null,name=c?(MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"):g.map(q=>q.name).join(" + ");
  const one=q=>{const x=dx(q);return ok?setText(q.k,logged(x)):(x.w!=null?x.w+" lb · ":"")+scheme(q)};
  const sub=c?c.mins+" min":g.map(one).join(" / ")+(ok&&!e.norest&&g.some(q=>dx(q).rpe==null)?" · add effort":"");
- return`<section class="card xl${ok?" ok":""}" id="c-${k}"><button data-a="exo" data-k="${k}" aria-expanded="false">${src?`<img src="${src}" alt="" width="54" height="54" loading="lazy">`:`<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></span>`}<span class="xm"><b>${name}</b><small>${sub}</small></span>${g?`<span class="xd" role="img" aria-label="${dx(e).done.filter(Boolean).length} of ${e.sets} sets done">${dx(e).done.map((t,i)=>`<i class="${g.every(q=>dx(q).done[i])?"on":""}"></i>`).join("")}</span>`:ok?'<span class="xd" role="img" aria-label="Done"><i class="on"></i></span>':""}${chev}</button></section>`}
+ return`<section class="card xl${ok?" ok":""}" id="c-${k}"><button data-a="exo" data-k="${k}" aria-expanded="false">${src?`<img src="${src}" alt="" width="54" height="54" loading="lazy">`:`<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></span>`}<span class="xm"><b>${name}</b><small>${sub}</small></span>${g?`<span class="xd" role="img" aria-label="${dx(e).done.filter(Boolean).length} of ${e.sets} sets done">${dx(e).done.map((t,i)=>`<i class="${g.every(q=>dx(q).done[i])?"on":""}"></i>`).join("")}</span>`:ok?'<span class="xd" role="img" aria-label="Done"><i class="on"></i></span>':""}${chev}</button>${mv?`<button class="grip" aria-label="Move ${name}. Drag, or use the up and down arrow keys"><svg viewBox="0 0 12 20" width="12" height="20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:""}</section>`}
 /* Photo on the left; sets, tip and muscles beside it; coach, tips and swap in one row. */
 const topDense=(e,h)=>{const t=thumb(e)||gearIcon(e),m=mbox(MUSCLES[e.k],pic(EXPIC[e.k])?null:MIMG[e.k]);
  return`<div class="cardtop xt">${t}<div>${h}<p class="k1">${e.time?scheme(e):scheme(e).replace(" / side","")+" reps"+(e.side?" / side":"")}</p>${e.note?`<p class="k2">${e.note}</p>`:""}${t&&pic(EXPIC[e.k])?m:""}</div></div>${t&&pic(EXPIC[e.k])?"":m}<div class="xa">${coachPanel(e)}${swapBtn(e)}</div>${zoomPanel(e)}`};
@@ -1062,8 +1081,8 @@ function cardioCard(preset,fold){
 function itemHTML(i,fold){return i.cardio?cardioCard(i.mode,fold):i.superset?superCard(i.superset,fold):exCard(i,fold)}
 function listHTML(items){
  if(!dense()||items.length<2)return items.map(i=>itemHTML(i)).join("");
- const o=openIdx();
- return items.map((it,i)=>exAll||i===o||itBusy(it)?itemHTML(it,true):lineCard(it)).join("")+`<p class="xall">${btn("exAll",exAll?"Show one at a time":"Open all exercises","",null,"link")}</p>`}
+ const o=openIdx(),mv=S.day<=4&&o<0&&!exAll&&!items.some(itBusy);
+ return items.map((it,i)=>exAll||i===o||itBusy(it)?itemHTML(it,true):lineCard(it,mv&&i>=lockTop(S.day))).join("")+(mv&&S.settings.order?.[S.day]?`<p class="xall">${btn("orderReset","Reset order","",null,"link")}</p>`:"")}
 function progressBar(){
  let total=0,done=0;
  DAYS[S.day].items.forEach(it=>{if(it.cardio)return;(it.superset||[it]).forEach(e=>{total+=e.sets;done+=Math.min(e.sets,dx(e).done.filter(Boolean).length)})});
@@ -1317,7 +1336,7 @@ function slidePill(){for(const id of["days","tabs"]){const el=document.getElemen
  el.style.setProperty("--r",getComputedStyle(b).borderTopLeftRadius)}}
 addEventListener("resize",slidePill);
 /* When a tap opens, closes or resizes something, what moved glides to its new place and what is new fades in. */
-{const GLIDE=["exo","exAll","fold","ssSet","ssEdit","swapOpen","zoom","set","setHelp","hopen","hall"],SEL="#main>:not(.pbar),#main .card>*";let was=null;
+{const GLIDE=["exo","orderReset","fold","ssSet","ssEdit","swapOpen","zoom","set","setHelp","hopen","hall"],SEL="#main>:not(.pbar),#main .card>*";let was=null;
  const seen=()=>new Map([...document.querySelectorAll(SEL)].map(n=>[n,n.getBoundingClientRect()]));
  addEventListener("click",ev=>{const b=ev.target.closest?.("[data-a]");was=b&&GLIDE.includes(b.dataset.a)&&!matchMedia("(prefers-reduced-motion:reduce)").matches?seen():null},true);
  addEventListener("click",()=>{const old=was;was=null;if(!old)return;
@@ -1742,8 +1761,8 @@ function olList(){
  if(S.day>=5)rows.push({id:"c-hub",name:"Home gym options",st:""});
  DAYS[S.day].items.forEach((it,w)=>{
   if(it.cardio){const c=cardioDraft(it.mode),md=MODES[c.mode];rows.push({id:"c-cardio",w,ex:1,num:++num,name:md.alt?md.n:"Treadmill",st:c.done?"✓":"",ok:c.done});return}
-  const one=(e,pre,id)=>{const n=dx(e).done.filter(Boolean).length,ok=n>=e.sets;rows.push({id,w,ex:1,num:pre?num:++num,name:pre+e.name,st:ok?"✓":n+"/"+e.sets,ok})};
-  if(it.superset){num++;it.superset.forEach((e,j)=>one(e,dense()?"":j?"B. ":"A. ","c-"+it.superset[0].k))}else one(it,"","c-"+it.k)});
+  const one=(e,pre,id)=>{const n=dx(e).done.filter(Boolean).length,ok=n>=e.sets;rows.push({id,w,ex:1,num:pre!=null?num:++num,name:(pre||"")+e.name,st:ok?"✓":n+"/"+e.sets,ok})};
+  if(it.superset){num++;it.superset.forEach((e,j)=>one(e,dense()?"":j?"B. ":"A. ","c-"+it.superset[0].k))}else one(it,null,"c-"+it.k)});
  if(!inWiz()){rows.push({id:"c-note",name:"Workout note",st:""},{id:"c-finish",name:"Finish and save",st:""})}
  return rows}
 function olSetup(){
@@ -1752,8 +1771,13 @@ function olSetup(){
  if(end)sec="backup";
  document.getElementById("oltitle").textContent="Setup";
  document.getElementById("olbody").innerHTML=`<ul class="olset">${SNAV.map(([k,n])=>`<li><button class="olrow" data-a="olGo" data-t="s-${k}"${sec===k?' aria-current="true"':""}><span class="olname">${n}</span></button></li>`).join("")}</ul>`}
-function olOpen(){
- if(view==="setup"){olSetup();olShow();return}
+/* Bottom of the outline: closes every exercise, or opens them all when they are closed. */
+function olFoot(){
+ const f=document.getElementById("olfoot"),on=view==="log"&&S.day!==8&&!ovrOn()&&!inWiz()&&DAYS[S.day].items.length>1;f.hidden=!on;if(!on)return;
+ const shut=allShut(),b=f.firstElementChild,l=shut?"Open all exercises":"Close all exercises";b.setAttribute("aria-label",l);b.title=l;
+ b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shut?"M7 9l5-5 5 5M7 15l5 5 5-5":"M7 4l5 5 5-5M7 20l5-5 5 5"}"/></svg>`}
+function olOpen(){if(view==="setup"){olSetup();olFoot()}else olDraw();olShow()}
+function olDraw(){
  const rows=olList(),wiz=inWiz(),n=DAYS[S.day].items.length;
  let cur=-1;
  if(wiz){const w=Math.min(S.wiz,n-1);cur=rows.findIndex(r=>r.w===w)}
@@ -1761,7 +1785,7 @@ function olOpen(){
  const ex=rows.filter(r=>r.ex),done=ex.filter(r=>r.ok).length;
  document.getElementById("oltitle").textContent=dayTitle(S.day)+" · "+(S.day<=4?DAYS[S.day].tag:(HF[S.day][S.hf?.[S.day]]?.n||""));
  document.getElementById("olbody").innerHTML=`<p class="olsum">${done} of ${ex.length} exercises done</p><ul>${rows.map((r,i)=>`<li><button class="olrow" data-a="olGo" ${wiz&&r.w!=null?`data-i="${r.w}"`:`data-t="${r.id}"`}${i===cur?' aria-current="true"':""}><span class="oln">${r.num||""}</span><span class="olname">${esc(r.name)}</span><span class="olst${r.ok?" ok":""}">${r.st}</span></button></li>`).join("")}</ul>`;
- olShow()}
+ olFoot()}
 function olShow(){
  document.getElementById("outline").classList.add("on");document.getElementById("outline").setAttribute("aria-hidden","false");
  document.getElementById("olscrim").classList.add("on");document.getElementById("olbtn").setAttribute("aria-expanded","true");
@@ -1826,7 +1850,7 @@ document.addEventListener("click",ev=>{
   swapOpen=null;render();const el=document.getElementById(id);scrollBy(0,el.getBoundingClientRect().top-Math.max(y,52));
   {const r=el.getBoundingClientRect(),low=document.getElementById("dock").getBoundingClientRect().top-8,d=Math.min(r.bottom-low,r.top-52);if(d>0)scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
   el.querySelector("[data-a=exo]")?.focus({preventScroll:true});return}
- if(a==="exAll"){exAll=!exAll;if(!exAll)delete exOpen[S.day];render();if(exAll)document.getElementById("main").scrollIntoView();return}
+ if(a==="exAll"){if(allShut())exAll=true;else{exAll=false;exOpen[S.day]=""}swapOpen=null;zoom=null;render();scrollTo(0,0);olDraw();return}
  if(a==="goPlace"){goPlace(true);return}
  if(a==="view"){const was=view==="log"?S.day:0;if(v==="quick"){if(S.day!==8)S.prevDay=S.day;S.day=8;view="log"}else{if(v==="log"&&S.day===8)S.day=S.prevDay>=1&&S.prevDay<=7?S.prevDay:1;view=v}summary=null;scrollTo(0,0);backTo=v==="log"&&was!==S.day&&placeNow()?.day===S.day}
  else if(a==="day"){zoom=null;backTo=S.day!==+n&&placeNow()?.day===+n;S.day=(+n===5&&S.day>=5&&S.day<=7)?S.day:+n;summary=null;S.wiz=0;hold=null}
@@ -1837,6 +1861,7 @@ document.addEventListener("click",ev=>{
  else if(a==="pin")dx(e).w=+w;
  else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
+ else if(a==="orderReset"){const o=Object.assign({},S.settings.order);delete o[S.day];S.settings.order=o;S.settings.updatedAt=Date.now()}
  else if(a==="ssSet"){ssSet=ssSet===k?null:k;swapOpen=null}
  else if(a==="ssEdit"){const q=k+":"+i;ssEdit=ssEdit===q?null:q}
  else if(a==="set"){const x=dx(e);ssEdit=null;if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};setPlace(e);if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
@@ -1936,6 +1961,45 @@ document.addEventListener("change",async ev=>{
   render();
  }
 });
+/* Drag a closed exercise by its handle. The other rows make room as it passes; letting go saves the order for this day. */
+let dg=null;
+const rowsOf=()=>DAYS[S.day].items.map(it=>document.getElementById("c-"+exKey(it)));
+function moveItem(from,to){
+ const l=lockTop(S.day),k=planItems(S.day).slice(l).map(planKey);k.splice(to-l,0,k.splice(from-l,1)[0]);
+ S.settings.order=Object.assign({},S.settings.order,{[S.day]:k});
+ if(BASE[S.day].slice(l).map(planKey).join()===k.join())delete S.settings.order[S.day];
+ S.settings.updatedAt=Date.now()}
+function dgMove(){
+ const g=dg,dy=g.y-g.y0+scrollY-g.s0,mid=g.box[g.from].top+g.h/2+dy,l=lockTop(S.day);
+ let to=g.from;g.box.forEach((b,i)=>{const c=b.top+b.height/2;if(i>=l&&i<g.from&&mid<c)to=Math.min(to,i);if(i>g.from&&mid>c)to=i});
+ g.to=to;g.els[g.from].classList.add("held");document.getElementById("main").classList.add("drag");
+ g.els.forEach((el,i)=>{el.style.transform=i===g.from?`translateY(${dy}px)`:i>g.from&&i<=to?`translateY(${-g.step}px)`:i<g.from&&i>=to?`translateY(${g.step}px)`:""})}
+function dgScroll(){
+ if(!dg)return;const low=document.getElementById("dock").getBoundingClientRect().top,v=dg.y<90?-(90-dg.y)/6:dg.y>low-50?(dg.y-low+50)/6:0;
+ if(v){scrollBy(0,Math.max(-12,Math.min(12,v)));dgMove()}
+ dg.raf=requestAnimationFrame(dgScroll)}
+function dgEnd(ok){
+ const g=dg;if(!g)return;dg=null;cancelAnimationFrame(g.raf);
+ const y=g.els[g.from].getBoundingClientRect().top,id=g.els[g.from].id;
+ document.getElementById("main").classList.remove("drag");g.els.forEach(el=>{el.style.transform="";el.classList.remove("held")});
+ if(ok&&g.to!==g.from){moveItem(g.from,g.to);render();tick()}
+ const el=document.getElementById(id),d=el?y-el.getBoundingClientRect().top:0;
+ if(Math.abs(d)>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{transform:`translateY(${d}px)`,zIndex:5},{transform:"none",zIndex:5}],{duration:180,easing:"ease-out"})}
+addEventListener("pointerdown",ev=>{
+ const h=ev.target.closest?.(".grip");if(!h||dg||!ev.isPrimary||ev.button)return;
+ const els=rowsOf(),from=els.indexOf(h.closest(".card"));if(from<0||els.some(e=>!e))return;
+ const box=els.map(e=>{const r=e.getBoundingClientRect();return{top:r.top,height:r.height}}),gap=box.length>1?box[1].top-box[0].top-box[0].height:0;
+ dg={id:ev.pointerId,els,box,from,to:from,h:box[from].height,step:box[from].height+gap,y:ev.clientY,y0:ev.clientY,s0:scrollY,raf:0};
+ try{h.setPointerCapture(ev.pointerId)}catch(e){}navigator.vibrate?.(8);dgMove();dgScroll()});
+addEventListener("pointermove",ev=>{if(dg&&ev.pointerId===dg.id){dg.y=ev.clientY;dgMove()}},{passive:true});
+addEventListener("pointerup",ev=>{if(dg&&ev.pointerId===dg.id)dgEnd(true)});
+addEventListener("pointercancel",ev=>{if(dg&&ev.pointerId===dg.id)dgEnd(false)});
+addEventListener("contextmenu",ev=>{if(ev.target.closest?.(".grip"))ev.preventDefault()});
+addEventListener("keydown",ev=>{
+ const h=ev.target.closest?.(".grip");if(!h||!["ArrowUp","ArrowDown"].includes(ev.key))return;ev.preventDefault();
+ const from=rowsOf().indexOf(h.closest(".card")),to=from+(ev.key==="ArrowUp"?-1:1),id=h.closest(".card").id;
+ if(from<0||to<lockTop(S.day)||to>=DAYS[S.day].items.length)return;
+ moveItem(from,to);render();document.getElementById(id)?.querySelector(".grip")?.focus()});
 /* Swipes. Each one presses a button that is also on screen: a set row right = its check (or play) button, left = undo;
    the rest bar sideways = Skip; the outline panel left = close;
    the top of an open exercise left = next exercise, right = previous (same as tapping that exercise in the list);
@@ -1966,7 +2030,7 @@ function swTabGo(s){
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  const m=document.getElementById("main");m.style.setProperty("--sx",s.dx<0?"40px":"-40px");m.classList.add("swc","swin");setTimeout(()=>m.classList.remove("swc","swin"),220)}
 /* A swipe on the page itself changes the day only in a workout, and never while the coach talks or a hold runs: changing day would stop them. */
-const swPage=t=>view==="log"&&S.day!==8&&!sickForm&&!(tmOpen&&(S.timer||hold||tmFin))&&!coach&&!hold&&!t.closest("input,textarea,select,.stack,.row")&&(t.closest("#main")||t===document.body||t===document.documentElement)?document.getElementById("main"):null;
+const swPage=t=>view==="log"&&S.day!==8&&!sickForm&&!(tmOpen&&(S.timer||hold||tmFin))&&!coach&&!hold&&!t.closest("input,textarea,select,.stack,.row,.grip")&&(t.closest("#main")||t===document.body||t===document.documentElement)?document.getElementById("main"):null;
 function swGo(s){
  const it=swItem(s.el,s.dx);if(!it)return;
  const y=s.el.getBoundingClientRect().top;exOpen[S.day]=exKey(it);swapOpen=null;zoom=null;render();tick();
