@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>3rd Floor Workout Plan</title>
+<title>💪Ashland Gym Log</title>
 <meta name="description" content="A four-day workout log with weight-stack pins, rest and interval timers, and progression tracking. Saves in your browser.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -350,6 +350,31 @@ body.tmlock{overflow:hidden}
 .xo .k2{margin:2px 0 0;font-size:12.5px;line-height:1.3;color:var(--dim)}
 .xo .xt .mbox{margin-top:5px}
 .xh{margin:8px 0 0}
+/* Superset: both exercises on top, then one box per round */
+.sqh{display:flex;align-items:center;gap:8px;padding:4px 0}
+:root[data-dense] .xo .sqh .mach,:root[data-dense] .xo .sqh .gear{width:58px;height:58px}
+.sqh>div{flex:1;min-width:0}
+.sqh h3{margin:0;font-size:15px;line-height:1.15}
+.sqh p{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--dim);line-height:1.3}
+:root[data-dense] .sqh>button:not(.mach){flex:none;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.sqh .xc{margin-left:7px;width:7px;height:7px}
+.sqh [aria-expanded=true] .xc{transform:translateY(2px) rotate(225deg)}
+.sqh:has(+.ssx [data-a=coachStop]) .spl{display:none}
+.ssx{display:none;padding-bottom:6px}
+.ssx.on,.ssx:has([data-a=coachStop]){display:block}
+.ssx:not(.on)>:not(.xa),.ssx:not(.on) .xa>:not(.coach){display:none}
+.ssx .xa{margin-top:2px}
+.rnd{margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-radius:14px}
+.rnd.now{border:2px solid var(--pin);padding:4px 9px}
+.rnd h3{margin:2px 0 0;font-size:13px}
+:root[data-dense] .rnd .row{border-top:0}
+.row .rn,:root[data-skin] .row .rn{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);text-align:left;font-size:14px;font-weight:700;line-height:1.2}
+.rn small{display:block;font-size:12.5px;font-weight:600;color:var(--dim)}
+.rnd span.rn{display:flex;flex-direction:column;justify-content:center}
+.row.ok .rn span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+.row.ok .rn{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--good)}
+.row.ok .check{min-height:44px}
+.rl{margin:6px 0 -2px;text-align:center;font-size:12.5px;font-weight:700;color:var(--dim)}
 .xa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .xa:empty{display:none}
 .xa .coach{display:contents}
@@ -434,7 +459,13 @@ body.tmlock{overflow:hidden}
 .equip.gym img{aspect-ratio:1;object-fit:contain}
 .equip.gym small{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-skin] .olset .olrow{border-radius:0}
-#main .row,#rest,#outline,#outline *{touch-action:pan-y}
+#main .row,#rest,#outline,#outline *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
+/* Swipe the top of an open card to change exercise */
+#main.swc{overflow-x:clip}
+#swn{position:fixed;z-index:6;max-width:150px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;line-height:1.2;pointer-events:none}
+#swn.on{background:var(--pin);border-color:var(--pin);color:var(--on-pin)}
+@keyframes swin{from{transform:translateX(var(--sx));opacity:.3}}
+.swin{animation:swin .2s ease-out}
 /* Your place */
 .row.here{box-shadow:inset 4px 0 var(--pin);background:var(--bg);margin:0 -8px;padding-left:12px!important;padding-right:8px!important;border-radius:8px}
 #placebtn{position:absolute;right:12px;bottom:100%;margin-bottom:8px;min-height:40px;max-width:calc(100% - 122px);padding:0 14px;border-radius:99px;background:var(--pin);border-color:var(--pin);color:var(--on-pin);font-weight:700;font-size:13px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
@@ -835,7 +866,10 @@ function picker(e,x){
 }
 function setRow(e,i,lab){
  const x=dx(e),t=x.done[i];
- return`<div class="row"><span class="lab">${lab}</span><span class="w">${t?(t.w==null?"Done":t.w+" lb"):unit(e)+(e.side?" / side":"")}</span>
+ /* Compact: a finished set becomes one line of text; tap it to correct the reps. */
+ const att=`data-k="${e.k}" data-i="${i}"`,side=e.side?" / side":"",wt=t&&t.w!=null?t.w+" lb":"",fold=t&&dense();
+ if(fold&&ssEdit!==e.k+":"+i)return`<div class="row ok"><span class="lab">${lab}</span><button class="rn" data-a="ssEdit" ${att} aria-label="Change set ${lab}: ${wt?wt+" × ":""}${x.reps[i]} ${unit(e)}${side}"><span>${wt?wt+" × ":""}${x.reps[i]}${wt&&!e.time?"":" "+unit(e)}${side}</span></button>${btn("set","✓",`${att} aria-label="Set ${lab} done"`,true,"check")}</div>`;
+ return`<div class="row"><span class="lab">${lab}</span>${fold?`<button class="rn" data-a="ssEdit" ${att} aria-label="Close set ${lab}">${wt||unit(e)+side}</button>`:`<span class="w">${wt||unit(e)+side}</span>`}
  ${stepper("reps",`data-k="${e.k}" data-i="${i}"`,x.reps[i],unit(e))}
  ${e.time&&!t?btn("hold","▶",`data-k="${e.k}" data-i="${i}" aria-label="Start ${x.reps[i]} second hold"`,null,"check"):btn("set","✓",`data-k="${e.k}" data-i="${i}" aria-label="Set ${lab} done"`,!!t,"check")}</div>`;
 }
@@ -851,7 +885,8 @@ function head(e){
 }
 /* Compact layout: form, effort and note fold into one line. It opens by itself once every set is logged. */
 const moreOpen={};
-const moreIs=e=>moreOpen[S.day+":"+e.k]??dx(e).done.every(Boolean);
+const ssMate=e=>DAYS[S.day].items.find(t=>t.superset?.[0].k===e.k)?.superset[1];
+const moreIs=e=>moreOpen[S.day+":"+e.k]??[e,ssMate(e)].every(q=>!q||dx(q).done.every(Boolean));
 function foot(e){
  if(!dense())return footBody(e);
  const x=dx(e),o=moreIs(e),sum=e.norest?(x.note?"Note added":"Note"):[x.clean?"Clean":"Broke down",x.rpe!=null?"RPE "+x.rpe:"effort",x.note?"note added":"note"].join(" · ");
@@ -896,7 +931,7 @@ function lineCard(it){
  const c=it.cardio?cardioDraft(it.mode):null,name=c?(MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"):g.map(q=>q.name).join(" + ");
  const one=q=>{const x=dx(q);return ok?setText(q.k,logged(x)):(x.w!=null?x.w+" lb · ":"")+scheme(q)};
  const sub=c?c.mins+" min":g.map(one).join(" / ")+(ok&&!e.norest&&g.some(q=>dx(q).rpe==null)?" · add effort":"");
- return`<section class="card xl${ok?" ok":""}" id="c-${k}"><button data-a="exo" data-k="${k}" aria-expanded="false">${src?`<img src="${src}" alt="" width="54" height="54" loading="lazy">`:`<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></span>`}<span class="xm"><b>${name}</b><small>${ok?"Done · ":""}${sub}</small></span>${g?`<span class="xd" role="img" aria-label="${dx(e).done.filter(Boolean).length} of ${e.sets} sets done">${dx(e).done.map((t,i)=>`<i class="${g.every(q=>dx(q).done[i])?"on":""}"></i>`).join("")}</span>`:ok?'<span class="xd"><i class="on"></i></span>':""}${chev}</button></section>`}
+ return`<section class="card xl${ok?" ok":""}" id="c-${k}"><button data-a="exo" data-k="${k}" aria-expanded="false">${src?`<img src="${src}" alt="" width="54" height="54" loading="lazy">`:`<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></span>`}<span class="xm"><b>${name}</b><small>${sub}</small></span>${g?`<span class="xd" role="img" aria-label="${dx(e).done.filter(Boolean).length} of ${e.sets} sets done">${dx(e).done.map((t,i)=>`<i class="${g.every(q=>dx(q).done[i])?"on":""}"></i>`).join("")}</span>`:ok?'<span class="xd" role="img" aria-label="Done"><i class="on"></i></span>':""}${chev}</button></section>`}
 /* Photo on the left; sets, tip and muscles beside it; coach, tips and swap in one row. */
 const topDense=(e,h)=>{const t=thumb(e)||gearIcon(e),m=mbox(MUSCLES[e.k],pic(EXPIC[e.k])?null:MIMG[e.k]);
  return`<div class="cardtop xt">${t}<div>${h}<p class="k1">${e.time?scheme(e):scheme(e).replace(" / side","")+" reps"+(e.side?" / side":"")}</p>${e.note?`<p class="k2">${e.note}</p>`:""}${t&&pic(EXPIC[e.k])?m:""}</div></div>${t&&pic(EXPIC[e.k])?"":m}<div class="xa">${coachPanel(e)}${swapBtn(e)}</div>${zoomPanel(e)}`};
@@ -904,9 +939,26 @@ function exCard(e,fold){
  if(dense())return`<section class="card xo${fold?" fo":""}" id="c-${e.k}">${fold?foldBtn(e.k,e.name):""}${topDense(e,`<h2>${e.name}</h2>`)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
  return`<section class="card" id="c-${e.k}"><div class="cardtop"><div><h2>${e.name}</h2><p class="sub">${e.station} · ${scheme(e)}. ${e.note}</p></div>${thumb(e)||gearIcon(e)}</div>${mbox(MUSCLES[e.k],dense()&&pic(EXPIC[e.k])?null:MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${!pic(EXPIC[e.k])&&TIPS[e.k]?`<div class="tips"><h4>Form tips</h4>${tipList(TIPS[e.k])}</div>`:""}${head(e)}${range(0,e.sets-1,1).map(i=>setRow(e,i,i+1)).join("")}${foot(e)}</section>`;
 }
+/* Compact superset: one box per round, each set named with its weight. A finished set folds to one line; tap it to correct the reps. */
+const SHORT={curl:"Curl",pushdown:"Pushdown",dbcurl:"Dumbbell curl",ohtri:"Triceps extension"},shortN=e=>SHORT[e.k]||e.name;
+let ssSet=null,ssEdit=null;
+function ssHead(e){
+ const x=dx(e),on=ssSet===e.k;
+ return`<div class="sqh">${thumb(e)||gearIcon(e)}<div><h3>${e.name}</h3><p>${scheme(e)} reps</p></div><button data-a="ssSet" data-k="${e.k}" aria-expanded="${on}" aria-label="${e.name}: weight, tips and swap">${x.w!=null?x.w+" lb":e.m?"Weight":"More"}${chev}</button>${coachable(e)?btn("coach","▶",`data-k="${e.k}" data-m="set" aria-label="Coach ${e.name}"`,null,"spl"):""}</div>
+ <div class="ssx${on?" on":""}">${head(e)}<div class="xa">${coachPanel(e)}${swapBtn(e)}</div>${pic(EXPIC[e.k])?"":mbox(MUSCLES[e.k],MIMG[e.k])}</div>${zoomPanel(e)}`}
+function ssRow(e,i){
+ const x=dx(e),t=x.done[i],id=e.k+":"+i,w=t?t.w:x.w,wt=w!=null?w+" lb":"",ed=ssEdit===id,att=`data-k="${e.k}" data-i="${i}"`;
+ const ck=btn("set","✓",`${att} aria-label="${shortN(e)}, round ${i+1} done"`,!!t,"check");
+ if(t&&!ed)return`<div class="row ok"><button class="rn" data-a="ssEdit" ${att} aria-label="Change ${shortN(e)} reps, round ${i+1}"><span>${shortN(e)}</span><span>${wt?wt+" × ":""}${x.reps[i]}${wt?"":" reps"}</span></button>${ck}</div>`;
+ const nm=`${shortN(e)}<small>${wt||"reps"}</small>`;
+ return`<div class="row">${t?`<button class="rn" data-a="ssEdit" ${att}>${nm}</button>`:`<span class="rn">${nm}</span>`}${stepper("reps",att,x.reps[i],"reps")}${ck}</div>`}
+function roundCard(a,b,fold){
+ const n=Math.max(a.sets,b.sets),g=[a,b],full=i=>g.every(e=>i>=e.sets||dx(e).done[i]),now=range(0,n-1,1).find(i=>!full(i)),o=moreIs(a);
+ return`<section class="card xo${fold?" fo":""}" id="c-${a.k}">${fold?foldBtn(a.k,"superset"):""}<h2>Superset</h2>${g.map(ssHead).join("")}
+ ${range(0,n-1,1).map(i=>`<div class="rnd${i===now?" now":""}" role="group" aria-label="Round ${i+1} of ${n}${full(i)?", done":i===now?", current":""}"><h3>Round ${i+1}</h3>${g.map(e=>i<e.sets?ssRow(e,i):"").join("")}</div>${i===now&&i<n-1?`<p class="rl">then rest ${S.settings.rest} s</p>`:""}`).join("")}
+ <button class="more" data-a="fold" data-k="${a.k}" aria-expanded="${o}"><span>${g.map(e=>shortN(e)+": "+(dx(e).rpe!=null?"RPE "+dx(e).rpe:"effort")+(dx(e).clean?"":", broke down")).join(" · ")} · notes</span><i aria-hidden="true">${o?"−":"+"}</i></button>${o?`<div class="morebox">${g.map(e=>`<h3 class="xh">${e.name}</h3>${footBody(e)}`).join("")}</div>`:""}</section>`}
 function superCard([a,b],fold){
- if(dense())return`<section class="card xo${fold?" fo":""}" id="c-${a.k}">${fold?foldBtn(a.k,"superset"):""}<h2>Superset</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${[[a,"A"],[b,"B"]].map(([e,l])=>topDense(e,`<h3>${l}. ${e.name}</h3>`)+head(e)).join("")}
- ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 class="xh">A. ${a.name}</h3>${foot(a)}<h3 class="xh">B. ${b.name}</h3>${foot(b)}</section>`;
+ if(dense())return roundCard(a,b,fold);
  const half=(e,l)=>`<div class="cardtop" style="margin-top:12px"><div><h3>${l}. ${e.name}</h3><p class="sub">${e.station} · ${scheme(e)}</p></div>${thumb(e)}</div>${mbox(MUSCLES[e.k],dense()&&pic(EXPIC[e.k])?null:MIMG[e.k])}${coachPanel(e)}${swapBtn(e)}${zoomPanel(e)}${head(e)}`;
  return`<section class="card" id="c-${a.k}"><h2>Superset</h2><p class="sub">Alternate A and B. Rest starts after B.</p>${half(a,"A")}${half(b,"B")}
  ${range(0,a.sets-1,1).map(i=>setRow(a,i,i+1+"A")+setRow(b,i,i+1+"B")).join("")}<h3 style="margin-top:12px">A. ${a.name}</h3>${foot(a)}<h3 style="margin-top:12px">B. ${b.name}</h3>${foot(b)}</section>`;
@@ -1249,7 +1301,7 @@ function goPlace(smooth){
 {let q=0;addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(()=>{q=0;placeUI()})},{passive:true})}
 function render(){
  applySkin();applySwaps();
- const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]);
+ const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>{if(el.offsetWidth)pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]});
  document.getElementById("days").innerHTML=WEEK.map(d=>btn("day",dayTitle(d)+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home<small>gym</small>",'data-n="5" aria-label="Home gym"',S.day>=5&&S.day<=7,"homebtn");
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="quick"?view==="log"&&S.day===8:b.dataset.v==="log"?view==="log"&&S.day!==8:b.dataset.v===view));
  document.getElementById("days").style.display=view==="log"&&S.day!==8?"":"none";
@@ -1661,7 +1713,7 @@ function olList(){
  DAYS[S.day].items.forEach((it,w)=>{
   if(it.cardio){const c=cardioDraft(it.mode),md=MODES[c.mode];rows.push({id:"c-cardio",w,ex:1,num:++num,name:md.alt?md.n:"Treadmill",st:c.done?"✓":"",ok:c.done});return}
   const one=(e,pre,id)=>{const n=dx(e).done.filter(Boolean).length,ok=n>=e.sets;rows.push({id,w,ex:1,num:pre?num:++num,name:pre+e.name,st:ok?"✓":n+"/"+e.sets,ok})};
-  if(it.superset){num++;it.superset.forEach((e,j)=>one(e,j?"B. ":"A. ","c-"+it.superset[0].k))}else one(it,"","c-"+it.k)});
+  if(it.superset){num++;it.superset.forEach((e,j)=>one(e,dense()?"":j?"B. ":"A. ","c-"+it.superset[0].k))}else one(it,"","c-"+it.k)});
  if(!inWiz()){rows.push({id:"c-note",name:"Workout note",st:""},{id:"c-finish",name:"Finish and save",st:""})}
  return rows}
 function olSetup(){
@@ -1755,7 +1807,9 @@ document.addEventListener("click",ev=>{
  else if(a==="pin")dx(e).w=+w;
  else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
- else if(a==="set"){const x=dx(e);if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};setPlace(e);if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
+ else if(a==="ssSet"){ssSet=ssSet===k?null:k;swapOpen=null}
+ else if(a==="ssEdit"){const q=k+":"+i;ssEdit=ssEdit===q?null:q}
+ else if(a==="set"){const x=dx(e);ssEdit=null;if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};setPlace(e);if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
  else if(a==="hold"){if(hold&&hold.day===S.day&&hold.e.k===e.k&&hold.i===+i){tmOpen=true;tmFin=false;holdFin=null;tick();return}
   const tot=dx(e).reps[i];hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};setPlace(e);S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
  else if(a==="clean")dx(e).clean=v==="1";
@@ -1853,10 +1907,27 @@ document.addEventListener("change",async ev=>{
  }
 });
 /* Swipes. Each one presses a button that is also on screen: a set row right = its check (or play) button, left = undo;
-   the rest bar sideways = Skip; the outline panel left = close. Vertical moves stay with the browser as scrolling. */
+   the rest bar sideways = Skip; the outline panel left = close;
+   the top of an open exercise left = next exercise, right = previous (same as tapping that exercise in the list). Vertical moves stay with the browser as scrolling. */
 let sw=null,swEnd=0;
 const swNeed=w=>Math.max(80,w/3);
+const swItem=(el,dx)=>{const its=DAYS[S.day].items,i=its.findIndex(t=>"c-"+exKey(t)===el.id);return i<0?null:its[i+(dx<0?1:-1)]||null};
+const swName=it=>it.cardio?(MODES[cardioDraft(it.mode).mode].alt?MODES[cardioDraft(it.mode).mode].n:"Treadmill"):it.superset?"Superset":it.name;
+function swCard(){
+ const{el,dx,w}=sw,it=swItem(el,dx),on=!!it&&Math.abs(dx)>=swNeed(w);sw.ok=!!it;
+ document.getElementById("main").classList.add("swc");
+ el.style.transform=`translateX(${it?dx:Math.max(-24,Math.min(24,dx*.15))}px)`;
+ let n=document.getElementById("swn");if(!n){n=document.createElement("div");n.id="swn";n.setAttribute("aria-hidden","true");document.body.append(n)}
+ n.textContent=it?(dx<0?"Next: ":"Back: ")+swName(it):dx<0?"Last exercise":"First exercise";n.className=on?"on":"";
+ n.style.cssText=`top:${Math.max(60,sw.y-70)}px;${dx<0?"right":"left"}:10px`}
+function swGo(s){
+ const it=swItem(s.el,s.dx);if(!it)return;
+ const y=s.el.getBoundingClientRect().top;exOpen[S.day]=exKey(it);swapOpen=null;zoom=null;render();tick();
+ const c=document.getElementById("c-"+exKey(it));if(!c)return;
+ scrollBy(0,c.getBoundingClientRect().top-Math.max(y,52));
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches){c.style.setProperty("--sx",s.dx<0?"60%":"-60%");document.getElementById("main").classList.add("swc");c.classList.add("swin");setTimeout(()=>{c.classList.remove("swin");document.getElementById("main").classList.remove("swc")},220)}}
 function swPaint(){
+ if(sw.kind==="card"){swCard();return}
  const{el,kind,dx,w}=sw,on=sw.ok&&Math.abs(dx)>=swNeed(w);
  if(kind==="row"){
   const x=sw.ok?Math.abs(dx):0,c=dx>0?"var(--good)":"var(--dim)",mix=`color-mix(in srgb,${c} ${on?45:22}%,transparent)`;
@@ -1866,17 +1937,18 @@ function swPaint(){
  else{el.style.transition="none";el.style.transform=`translateX(${Math.min(0,dx)}px)`}}
 function swDone(commit){
  const s=sw;sw=null;if(!s||!s.lock)return;
+ document.getElementById("swn")?.remove();document.getElementById("main").classList.remove("swc");
  swEnd=Date.now();for(const p of["background","borderRadius","transform","opacity","transition"])s.el.style[p]="";
  if(!commit||!s.ok||Math.abs(s.dx)<swNeed(s.w))return;
- if(s.kind==="outline")olClose(true);else s.btn.click()}
+ if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else s.btn.click()}
 addEventListener("pointerdown",ev=>{
  if(sw&&ev.pointerId!==sw.id){swDone(false);return}
  if(ev.pointerType==="mouse"||!ev.isPrimary||ev.clientX<24)return;
  const t=ev.target;if(!t.closest)return;
- const row=t.closest("#main .row"),el=row||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
+ const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
  const btn=row?row.querySelector(".check"):el.id==="rest"?el.querySelector("[data-a=skip]"):null;
  if(row&&!btn)return;
- sw={id:ev.pointerId,el,btn,kind:row?"row":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
+ sw={id:ev.pointerId,el,btn,kind:row?"row":top?"card":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
 addEventListener("pointermove",ev=>{
  if(!sw||ev.pointerId!==sw.id)return;
  const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;
