@@ -459,9 +459,18 @@ body.tmlock{overflow:hidden}
 .equip.gym img{aspect-ratio:1;object-fit:contain}
 .equip.gym small{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-skin] .olset .olrow{border-radius:0}
-body,#main,#main *,#dock{touch-action:pan-y pinch-zoom}
+html,body,#main,#main *,#dock{touch-action:pan-y pinch-zoom}
+body{min-height:100vh;min-height:100dvh}
 #main .stack,#main .stack *{touch-action:pan-x pan-y pinch-zoom}
 #main .row,#rest,#outline,#outline *,#days,#days *,#tabs,#tabs *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
+/* Opened from the Home Screen, iPhones fade the page under the clock: start below that fade */
+@media (display-mode:standalone){:root[data-dense] header.wrap{padding-top:30px}}
+/* Smooth toggles: colors fade, and one highlight slides between the day tabs and the bottom tabs */
+button{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.xc{transition:transform .2s ease}
+#days,#tabs{position:relative;isolation:isolate}
+#days::before,#tabs::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));background:var(--pin);border-radius:var(--r,16px);transition:transform .24s cubic-bezier(.3,.7,.2,1),width .24s ease}
+:root[data-skin] #days [aria-pressed=true],:root[data-skin] #tabs [aria-pressed=true]{background:none}
 /* Swipe the top of an open card to change exercise */
 #main.swc,:root:has(#main.swc){overflow-x:clip}
 #days .to,#tabs .to{box-shadow:inset 0 0 0 2px var(--pin)}
@@ -1301,13 +1310,32 @@ function goPlace(smooth){
  if(smooth){const c=row.closest(".card");c.classList.add("pulse");setTimeout(()=>c.classList.remove("pulse"),1400)}
  placeUI()}
 {let q=0;addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(()=>{q=0;placeUI()})},{passive:true})}
+/* Puts the sliding highlight behind the pressed tab. CSS does the moving. */
+function slidePill(){for(const id of["days","tabs"]){const el=document.getElementById(id),b=el.querySelector("[aria-pressed=true]");
+ if(!b){el.style.setProperty("--w","0px");continue}if(!b.offsetWidth)continue;
+ for(const[k,v]of[["--x",b.offsetLeft],["--y",b.offsetTop],["--w",b.offsetWidth],["--h",b.offsetHeight]])el.style.setProperty(k,v+"px");
+ el.style.setProperty("--r",getComputedStyle(b).borderTopLeftRadius)}}
+addEventListener("resize",slidePill);
+/* When a tap opens, closes or resizes something, what moved glides to its new place and what is new fades in. */
+{const GLIDE=["exo","exAll","fold","ssSet","ssEdit","swapOpen","zoom","set","setHelp","hopen","hall"],SEL="#main>:not(.pbar),#main .card>*";let was=null;
+ const seen=()=>new Map([...document.querySelectorAll(SEL)].map(n=>[n,n.getBoundingClientRect()]));
+ addEventListener("click",ev=>{const b=ev.target.closest?.("[data-a]");was=b&&GLIDE.includes(b.dataset.a)&&!matchMedia("(prefers-reduced-motion:reduce)").matches?seen():null},true);
+ addEventListener("click",()=>{const old=was;was=null;if(!old)return;
+  const now=seen(),H=innerHeight,t={duration:210,easing:"cubic-bezier(.3,.7,.2,1)"},go=[];
+  for(const[n,r]of now){if(!r.height||r.top>H&&!(old.get(n)?.top<H)||r.bottom<0)continue;
+   const o=old.get(n),p=n.parentElement,po=old.get(p),pn=now.get(p);
+   if(!o||!o.height){if(!pn||po)go.push([n,[{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}]]);continue}
+   const d=o.top-r.top-(po&&pn?po.top-pn.top:0);
+   if(Math.abs(d)>1&&Math.abs(d)<H)go.push([n,[{transform:`translateY(${d}px)`},{transform:"none"}]])}
+  go.forEach(([n,k])=>n.animate(k,t))})}
 function render(){
  Object.assign(S.settings,FIXED);applySkin();applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>{if(el.offsetWidth)pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]});
- document.getElementById("days").innerHTML=WEEK.map(d=>btn("day",dayTitle(d)+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home<small>gym</small>",'data-n="5" aria-label="Home gym"',S.day>=5&&S.day<=7,"homebtn");
+ patch(document.getElementById("days"),WEEK.map(d=>btn("day",dayTitle(d)+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home<small>gym</small>",'data-n="5" aria-label="Home gym"',S.day>=5&&S.day<=7,"homebtn"));
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="quick"?view==="log"&&S.day===8:b.dataset.v==="log"?view==="log"&&S.day!==8:b.dataset.v===view));
  document.getElementById("days").style.display=view==="log"&&S.day!==8?"":"none";
  document.getElementById("olbtn").hidden=!(view==="setup"||view==="log"&&!ovrOn()&&S.day!==8);
+ slidePill();
  patch(document.getElementById("main"),view==="log"?logView():view==="hist"?histView():setupView());
  document.querySelectorAll(".stack").forEach(el=>{const s=el.querySelector("[aria-pressed=true]"),p=pos[el.dataset.k];
   if(p&&p[1]===s?.dataset.w)el.scrollLeft=p[0];else if(s)el.scrollLeft=s.offsetLeft-el.offsetLeft-el.clientWidth/2+27});
@@ -1938,7 +1966,7 @@ function swTabGo(s){
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  const m=document.getElementById("main");m.style.setProperty("--sx",s.dx<0?"40px":"-40px");m.classList.add("swc","swin");setTimeout(()=>m.classList.remove("swc","swin"),220)}
 /* A swipe on the page itself changes the day only in a workout, and never while the coach talks or a hold runs: changing day would stop them. */
-const swPage=t=>view==="log"&&S.day!==8&&!ovrOn()&&!coach&&!hold&&!t.closest("input,textarea,select,.stack,.row")&&(t.closest("#main")||t===document.body||t===document.documentElement)?document.getElementById("main"):null;
+const swPage=t=>view==="log"&&S.day!==8&&!sickForm&&!(tmOpen&&(S.timer||hold||tmFin))&&!coach&&!hold&&!t.closest("input,textarea,select,.stack,.row")&&(t.closest("#main")||t===document.body||t===document.documentElement)?document.getElementById("main"):null;
 function swGo(s){
  const it=swItem(s.el,s.dx);if(!it)return;
  const y=s.el.getBoundingClientRect().top;exOpen[S.day]=exKey(it);swapOpen=null;zoom=null;render();tick();
