@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="3rd Floor">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
-<script>try{var _d=JSON.parse(localStorage.getItem("third-floor-workout-v1"));document.documentElement.dataset.skin=_d&&_d.settings&&_d.settings.skin==="studio"?"studio":"arcade";if(!(_d&&_d.settings&&_d.settings.dense===false))document.documentElement.dataset.dense="1"}catch(e){document.documentElement.dataset.skin="arcade";document.documentElement.dataset.dense="1"}</script>
+<script>try{var _d=JSON.parse(localStorage.getItem("third-floor-workout-v1"));document.documentElement.dataset.skin=_d&&_d.settings&&_d.settings.skin==="studio"?"studio":"arcade";document.documentElement.dataset.dense="1"}catch(e){document.documentElement.dataset.skin="arcade";document.documentElement.dataset.dense="1"}</script>
 <style>
 /* plan: iron + chalk, one pin-yellow accent; day tabs, stacked machine cards, bottom nav */
 :root{--bg:#eceef0;--card:#fff;--ink:#15191e;--dim:#59626d;--line:#d5dae0;--pin:#f2b705;--on-pin:#1b1600;--good:#146c43;--warn:#9a4a00;--series:#2a6fdb;--disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif;color-scheme:light}
@@ -41,7 +41,7 @@ h1{font-size:34px;text-transform:uppercase}
 #days .homebtn::before{content:"";position:absolute;left:-5px;top:10px;bottom:10px;width:1px;background:var(--line)}
 </style>
 <header class="wrap">
-  <h1>3rd Floor Workout Plan</h1>
+  <h1 class="vh">Ashland Gym Log</h1>
   <p id="sync" role="status"></p>
   <nav id="days" aria-label="Training day"></nav>
 </header>
@@ -459,9 +459,11 @@ body.tmlock{overflow:hidden}
 .equip.gym img{aspect-ratio:1;object-fit:contain}
 .equip.gym small{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-skin] .olset .olrow{border-radius:0}
-#main .row,#rest,#outline,#outline *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
+#main .row,#rest,#outline,#outline *,#days,#days *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
 /* Swipe the top of an open card to change exercise */
 #main.swc{overflow-x:clip}
+#days .to{box-shadow:inset 0 0 0 2px var(--pin)}
+#days .to.on{background:color-mix(in srgb,var(--pin) 30%,transparent)}
 #swn{position:fixed;z-index:6;max-width:150px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;line-height:1.2;pointer-events:none}
 #swn.on{background:var(--pin);border-color:var(--pin);color:var(--on-pin)}
 @keyframes swin{from{transform:translateX(var(--sx));opacity:.3}}
@@ -490,7 +492,8 @@ body.tmlock{overflow:hidden}
 .more i{font:700 18px/1 var(--disp);font-style:normal}
 :root[data-dense] header{padding-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
 :root[data-dense] header nav{flex:1 1 100%}
-:root[data-dense] h1{font-size:20px}
+/* Read by screen readers only: the page opens on the day tabs */
+:root .vh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :root[data-dense] #sync{font-size:12px;margin:0 0 6px}
 :root[data-dense] #days{border-radius:16px;padding:3px}
 :root[data-dense] #days button{min-height:44px;padding:4px 2px;border-radius:13px}
@@ -754,7 +757,7 @@ PHASES.core5=[].concat(...range(1,2,1).map(r=>[["Round "+r+" of 2 · Dead bugs",
 
 /* ---------- storage ---------- */
 const KEY="third-floor-workout-v1";
-let S={sessions:{},settings:{rest:75,updatedAt:0},drafts:{},redo:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false,hf:{5:"full",6:"arms",7:"full"},hkind:"all"};
+let S={sessions:{},settings:{rest:60,updatedAt:0},drafts:{},redo:{},day:1,timer:null,restEnd:0,wiz:0,showAll:false,hf:{5:"full",6:"arms",7:"full"},hkind:"all"};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let editNote=null,zy=12,zopen=false,zoom=null,view="log",summary=null,confirmDel=null,progKey="legpress",stackMsg="";
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
@@ -765,12 +768,12 @@ function cleanSession(s){
  const c=s.cardio;if(c&&MODES[c.mode])o.cardio={mode:c.mode,speed:num(c.speed),incline:num(c.incline),mins:num(c.mins),rpe:c.rpe==null?null:num(c.rpe)};
  return o;
 }
-function cleanSettings(s){const o={rest:[60,75,90].includes(+s?.rest)?+s.rest:75,awake:s?.awake!==false,updatedAt:num(s?.updatedAt)};
+function cleanSettings(s){const o={rest:60,awake:true,updatedAt:num(s?.updatedAt)};
  o.seats={};for(const k in s?.seats||{})if(ALL[k]&&typeof s.seats[k]==='string'&&s.seats[k].trim())o.seats[k]=s.seats[k].slice(0,60);
  o.deloadWeeks=s?.deloadWeeks!=null&&[0,4,5,6].includes(+s.deloadWeeks)?+s.deloadWeeks:5;o.deloadSnooze=num(s?.deloadSnooze);o.deload=s?.deload&&num(s.deload.end)>0?{start:num(s.deload.start),end:num(s.deload.end)}:null;
  {const k=s?.sick;o.sick=k&&num(k.start)>0?{start:num(k.start),end:num(k.end),left:Math.max(0,Math.min(16,num(k.left))),total:num(k.total),restart:!!k.restart,kind:k.kind==="gap"?"gap":"sick"}:null}
  o.breaks=(Array.isArray(s?.breaks)?s.breaks:[]).filter(b=>num(b?.start)>0&&num(b?.end)>=num(b?.start)).slice(-50).map(b=>({start:num(b.start),end:num(b.end)}));o.gapSeen=num(s?.gapSeen);
- o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=s?.dense!==false;return o}
+ o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=true;return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
 function load(hot){let d=hot;if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d)Object.assign(S,d)}
@@ -1208,7 +1211,7 @@ function histView(){
  <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
 }
 /* Setup sections, listed in the outline drawer. */
-const SNAV=[["theme","Theme"],["layout","Layout"],["rest","Rest timer"],["screen","Screen"],["coach","Audio coach"],["sick","Sick break"],["deload","Deload reminder"],["gym","Gym equipment"],["gear","Home equipment"],["backup","Backup"]];
+const SNAV=[["theme","Theme"],["coach","Timer voice"],["sick","Sick break"],["deload","Deload reminder"],["gym","Gym equipment"],["gear","Home equipment"],["backup","Backup"]];
 /* Gym equipment, listed like the home gear. Weights come from M, in lb. */
 const span=a=>a[0]+"–"+a[a.length-1]+" lb";
 const GYM=[["legpress","Leg press","legpress"],["chest","Multi-press","multipress"],["row","Seated row","row"],["latpull","Lat pulldown","latpull"],["legcurl","Leg curl","legcurl"],["legext","Leg extension","legext"],["pec","Pec fly / rear delt","pec"],["assist","Assisted dip / chin","assist"],["pulley","Dual pulley","cable"],["smith","Smith machine","smith","25 lb bar + plates"],["dumbbells","Dumbbells","db"],["barbells","Fixed EZ bars","ez"],["bench","Adjustable bench",null]];
@@ -1220,12 +1223,7 @@ function setupDense(){
  const list=(id,h,a)=>`<section class="card eqc" id="s-${id}"><h2>${h}</h2><div class="eql">${a.map(([src,n,w])=>`<div><img src="${src}" alt="" width="68" height="68" loading="lazy"><span>${n}${w?`<small>${w}</small>`:""}</span></div>`).join("")}</div></section>`;
  return`<section class="card setc" aria-label="Settings">
  ${row("theme","Theme",btn("skin","Arcade",'data-n="arcade"',st.skin!=="studio")+btn("skin","Studio",'data-n="studio"',st.skin==="studio"))}
- ${row("layout","Layout",btn("dense","Compact",'data-n="1"',true)+btn("dense","Roomy",'data-n="0"',false),"Compact folds form, effort and notes away until you finish your sets.")}
- ${row("rest","Rest",[60,75,90].map(n=>btn("restLen",n+" s",`data-n="${n}"`,st.rest===n)).join("")+btn("test","Test"),"Keep the app open while timing. Beeps may be silent if your ringer is off, so watch for the screen flash.")}
- ${row("screen","Keep screen on",btn("awakeOn",st.awake!==false?"On":"Off",'aria-label="Keep screen on during workouts"',st.awake!==false),"Stays awake while you log sets or run a timer. It turns off when you finish, or after 45 minutes without a tap. A phone low on battery may refuse it.")}
- ${row("coach","Coach speed",[[85,"Slower"],[100,"Normal"],[115,"Faster"]].map(([n,l])=>btn("cRate",l,`data-n="${n}"`,Math.round(c.rate*100)===n)).join(""),"Circuits play as one track, always at normal speed.")}
- ${row("","Seconds per rep",[3,4,5].map(n=>btn("cPace",n,`data-n="${n}"`,c.pace===n)).join(""))}
- ${row("","Timer voice",btn("cTv","On",'data-n="1"',c.tv)+btn("cTv","Off",'data-n="0"',!c.tv)+btn("cTest","Test"),"Speaks each exercise and counts down during circuits.")}
+ ${row("coach","Timer voice",btn("cTv","On",'data-n="1"',c.tv)+btn("cTv","Off",'data-n="0"',!c.tv)+btn("cTest","Test"),"Speaks each exercise and counts down during circuits.")}
  <p class="sh" id="ctestmsg" role="status"></p>
  ${row("sick",'<span aria-hidden="true">🤒</span> Sick?',btn("sickAsk",pausedOn()?"Paused · open":"Pause my plan"),"Freezes your streak and hides the workouts. When you're better, your first workouts are lighter.")}
  ${row("deload","Deload, weeks",[0,4,5,6].map(n=>btn("deloadWeeks",n||"Off",`data-n="${n}"${n?` aria-label="${n} weeks"`:""}`,(st.deloadWeeks??5)===n)).join(""),"Suggests a lighter week after this many weeks in a row. A gap of more than 9 days or a deload week restarts the count.")}
@@ -1265,7 +1263,9 @@ function morph(a,b){
  for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i]);
 }
 function patch(el,html){const t=document.createElement("template");t.innerHTML=html;morph(el,t.content)}
-const dense=()=>S.settings.dense!==false;
+/* Fixed choices, no longer in Setup: compact layout, 60 s rest, screen kept on. Coach speed and pace are fixed in cleanCoach. */
+const FIXED={dense:true,rest:60,awake:true};
+const dense=()=>true;
 function applySkin(){const k=S.settings.skin==='studio'?'studio':'arcade';document.documentElement.dataset.skin=k;if(dense())document.documentElement.dataset.dense='1';else delete document.documentElement.dataset.dense;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='arcade'?'#0B1020':'#F4F1FA'}
 /* Your place: the exercise whose coach you last played, or where you last logged a set. It points at the next unlogged set. */
 const PLACE_MS=3*36e5;let backTo=false;
@@ -1300,7 +1300,7 @@ function goPlace(smooth){
  placeUI()}
 {let q=0;addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(()=>{q=0;placeUI()})},{passive:true})}
 function render(){
- applySkin();applySwaps();
+ Object.assign(S.settings,FIXED);applySkin();applySwaps();
  const y=scrollY,pos={};document.querySelectorAll(".stack").forEach(el=>{if(el.offsetWidth)pos[el.dataset.k]=[el.scrollLeft,el.querySelector("[aria-pressed=true]")?.dataset.w]});
  document.getElementById("days").innerHTML=WEEK.map(d=>btn("day",dayTitle(d)+`<small>${DAYS[d].tag}</small>`,`data-n="${d}"`,S.day===d)).join("")+btn("day","Home<small>gym</small>",'data-n="5" aria-label="Home gym"',S.day>=5&&S.day<=7,"homebtn");
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="quick"?view==="log"&&S.day===8:b.dataset.v==="log"?view==="log"&&S.day!==8:b.dataset.v===view));
@@ -1316,10 +1316,10 @@ function render(){
 /* ---------- alerts and timers ---------- */
 let ac=null,lastPhase=null,hold=null,coach=null,coachE=null,coachId=0,vox=null,CLIPS={};
 function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{if(!cdOk)cdUnlock()}catch(e){}}
-/* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, go idle 45 min, or switch it off in Setup. */
+/* Screen stays on while a workout is going: a logged set, a running timer, a rest or a hold. Released when you finish, or go idle 45 min. */
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
 function wantAwake(){
- if(S.settings.awake===false||document.hidden||ovrOn())return false;
+ if(document.hidden||ovrOn())return false;
  if(S.restEnd||hold||coach||(S.timer&&S.timer.paused==null))return true;
  const live=Object.values(S.drafts).some(d=>Object.values(d.ex||{}).some(x=>x.done?.some(Boolean))||d.cardio?.done);
  return live&&Date.now()-lastTouch<45*60e3}
@@ -1362,7 +1362,7 @@ function tick(){
    Tap Coach on an exercise: the phone speaks the setup, the muscles you're working and the form tips,
    counts you in, then paces a set with form cues and encouragement. Uses the phone's built-in voice. */
 const canSpeak=()=>"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
-function cleanCoach(c){return{voice:typeof c?.voice==="string"?c.voice.slice(0,200):"",rate:[.85,1,1.15].includes(+c?.rate)?+c.rate:1,pace:[3,4,5].includes(+c?.pace)?+c.pace:4,tv:c?.tv!==false}}
+function cleanCoach(c){return{voice:typeof c?.voice==="string"?c.voice.slice(0,200):"",rate:1,pace:4,tv:c?.tv!==false}}
 const CS=()=>cleanCoach(S.settings.coach);
 const CALM="Pick a weight you can control for every rep.";
 const CPLAN={
@@ -1908,7 +1908,8 @@ document.addEventListener("change",async ev=>{
 });
 /* Swipes. Each one presses a button that is also on screen: a set row right = its check (or play) button, left = undo;
    the rest bar sideways = Skip; the outline panel left = close;
-   the top of an open exercise left = next exercise, right = previous (same as tapping that exercise in the list). Vertical moves stay with the browser as scrolling. */
+   the top of an open exercise left = next exercise, right = previous (same as tapping that exercise in the list);
+   the day tabs left = next day, right = previous. Vertical moves stay with the browser as scrolling. */
 let sw=null,swEnd=0;
 const swNeed=w=>Math.max(80,w/3);
 const swItem=(el,dx)=>{const its=DAYS[S.day].items,i=its.findIndex(t=>"c-"+exKey(t)===el.id);return i<0?null:its[i+(dx<0?1:-1)]||null};
@@ -1920,6 +1921,15 @@ function swCard(){
  let n=document.getElementById("swn");if(!n){n=document.createElement("div");n.id="swn";n.setAttribute("aria-hidden","true");document.body.append(n)}
  n.textContent=it?(dx<0?"Next: ":"Back: ")+swName(it):dx<0?"Last exercise":"First exercise";n.className=on?"on":"";
  n.style.cssText=`top:${Math.max(60,sw.y-70)}px;${dx<0?"right":"left"}:10px`}
+const swDay=dx=>{const b=[...document.querySelectorAll("#days button")],i=b.findIndex(t=>t.getAttribute("aria-pressed")==="true");return i<0?null:b[i+(dx<0?1:-1)]||null};
+function swDays(){
+ const{el,dx}=sw,t=swDay(dx);sw.ok=!!t;
+ el.style.transform=`translateX(${Math.max(-14,Math.min(14,dx*(t?.18:.06)))}px)`;
+ el.querySelectorAll("button").forEach(b=>{b.classList.toggle("to",b===t);b.classList.toggle("on",b===t&&Math.abs(dx)>=60)})}
+function swDayGo(s){
+ const t=swDay(s.dx);if(!t)return;t.click();
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const m=document.getElementById("main");m.style.setProperty("--sx",s.dx<0?"40px":"-40px");m.classList.add("swc","swin");setTimeout(()=>m.classList.remove("swc","swin"),220)}
 function swGo(s){
  const it=swItem(s.el,s.dx);if(!it)return;
  const y=s.el.getBoundingClientRect().top;exOpen[S.day]=exKey(it);swapOpen=null;zoom=null;render();tick();
@@ -1928,6 +1938,7 @@ function swGo(s){
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){c.style.setProperty("--sx",s.dx<0?"60%":"-60%");document.getElementById("main").classList.add("swc");c.classList.add("swin");setTimeout(()=>{c.classList.remove("swin");document.getElementById("main").classList.remove("swc")},220)}}
 function swPaint(){
  if(sw.kind==="card"){swCard();return}
+ if(sw.kind==="days"){swDays();return}
  const{el,kind,dx,w}=sw,on=sw.ok&&Math.abs(dx)>=swNeed(w);
  if(kind==="row"){
   const x=sw.ok?Math.abs(dx):0,c=dx>0?"var(--good)":"var(--dim)",mix=`color-mix(in srgb,${c} ${on?45:22}%,transparent)`;
@@ -1937,15 +1948,15 @@ function swPaint(){
  else{el.style.transition="none";el.style.transform=`translateX(${Math.min(0,dx)}px)`}}
 function swDone(commit){
  const s=sw;sw=null;if(!s||!s.lock)return;
- document.getElementById("swn")?.remove();document.getElementById("main").classList.remove("swc");
+ document.getElementById("swn")?.remove();document.querySelectorAll("#days .to").forEach(b=>b.classList.remove("to","on"));document.getElementById("main").classList.remove("swc");
  swEnd=Date.now();for(const p of["background","borderRadius","transform","opacity","transition"])s.el.style[p]="";
- if(!commit||!s.ok||Math.abs(s.dx)<swNeed(s.w))return;
- if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else s.btn.click()}
+ if(!commit||!s.ok||Math.abs(s.dx)<(s.kind==="days"?60:swNeed(s.w)))return;
+ if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else if(s.kind==="days")swDayGo(s);else s.btn.click()}
 addEventListener("pointerdown",ev=>{
  if(sw&&ev.pointerId!==sw.id){swDone(false);return}
  if(ev.pointerType==="mouse"||!ev.isPrimary||ev.clientX<24)return;
  const t=ev.target;if(!t.closest)return;
- const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
+ const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#days")||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
  const btn=row?row.querySelector(".check"):el.id==="rest"?el.querySelector("[data-a=skip]"):null;
  if(row&&!btn)return;
  sw={id:ev.pointerId,el,btn,kind:row?"row":top?"card":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
