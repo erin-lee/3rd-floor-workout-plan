@@ -459,11 +459,13 @@ body.tmlock{overflow:hidden}
 .equip.gym img{aspect-ratio:1;object-fit:contain}
 .equip.gym small{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-skin] .olset .olrow{border-radius:0}
-#main .row,#rest,#outline,#outline *,#days,#days *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
+body,#main,#main *,#dock{touch-action:pan-y pinch-zoom}
+#main .stack,#main .stack *{touch-action:pan-x pan-y pinch-zoom}
+#main .row,#rest,#outline,#outline *,#days,#days *,#tabs,#tabs *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
 /* Swipe the top of an open card to change exercise */
-#main.swc{overflow-x:clip}
-#days .to{box-shadow:inset 0 0 0 2px var(--pin)}
-#days .to.on{background:color-mix(in srgb,var(--pin) 30%,transparent)}
+#main.swc,:root:has(#main.swc){overflow-x:clip}
+#days .to,#tabs .to{box-shadow:inset 0 0 0 2px var(--pin)}
+:root[data-skin] #days .to.on,:root[data-skin] #tabs .to.on{background:color-mix(in srgb,var(--pin) 30%,transparent)}
 #swn{position:fixed;z-index:6;max-width:150px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;line-height:1.2;pointer-events:none}
 #swn.on{background:var(--pin);border-color:var(--pin);color:var(--on-pin)}
 @keyframes swin{from{transform:translateX(var(--sx));opacity:.3}}
@@ -1909,7 +1911,8 @@ document.addEventListener("change",async ev=>{
 /* Swipes. Each one presses a button that is also on screen: a set row right = its check (or play) button, left = undo;
    the rest bar sideways = Skip; the outline panel left = close;
    the top of an open exercise left = next exercise, right = previous (same as tapping that exercise in the list);
-   the day tabs left = next day, right = previous. Vertical moves stay with the browser as scrolling. */
+   the day tabs left = next day, right = previous, and so does any part of a workout with no swipe of its own;
+   the bottom tabs left = next tab, right = previous. Vertical moves stay with the browser as scrolling. */
 let sw=null,swEnd=0;
 const swNeed=w=>Math.max(80,w/3);
 const swItem=(el,dx)=>{const its=DAYS[S.day].items,i=its.findIndex(t=>"c-"+exKey(t)===el.id);return i<0?null:its[i+(dx<0?1:-1)]||null};
@@ -1918,18 +1921,24 @@ function swCard(){
  const{el,dx,w}=sw,it=swItem(el,dx),on=!!it&&Math.abs(dx)>=swNeed(w);sw.ok=!!it;
  document.getElementById("main").classList.add("swc");
  el.style.transform=`translateX(${it?dx:Math.max(-24,Math.min(24,dx*.15))}px)`;
+ swLabel(it?(dx<0?"Next: ":"Back: ")+swName(it):dx<0?"Last exercise":"First exercise",on,dx,sw.y)}
+/* The button beside the pressed one in a row of tabs: #days or #tabs. */
+const swTab=(k,dx)=>{const b=[...document.querySelectorAll((k==="tabs"?"#tabs":"#days")+" button")],i=b.findIndex(t=>t.getAttribute("aria-pressed")==="true");return i<0?null:b[i+(dx<0?1:-1)]||null};
+const swFar=s=>s.kind==="days"||s.kind==="tabs"?60:swNeed(s.w);
+function swLabel(text,on,dx,y){
  let n=document.getElementById("swn");if(!n){n=document.createElement("div");n.id="swn";n.setAttribute("aria-hidden","true");document.body.append(n)}
- n.textContent=it?(dx<0?"Next: ":"Back: ")+swName(it):dx<0?"Last exercise":"First exercise";n.className=on?"on":"";
- n.style.cssText=`top:${Math.max(60,sw.y-70)}px;${dx<0?"right":"left"}:10px`}
-const swDay=dx=>{const b=[...document.querySelectorAll("#days button")],i=b.findIndex(t=>t.getAttribute("aria-pressed")==="true");return i<0?null:b[i+(dx<0?1:-1)]||null};
-function swDays(){
- const{el,dx}=sw,t=swDay(dx);sw.ok=!!t;
+ n.textContent=text;n.className=on?"on":"";n.style.cssText=`top:${Math.max(60,y-70)}px;${dx<0?"right":"left"}:10px`}
+function swTabs(){
+ const{el,dx,kind}=sw,t=swTab(kind,dx),on=!!t&&Math.abs(dx)>=swFar(sw),bar=document.getElementById(kind==="tabs"?"tabs":"days");sw.ok=!!t;
  el.style.transform=`translateX(${Math.max(-14,Math.min(14,dx*(t?.18:.06)))}px)`;
- el.querySelectorAll("button").forEach(b=>{b.classList.toggle("to",b===t);b.classList.toggle("on",b===t&&Math.abs(dx)>=60)})}
-function swDayGo(s){
- const t=swDay(s.dx);if(!t)return;t.click();
+ bar.querySelectorAll("button").forEach(b=>{b.classList.toggle("to",b===t);b.classList.toggle("on",b===t&&on)});
+ if(kind==="page"&&bar.getBoundingClientRect().bottom<20)swLabel(t?(dx<0?"Next: ":"Back: ")+(t.classList.contains("homebtn")?"Home gym":t.firstChild.textContent):dx<0?"Last day":"First day",on,dx,sw.y)}
+function swTabGo(s){
+ const t=swTab(s.kind,s.dx);if(!t)return;t.click();if(s.kind==="page")scrollTo(0,0);
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  const m=document.getElementById("main");m.style.setProperty("--sx",s.dx<0?"40px":"-40px");m.classList.add("swc","swin");setTimeout(()=>m.classList.remove("swc","swin"),220)}
+/* A swipe on the page itself changes the day only in a workout, and never while the coach talks or a hold runs: changing day would stop them. */
+const swPage=t=>view==="log"&&S.day!==8&&!ovrOn()&&!coach&&!hold&&!t.closest("input,textarea,select,.stack,.row")&&(t.closest("#main")||t===document.body||t===document.documentElement)?document.getElementById("main"):null;
 function swGo(s){
  const it=swItem(s.el,s.dx);if(!it)return;
  const y=s.el.getBoundingClientRect().top;exOpen[S.day]=exKey(it);swapOpen=null;zoom=null;render();tick();
@@ -1938,7 +1947,7 @@ function swGo(s){
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){c.style.setProperty("--sx",s.dx<0?"60%":"-60%");document.getElementById("main").classList.add("swc");c.classList.add("swin");setTimeout(()=>{c.classList.remove("swin");document.getElementById("main").classList.remove("swc")},220)}}
 function swPaint(){
  if(sw.kind==="card"){swCard();return}
- if(sw.kind==="days"){swDays();return}
+ if(sw.kind==="days"||sw.kind==="tabs"||sw.kind==="page"){swTabs();return}
  const{el,kind,dx,w}=sw,on=sw.ok&&Math.abs(dx)>=swNeed(w);
  if(kind==="row"){
   const x=sw.ok?Math.abs(dx):0,c=dx>0?"var(--good)":"var(--dim)",mix=`color-mix(in srgb,${c} ${on?45:22}%,transparent)`;
@@ -1948,18 +1957,18 @@ function swPaint(){
  else{el.style.transition="none";el.style.transform=`translateX(${Math.min(0,dx)}px)`}}
 function swDone(commit){
  const s=sw;sw=null;if(!s||!s.lock)return;
- document.getElementById("swn")?.remove();document.querySelectorAll("#days .to").forEach(b=>b.classList.remove("to","on"));document.getElementById("main").classList.remove("swc");
+ document.getElementById("swn")?.remove();document.querySelectorAll("#days .to,#tabs .to").forEach(b=>b.classList.remove("to","on"));document.getElementById("main").classList.remove("swc");
  swEnd=Date.now();for(const p of["background","borderRadius","transform","opacity","transition"])s.el.style[p]="";
- if(!commit||!s.ok||Math.abs(s.dx)<(s.kind==="days"?60:swNeed(s.w)))return;
- if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else if(s.kind==="days")swDayGo(s);else s.btn.click()}
+ if(!commit||!s.ok||Math.abs(s.dx)<swFar(s))return;
+ if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else if(s.kind==="days"||s.kind==="tabs"||s.kind==="page")swTabGo(s);else s.btn.click()}
 addEventListener("pointerdown",ev=>{
  if(sw&&ev.pointerId!==sw.id){swDone(false);return}
  if(ev.pointerType==="mouse"||!ev.isPrimary||ev.clientX<24)return;
  const t=ev.target;if(!t.closest)return;
- const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#days")||t.closest("#rest")||t.closest("#outline.on");if(!el)return;
+ const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#days")||t.closest("#tabs")||t.closest("#rest")||t.closest("#outline.on")||swPage(t);if(!el)return;
  const btn=row?row.querySelector(".check"):el.id==="rest"?el.querySelector("[data-a=skip]"):null;
  if(row&&!btn)return;
- sw={id:ev.pointerId,el,btn,kind:row?"row":top?"card":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
+ sw={id:ev.pointerId,el,btn,kind:row?"row":top?"card":el.id==="main"?"page":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
 addEventListener("pointermove",ev=>{
  if(!sw||ev.pointerId!==sw.id)return;
  const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;
