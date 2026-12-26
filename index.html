@@ -1209,7 +1209,7 @@ function jmDraw(){
 function ropeMaxCard(c,fold,swap){
  const r=c.rounds=c.rounds||[],plan=c.plan=Math.max(c.plan||2,r.length),m=r.length?Math.max(...r):0,b=ropeBest(),l=ropeLast(),on=JM?.day===S.day?JM:null,at=r.indexOf(m);
  const x=(a,d,t,s)=>`<button class="rx" data-a="${a}" ${d} aria-label="${t}">${s}</button>`;
- return`<section class="card${fold?" fo":""} jm" id="c-cardio">${fold?foldBtn("cardio",MODES.ropemax.n):""}<h2>${MODES.ropemax.n}</h2>${swap}
+ return`<section class="card${fold?" fo":""} jm" id="c-cardio">${fold?foldBtn("cardio",MODES.ropemax.n):""}<h2>${S.day===8?"Jump rope":MODES.ropemax.n}</h2>${swap}
  <div class="wub"><img src="gear/rope.jpg" alt="Jump rope" width="96" height="72"><div>${b?`<b>Best ${mmss(b)}</b><p class="sub">${l&&l!==b?"Last time "+mmss(l)+". ":""}A trip ends the round.</p>`:`<b>How long can you go?</b><p class="sub">Jump until you trip or your form slips, rest, repeat.</p>`}</div></div>
  <div class="jml">${range(0,plan-1,1).map(i=>r[i]!=null?`<div class="jmr"><span class="lab">${i+1}</span><b>${mmss(r[i])}${i===at&&r.length>1?' <em>longest</em>':""}</b>${stepper("jmAdj",`data-i="${i}"`,"1 s","round "+(i+1)+" by a second")}${x("jmDel",`data-i="${i}"`,"Delete round "+(i+1),"✕")}</div>`:`<div class="jmr off"><span class="lab">${i+1}</span><b>–</b>${i===plan-1&&plan>1&&!on?x("jmDrop","","Remove round "+(i+1),"✕"):""}</div>`).join("")}</div>
  ${m?`<p class="sub jmt">Longest <b>${mmss(m)}</b> · Total <b>${mmss(r.reduce((a,q)=>a+q,0))}</b>${b&&m>b?' · <b class="nb">New best</b>':""}</p>`:""}
@@ -1270,6 +1270,10 @@ function bdMark(p,run){
  const rd=document.getElementById("rdots");if(rd)rd.querySelectorAll("i").forEach((d,r)=>{d.className=dotCls(r,p,run,rd.dataset.mode)})}
 function breakdown(mode){const P=PHASES[mode],t=i=>mmss(P[i][1]);
  return[]}
+/* Quick add groups, like the treadmill: pick the kind on the chips, then the length inside the card. Mode keys are unchanged, so saved entries read the same. */
+const QG=[["Treadmill",["steady","incline","interval"]],["Abs",["core5","core9","core15"]],["Jump rope",["rope","ropemax"]],["Conditioning",["climbers"]]],QSUB={core5:"5 min",core9:"9 min",core15:"14 min",rope:"10 min intervals",ropemax:"Longest round"};
+const qGroup=m=>QG.find(g=>g[1].includes(m));
+const qSeg=m=>{const g=qGroup(m);return g&&g[1].length>1?`<div class="seg" role="group" aria-label="${g[0]} workout">${g[1].map(k=>btn("qpick",QSUB[k],`data-m="${k}"`,m===k)).join("")}</div>`:""};
 const modeN=k=>k==="ropemax"?MODES[k].n:MODES[k].n+" · "+MODES[k].mins+" min";
 function cardioCard(preset,fold){
  const c=cardioDraft(preset),run=cardioRun(),md=MODES[c.mode],alt=!!md.alt;
@@ -1277,8 +1281,9 @@ function cardioCard(preset,fold){
  const row=(f,l,v)=>`<div class="line"><span>${l}</span>${stepper("tm",`data-f="${f}"`,v,l)}</div>`;
  const sl=S.day+":cardio",open=swapOpen===sl,ch=alt?["steady"].concat((CALT[S.day]||[]).filter(k=>k!==c.mode)):CALT[S.day]||[];
  const swap=CALT[S.day]&&!c.done&&!run?ch.length===1?`<button class="swap one" data-a="cswap" data-s="${sl}" data-o="${ch[0]}">Switch to ${ch[0]==="steady"?"treadmill":modeN(ch[0]).toLowerCase()}</button>`:`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":modeN(k)}</button>`).join("")}</div>`:""}`:"";
- if(c.mode==="ropemax")return ropeMaxCard(c,fold,c.rounds?.length||JM?"":swap);
- return`<section class="card${fold?" fo":""}" id="c-cardio">${fold?foldBtn("cardio",alt?md.n:"Treadmill"):""}<h2>${alt?md.n:"Treadmill"}</h2>${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
+ const qs=S.day===8&&alt?qSeg(c.mode):"",qn=qs?qGroup(c.mode)[0]:md.n;
+ if(c.mode==="ropemax")return ropeMaxCard(c,fold,qs+(c.rounds?.length||JM?"":swap));
+ return`<section class="card${fold?" fo":""}" id="c-cardio">${fold?foldBtn("cardio",alt?qn:"Treadmill"):""}<h2>${alt?qn:"Treadmill"}</h2>${qs}${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
  ${c.mode==="rope"&&!run?`<img class="ropepic" src="gear/rope.jpg" alt="Jump rope" width="84" height="64">`:""}${isCirc(c.mode)?`<div class="coach" id="${coach?.wm?"coach-off":"coach-warmup"}" role="group" aria-label="Circuit intro">${coach?.wm?"":warmInner()}</div>`:""}
  <div class="clock" id="clock">${mmss(p.left)}</div><p id="phase" style="margin:0 0 4px;font-weight:700">${p.name}</p>${alt?`<p class="sub" id="phase-desc" style="white-space:pre-line;margin:0 0 8px">${esc(phaseTips(c.mode,p.i))}</p>`:""}<p class="sub" style="margin-bottom:10px">${mmss(total)} total${c.mode==="interval"?": 3 min warm-up, 6 × (1 min work, 2 min easy), 2 min cool-down":alt?": "+md.desc:""}</p>
  <div class="two col">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset","",undefined,"link")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
@@ -1299,9 +1304,9 @@ function progressBar(){
  return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="pbi"><div class="pb-top"><span class="pb-l">${full?(!lightOn()&&DAYS[S.day].items.at(-1).cardio&&!draft().cardio?.done?"Sets done. Cardio is next.":"All sets done. Add a note and finish."):"Sets completed"}</span><span class="pb-r">${done}<small>of ${total}</small></span></div>${meter}</div></div>`}
 function quickView(){
  const d=draft(),cur=d.cardio?.mode||"steady",tm=!MODES[cur].alt;
- const picks=[["steady","Treadmill run"],["core5","Abs 5 min"],["core9","Abs 9 min"],["core15","Abs 14 min"],["climbers","Conditioning 10 min"],["rope","Jump rope 10 min"],["ropemax","Jump rope longest round"]];
+ const cg=qGroup(cur)||QG[0];
  const note=`<section class="card" id="c-note"><h2>Note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="2" maxlength="1000" placeholder="Anything to remember? (optional)">${esc(d.note||"")}</textarea></section>`;
- return`<section class="card hub" id="c-hub">${hubSeg()}<div class="chips" role="group" aria-label="Quick add type" style="margin-top:10px">${picks.map(([m,n])=>btn("qpick",n,`data-m="${m}"`,m==="steady"?tm:cur===m)).join("")}</div></section>${cardioCard(cur)}${note}${btn("finish",`Save this entry · +${hpts(RP.add)}`,'id="c-finish"',null,"wide primary")}${stackMsg?`<p role="status">${stackMsg}</p>`:""}`}
+ return`<section class="card hub" id="c-hub">${hubSeg()}<div class="chips" role="group" aria-label="Quick add type" style="margin-top:10px">${QG.map(g=>btn("qpick",g[0],`data-m="${g===cg?cur:g[1][0]}"`,g===cg)).join("")}</div></section>${cardioCard(cur)}${note}${btn("finish",`Save this entry · +${hpts(RP.add)}`,'id="c-finish"',null,"wide primary")}${stackMsg?`<p role="status">${stackMsg}</p>`:""}`}
 function logView(){
  const ov=ovrData();
  if(S.day<=4&&(pausedOn()||sickForm))return sickCard();
@@ -2236,7 +2241,7 @@ document.addEventListener("click",ev=>{
  else if(a==="all")S.showAll=true;
  else if(a==="finish")finish();
  else if(a==="closeSum"){if(summary){if(summary.day>=5)S.day=summary.next;summary=null}else if(S.day<=4){S.day=nextDay(S.day);S.wiz=0}}
- else if(a==="qpick"){JM=null;draft().cardio=null;cardioDraft(m);S.timer=null;lastPhase=null}
+ else if(a==="qpick"){if(draft().cardio?.mode!==m){JM=null;draft().cardio=null;cardioDraft(m);S.timer=null;lastPhase=null}}
  else if(a==="redoDay"){S.redo=Object.assign({},S.redo,{[S.day]:Date.now()});S.wiz=0}
  else if(a==="more"){S.restEnd+=15000;tick();save();return}
  else if(a==="skip"){S.restEnd=0;tick();save();return}
