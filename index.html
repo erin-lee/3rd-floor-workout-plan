@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>💪Ashland Gym Log</title>
+<meta name="claude:search" content="A phone-friendly workout log for a four-day gym plan on weight machines, with home workouts as an add-on. You log sets by weight-stack pin, run rest and interval timers, and track progress charts, a monthly calendar heatmap of workout days, weekly streaks and a points-for-treats rewards tab. Similar to a gym tracker or lifting journal app.">
 <meta name="description" content="A four-day workout log with weight-stack pins, rest and interval timers, and progression tracking. Saves in your browser.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -426,6 +427,33 @@ body.tmlock{overflow:hidden}
 #tabs [data-v=rew].can[aria-pressed=true]::before,#tabs [data-v=rew].can[aria-pressed=true]::after{display:none}
 @keyframes twinkle{0%,14%,100%{opacity:0;transform:scale(.2) rotate(0)}5%{opacity:1;transform:scale(1.15) rotate(45deg)}9%{opacity:.9;transform:scale(.9) rotate(70deg)}}
 @media (prefers-reduced-motion:reduce){#tabs [data-v=rew].can::before,#tabs [data-v=rew].can::after{display:none}}
+/* Workout-days heatmap on History: darker squares mean more workouts that day; a star marks a week with all four plan days */
+.hmh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hmnav{display:flex;align-items:center;gap:4px}
+.hmnav b{font:700 16px var(--disp);min-width:120px;text-align:center;white-space:nowrap}
+.hmnav button{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1}
+.hmnav button:disabled{opacity:.3;cursor:default}
+.hmg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 16px;gap:4px;margin-top:10px}
+.hmg .wd{font-size:11px;font-weight:700;color:var(--dim);text-align:center}
+.hmg .c{aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:8px;background:var(--raise,var(--bg));font-size:12px;font-weight:600;color:var(--dim)}
+.hmg .c.l1{background:var(--series);background:color-mix(in srgb,var(--series) 42%,var(--card));color:var(--ink)}
+.hmg .c.l2{background:var(--series);color:var(--card)}
+.hmg .c.sick{outline:1.5px dashed var(--dim);outline-offset:-4px}
+.hmg .c.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.hmg .c.fut{opacity:.4}
+.hmg .c.pad{background:none}
+.hmg .st{display:grid;place-items:center;font-size:13px;color:var(--gold)}
+.hmkey{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12px;color:var(--dim)}
+.hmkey span{display:inline-flex;align-items:center;gap:4px}
+.hmkey i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--series)}
+.hmkey i.k1{background:color-mix(in srgb,var(--series) 42%,var(--card))}
+.hmkey .ks{color:var(--gold)}
+#hm-tip{min-height:1.4em}
+/* Rewards: this week's four plan days, for the all-four bonus */
+.p4{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.p4 span{font:700 13px var(--disp);padding:3px 9px;border-radius:99px;border:1.5px dashed var(--dim);color:var(--dim)}
+.p4 span.on{background:var(--pin);border:1.5px solid var(--pin);color:var(--on-pin)}
+.p4 small{flex:1 1 140px;font-size:12.5px;color:var(--dim)}
 /* Rewards */
 .hubmode{grid-template-columns:repeat(4,1fr)!important;gap:2px!important}
 :root[data-skin] .hubmode button{padding:6px 0}
@@ -1229,6 +1257,8 @@ async function shareWorkout(id,btnEl){
  if(navigator.share){try{await navigator.share({title,text});return}catch(e){if(e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(text);flash("Copied")}catch(e){const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();flash(ok?"Copied":"Copy failed")}
 }
+/* What counts as a workout for the week, streak, badges and points: gym days, home sessions and travel. Finishers and quick adds are add-ons. */
+const isWk=s=>s.day<=5||s.day===7;
 const WGOAL=3,WK=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 const lvl=u=>u.length?`<span class="lvl">↑ ${u.length} level-up${u.length===1?"":"s"}</span>`:"";
 const upChips=u=>u.length?`<div class="ups">${u.map(x=>`<span>↑ ${esc(x.txt)}</span>`).join("")}</div>`:"";
@@ -1246,7 +1276,7 @@ function computeUps(all){
   map[s.id]=ups});
  return map}
 function rewardCard(all,UP){
- const w=all.filter(s=>s.day<=7),total=w.length,cnt={};
+ const w=all.filter(isWk),total=w.length,cnt={};
  w.forEach(s=>{const k=WK(s.at);cnt[k]=(cnt[k]||0)+1});
  const cur=WK(Date.now()),now=cnt[cur]||0;
  const first=Math.min(...Object.keys(cnt).map(Number),cur),off7=(S.settings.breaks||[]).concat(pausedOn()?[{start:S.settings.sick.start,end:Date.now()}]:[]);
@@ -1266,7 +1296,7 @@ function rewardCard(all,UP){
 /* Rewards. Points are worked out from the saved workouts, so deleting a workout takes its points back; only redeemed treats are stored.
    settings.rewards: {v, since, items:[{id,e,n,p}], log:[{id,at,e,n,p}]}. Workouts before `since` earn nothing.
    v 2 is one point per workout. Older saves used about 30 points per workout, so cleanRewards divides their prices by 30. */
-const RP={done:1,week:1,cap:20};
+const RP={done:1,week:1,all4:1,cap:20};
 const RDEF=[{id:"side",e:"🍟",n:"Fried-food side",p:2},{id:"drink",e:"🍸",n:"Cocktail or drink",p:3},{id:"meal",e:"🍗",n:"Fried-food meal",p:4},{id:"sauna",e:"🧖",n:"Sauna",p:7},{id:"gear",e:"👟",n:"New gear",p:17}];
 let rwEdit=false,rwAsk=null;
 const RW=()=>S.settings.rewards;
@@ -1277,18 +1307,21 @@ function cleanRewards(o){
  return{v:2,since:num(o.since),items:o.items.slice(0,20).map(x=>old&&x?.id==="dinner"&&x.n==="Dinner out"?{...x,id:"sauna",e:"🧖",n:"Sauna"}:x).map(one).filter(x=>x.n.trim()),log:(Array.isArray(o.log)?o.log:[]).filter(x=>num(x?.at)>0).map(x=>({...one(x),at:num(x.at)}))}}
 /* Every gain and spend, oldest first, with the running balance held between 0 and the cap. */
 function ledger(){
- const all=live(),wk={},ev=[],by={};
+ const all=live(),wk={},pd={},ev=[],by={};
  [...all].reverse().forEach(s=>{
-  const parts=[];let hit=false;
-  if(s.day<=7){const k=WK(s.at);wk[k]=(wk[k]||0)+1;hit=wk[k]===WGOAL}
+  const parts=[];let hit=false,four=false;
+  if(isWk(s)){const k=WK(s.at);wk[k]=(wk[k]||0)+1;hit=wk[k]===WGOAL}
+  /* bonus for doing all four plan days in one Monday-to-Sunday week, paid on the workout that completes the set (days 1 to 4 are the gym days, shown in WEEK order) */
+  if(s.day>=1&&s.day<=4){const k=WK(s.at),q=pd[k]=pd[k]||[];if(!q.includes(s.day)){q.push(s.day);four=q.length===4}}
   if(s.at<RW().since)return;
-  if(s.day!==6&&s.day!==8)parts.push(["Finished",RP.done]);
+  if(isWk(s))parts.push(["Finished",RP.done]);
   if(hit)parts.push([WGOAL+" this week",RP.week]);
+  if(four)parts.push(["All 4 days",RP.all4]);
   if(!parts.length)return;
   by[s.id]=parts;ev.push({at:s.at,n:sTitle(s),p:parts.reduce((a,q)=>a+q[1],0)})});
  RW().log.forEach(x=>ev.push({at:x.at,n:x.e+" "+x.n,p:-x.p,rid:x.id}));
  ev.sort((a,b)=>a.at-b.at);let bal=0;ev.forEach(x=>{bal=Math.max(0,Math.min(RP.cap,bal+x.p))});
- return{bal,ev,by,week:wk[WK(Date.now())]||0}}
+ return{bal,ev,by,week:wk[WK(Date.now())]||0,plan:pd[WK(Date.now())]||[]}}
 const sum=a=>a.reduce((t,q)=>t+q[1],0);
 function nextBar(bal){
  const x=RW().items.filter(q=>q.p>bal).sort((a,b)=>a.p-b.p)[0];if(!x)return"";
@@ -1301,12 +1334,42 @@ function rewView(){
  const L=ledger(),R=RW(),C=163.4,off=(C*(1-Math.min(1,L.week/WGOAL))).toFixed(1),left=WGOAL-L.week;
  const row=x=>rwEdit?`<div class="rwi"><input class="field em" data-rw="e" data-id="${x.id}" value="${esc(x.e)}" aria-label="Emoji"><input class="field" data-rw="n" data-id="${x.id}" value="${esc(x.n)}" placeholder="Reward" maxlength="40" aria-label="Reward name"><input class="field pr" data-rw="p" data-id="${x.id}" value="${x.p}" inputmode="numeric" aria-label="Price in points">${btn("rwDel","✕",`data-id="${x.id}" aria-label="Remove ${esc(x.n)||"reward"}"`)}</div>`
   :`<div class="rwi"><span class="em" aria-hidden="true">${esc(x.e)}</span><div><b>${esc(x.n)}</b></div><b class="pr">${x.p}</b>${L.bal>=x.p?btn(rwAsk===x.id?"rwGo":"rwAsk",rwAsk===x.id?`Use ${x.p}?`:"Redeem",`data-id="${x.id}" aria-label="${rwAsk===x.id?"Confirm: spend "+x.p+" points on":"Redeem"} ${esc(x.n)}"`,null,rwAsk===x.id?"sure":"primary"):`<span class="go">${x.p-L.bal} to go</span>`}</div>`;
- const earn=[["Workout finished",RP.done],[WGOAL+" workouts in a week",RP.week]];
+ const earn=[["Workout finished",RP.done],[WGOAL+" workouts in a week",RP.week],["All 4 plan days in a week",RP.all4]];
+ const p4l=4-L.plan.length,p4=`<div class="p4" aria-label="Plan days done this week: ${L.plan.length?L.plan.map(dayNo).sort().map(n=>"Day "+n).join(", "):"none yet"}">${[1,2,3,4].map(n=>`<span class="${L.plan.includes(WEEK[n-1])?"on":""}" aria-hidden="true">D${n}</span>`).join("")}<small>${p4l?`All 4 plan days this week: +${RP.all4} (${p4l} to go)`:`All 4 plan days done: +${RP.all4} earned`}</small></div>`;
  const rec=[...L.ev].reverse().slice(0,6);
- return`<section class="card" id="r-top"><div class="rw-top"><svg class="ring" width="52" height="52" viewBox="0 0 64 64" role="img" aria-label="${L.week} of ${WGOAL} workouts this week"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" style="font:700 18px var(--disp)" fill="var(--ink)">${L.week}/${WGOAL}</text></svg><div><p class="rw-big" role="status">${L.bal} point${L.bal===1?"":"s"}</p><p class="sub">${L.bal>=RP.cap?`Bank full at ${RP.cap}`:left>0?`${left} more workout${left===1?"":"s"} this week: +${RP.week}`:`Weekly +${RP.week} earned`}</p></div></div>${nextBar(L.bal)}</section>
+ return`<section class="card" id="r-top"><div class="rw-top"><svg class="ring" width="52" height="52" viewBox="0 0 64 64" role="img" aria-label="${L.week} of ${WGOAL} workouts this week"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" style="font:700 18px var(--disp)" fill="var(--ink)">${L.week}/${WGOAL}</text></svg><div><p class="rw-big" role="status">${L.bal} point${L.bal===1?"":"s"}</p><p class="sub">${L.bal>=RP.cap?`Bank full at ${RP.cap}`:left>0?`${left} more workout${left===1?"":"s"} this week: +${RP.week}`:`Weekly +${RP.week} earned`}</p></div></div>${p4}${nextBar(L.bal)}</section>
  <section class="card" id="r-menu"><div class="rwh"><h2>Rewards</h2>${btn("rwEdit",rwEdit?"Done":"Edit","",null,"link")}</div>${R.items.map(row).join("")||'<p class="sub">No rewards yet.</p>'}${rwEdit&&R.items.length<20?btn("rwAdd","Add a reward","",null,"swap"):""}</section>
  <section class="card" id="r-earn"><h2>Earn</h2>${earn.map(([n,p])=>`<div class="line sm"><span>${n}</span><b>+${p}</b></div>`).join("")}</section>
  ${rec.length?`<section class="card" id="r-log"><h2>Recent</h2>${rec.map(x=>`<div class="line sm"><span><b>${esc(x.n)}</b> <span class="sub">${date(x.at)}</span></span><span>${x.rid&&Date.now()-x.at<DAY?btn("rwUndo","Undo",`data-id="${x.rid}"`,null,"link"):""}<b class="${x.p<0?"neg":"pos"}">${x.p<0?"−"+-x.p:"+"+x.p}</b></span></div>`).join("")}</section>`:""}`}
+/* Monthly heatmap of workout days, on History. Shows every saved workout, quick adds included; a finisher only darkens a day it was done alone.
+   hmOff is how many months back from this one; it is not saved. */
+let hmOff=0;
+function heatCard(all){
+ const now=new Date(),y0=now.getFullYear(),m0=now.getMonth(),f=new Date(all.length?all[all.length-1].at:Date.now());
+ const minOff=-((y0-f.getFullYear())*12+(m0-f.getMonth()));hmOff=Math.max(minOff,Math.min(0,hmOff));
+ const d0=new Date(y0,m0+hmOff,1),y=d0.getFullYear(),m=d0.getMonth(),nd=new Date(y,m+1,0).getDate(),lead=(d0.getDay()+6)%7,rows=Math.ceil((lead+nd)/7);
+ const by={};all.forEach(s=>{const d=new Date(s.at);if(d.getFullYear()===y&&d.getMonth()===m)(by[d.getDate()]=by[d.getDate()]||[]).unshift(s)});
+ const off=(S.settings.breaks||[]).concat(pausedOn()?[{start:S.settings.sick.start,end:Date.now()}]:[]);
+ const sick=t=>off.some(b=>num(b.start)<t+DAY&&t<=num(b.end,Date.now()));
+ const pd={};all.forEach(s=>{if(s.day>=1&&s.day<=4){const k=WK(s.at),q=pd[k]=pd[k]||[];if(!q.includes(s.day))q.push(s.day)}});
+ const today=new Date();today.setHours(0,0,0,0);
+ const mName=d0.toLocaleDateString(undefined,{month:"long",year:"numeric"}),mShort=d0.toLocaleDateString(undefined,{month:"long"});
+ let cells="",days=0,stars=0;
+ for(let r=0;r<rows;r++){
+  for(let c=0;c<7;c++){
+   const n=r*7+c-lead+1;if(n<1||n>nd){cells+='<span class="c pad" aria-hidden="true"></span>';continue}
+   const t=new Date(y,m,n).getTime(),L=by[n]||[],q=L.filter(s=>s.day!==6).length||L.length,cls=["c",q>1?"l2":q?"l1":"",t===today.getTime()?"now":"",t>today.getTime()?"fut":"",sick(t)?"sick":""].filter(Boolean).join(" ");
+   if(L.length)days++;
+   const lab=new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+   cells+=L.length?`<button class="${cls}" data-a="hmDay" data-t="${esc(lab+": "+L.map(sTitle).join(", "))}" aria-label="${esc(lab+", "+q+" workout"+(q===1?"":"s")+": "+L.map(sTitle).join(", "))}">${n}</button>`
+    :`<span class="${cls}" aria-hidden="true">${n}</span>`}
+  const wk=WK(new Date(y,m,r*7-lead+1).getTime()),all4=(pd[wk]||[]).length===4;if(all4)stars++;
+  cells+=`<span class="st" ${all4?'role="img" aria-label="All 4 plan days that week"':'aria-hidden="true"'}>${all4?"★":""}</span>`}
+ const nav=`<div class="hmnav">${btn("hmMove","‹",`data-d="-1" aria-label="Previous month" ${hmOff<=minOff?"disabled":""}`)}<b>${mName}</b>${btn("hmMove","›",`data-d="1" aria-label="Next month" ${hmOff>=0?"disabled":""}`)}</div>`;
+ return`<section class="card" id="h-heat" aria-label="Workout days in ${esc(mName)}"><div class="hmh"><h2>Workout days</h2>${nav}</div>
+ <div class="hmg">${["M","T","W","T","F","S","S"].map(x=>`<span class="wd" aria-hidden="true">${x}</span>`).join("")}<span aria-hidden="true"></span>${cells}</div>
+ <p class="sub" id="hm-tip" role="status"><b>${days}</b> workout day${days===1?"":"s"} in ${esc(mShort)}${stars?` · ${stars} week${stars===1?"":"s"} with all 4 plan days`:""}. ${days?"Tap a day to see what you did.":""}</p>
+ <div class="hmkey" aria-hidden="true"><span><i class="k1"></i>1 workout</span><span><i></i>2 or more</span><span><span class="ks">★</span>All 4 plan days</span>${off.length?'<span>Dashed: sick break</span>':""}</div></section>`}
 /* Compact history: one line per workout, opened on tap. */
 const histOpen={};let histAll=false;
 const setText=(k,x)=>{const g=[];x.sets.forEach(t=>{const l=g[g.length-1];if(l&&l.w===t.w)l.r.push(t.r);else g.push({w:t.w,r:[t.r]})});
@@ -1329,9 +1392,9 @@ function histView(){
  const e=ALL[progKey];
  const pts=[...ss].reverse().filter(s=>s.ex[progKey]?.sets.length).map(s=>{const t=s.ex[progKey].sets;return{at:s.at,v:e.m?t[t.length-1].w:Math.max(...t.map(x=>x.r))}});
  const u=e.m?"lb":unit(e);
- return`${rw}<section class="card" id="h-prog"><h2>Progress</h2><div class="seg">Show ${[["all","All"],["gym","Gym"],["home","Home"]].map(([k,l])=>btn("hkind",l,`data-v="${k}"`,hk===k)).join("")}</div><select class="field" id="prog" aria-label="Exercise">${opts.map(a=>`<option value="${a.k}" ${a.k===progKey?"selected":""}>${a.name}</option>`).join("")}</select>
+ return`${rw}${heatCard(all)}<section class="card" id="h-prog"><h2>Progress</h2><div class="seg">Show ${[["all","All"],["gym","Gym"],["home","Home"]].map(([k,l])=>btn("hkind",l,`data-v="${k}"`,hk===k)).join("")}</div><select class="field" id="prog" aria-label="Exercise">${opts.map(a=>`<option value="${a.k}" ${a.k===progKey?"selected":""}>${a.name}</option>`).join("")}</select>
  ${pts.length?chart(pts,u)+`<p class="sub" id="tip">Latest: ${pts[pts.length-1].v} ${u}. ${e.m&&M[e.m].assist?"Assistance weight, so lower is stronger. ":""}Tap a point for its date.</p>`:'<p class="sub">Nothing logged for this exercise yet.</p>'}</section>
- <p class="histcount">${hk==="all"?`<b>${all.filter(s=>s.day<=7).length}</b> workouts logged${all.some(s=>s.day===8)?` · ${all.filter(s=>s.day===8).length} quick add${all.filter(s=>s.day===8).length===1?"":"s"}`:""}`:`Showing <b>${ss.length}</b> of ${all.filter(s=>s.day<=7).length} workouts`}${dense()&&ss.length>1?btn("hall",histAll?"Close all":"Open all","",null,"link"):""}</p>${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${dense()?(ss.length?`<section class="card hlist">${ss.map((s,i)=>histRow(s,i,numMap[s.id],UP[s.id]||[])).join("")}</section>`:""):ss.map(s=>`<section class="card"><div class="hrow"><h2 class="he"><span class="hn" aria-label="Entry ${numMap[s.id]}">#${numMap[s.id]}</span>${sTitle(s)} · ${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}</h2>${lvl(UP[s.id]||[])}</div>${upChips(UP[s.id]||[])}${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
+ <p class="histcount">${hk==="all"?`<b>${all.filter(isWk).length}</b> workouts logged${(f=>f?` · ${f} finisher${f===1?"":"s"}`:"")(all.filter(s=>s.day===6).length)}${all.some(s=>s.day===8)?` · ${all.filter(s=>s.day===8).length} quick add${all.filter(s=>s.day===8).length===1?"":"s"}`:""}`:`Showing <b>${ss.length}</b> of ${all.filter(s=>s.day<=7).length} workouts`}${dense()&&ss.length>1?btn("hall",histAll?"Close all":"Open all","",null,"link"):""}</p>${ss.length?"":'<section class="card"><p>No workouts in this view yet.</p></section>'}${dense()?(ss.length?`<section class="card hlist">${ss.map((s,i)=>histRow(s,i,numMap[s.id],UP[s.id]||[])).join("")}</section>`:""):ss.map(s=>`<section class="card"><div class="hrow"><h2 class="he"><span class="hn" aria-label="Entry ${numMap[s.id]}">#${numMap[s.id]}</span>${sTitle(s)} · ${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}</h2>${lvl(UP[s.id]||[])}</div>${upChips(UP[s.id]||[])}${s.cardio?(MODES[s.cardio.mode].alt?`<div class="line"><span>${MODES[s.cardio.mode].n}</span><span>${s.cardio.mins} min</span></div>`:`<div class="line"><span>Treadmill</span><span>${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%</span></div>`):""}
  ${Object.entries(s.ex).map(([k,x])=>`<div class="line"><span>${ALL[k].name}${x.from&&ALL[x.from]?`<span class="hs">instead of ${ALL[x.from].name}</span>`:""}${x.note?`<span class="hs">${esc(x.note)}</span>`:""}</span><span class="sub">${x.sets.map(t=>(t.w==null?"":t.w+"×")+t.r+(ALL[k].time?"s":"")).join(", ")}</span></div>`).join("")}
  ${s.note&&editNote!==s.id?`<p class="notetext">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="3" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
  <div class="seg">${btn("share","Share",`data-id="${s.id}"`)}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`)}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete workout",`data-id="${s.id}"`,null,"link")}</div></section>`).join("")}`;
@@ -1938,6 +2001,7 @@ document.addEventListener("click",ev=>{
  const KEEP=!["tmOpen","tmMin","tmEnd","tmPause","view","day","wiz","finish","closeSum","redoDay","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
  const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
+ if(a==="hmDay"){document.getElementById("hm-tip").textContent=b.dataset.t;return}
  if(a==="olOpen"){olOpen();return}
  if(a==="olClose"){olClose(true);return}
  if(a==="olGo"){const id=b.dataset.t||"",it=view==="log"&&id.startsWith("c-")&&DAYS[S.day].items.find(t=>"c-"+exKey(t)===id);if(it){exOpen[S.day]=exKey(it);render()}olGo(b.dataset);return}
@@ -1961,6 +2025,7 @@ document.addEventListener("click",ev=>{
  else if(a==="rwAdd"){RW().items.push({id:"i"+Date.now(),e:"🎁",n:"",p:3});S.settings.updatedAt=Date.now()}
  else if(a==="rwDel"){RW().items=RW().items.filter(x=>x.id!==id);S.settings.updatedAt=Date.now()}
  else if(a==="hkind")S.hkind=v;
+ else if(a==="hmMove")hmOff+=+b.dataset.d;
  else if(a==="pin")dx(e).w=+w;
  else if(a==="zoom"){const th=document.querySelector(`.mach[data-k="${k}"]`);zy=th?th.getBoundingClientRect().top:12;zopen=zoom!==k;zoom=zoom===k?null:k}
  else if(a==="reps"){const x=dx(e);x.reps[i]=Math.max(0,x.reps[i]+d*(e.time?5:1))}
@@ -2117,6 +2182,17 @@ let sw=null,swEnd=0;
 const swNeed=w=>Math.max(80,w/3);
 const swItem=(el,dx)=>{const its=DAYS[S.day].items,i=its.findIndex(t=>"c-"+exKey(t)===el.id);return i<0?null:its[i+(dx<0?1:-1)]||null};
 const swName=it=>it.cardio?(MODES[cardioDraft(it.mode).mode].alt?MODES[cardioDraft(it.mode).mode].n:"Treadmill"):it.superset?"Superset":it.name;
+/* History > Progress: swipe through the exercises in the dropdown, wrapping around at both ends. */
+const swProgNext=dx=>{const o=[...document.querySelectorAll("#prog option")],i=o.findIndex(q=>q.value===progKey);return i<0||o.length<2?null:o[(i+(dx<0?1:-1)+o.length)%o.length]};
+function swProg(){
+ const{el,dx,w}=sw,o=swProgNext(dx);sw.ok=!!o;document.getElementById("main").classList.add("swc");
+ el.style.transform=`translateX(${o?dx:0}px)`;
+ if(o)swLabel((dx<0?"Next: ":"Back: ")+o.textContent,Math.abs(dx)>=swNeed(w),dx,sw.y)}
+function swProgGo(s){
+ const o=swProgNext(s.dx);if(!o)return;
+ progKey=o.value;render();const sel=document.getElementById("prog"),c=document.getElementById("h-prog");if(sel)sel.value=progKey;
+ if(!c||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const m=document.getElementById("main");c.style.setProperty("--sx",s.dx<0?"60%":"-60%");m.classList.add("swc");c.classList.add("swin");setTimeout(()=>{c.classList.remove("swin");m.classList.remove("swc")},220)}
 function swCard(){
  const{el,dx,w}=sw,it=swItem(el,dx),on=!!it&&Math.abs(dx)>=swNeed(w);sw.ok=!!it;
  document.getElementById("main").classList.add("swc");
@@ -2149,6 +2225,7 @@ function swGo(s){
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){c.style.setProperty("--sx",s.dx<0?"60%":"-60%");document.getElementById("main").classList.add("swc");c.classList.add("swin");setTimeout(()=>{c.classList.remove("swin");document.getElementById("main").classList.remove("swc")},220)}}
 function swPaint(){
  if(sw.kind==="card"){swCard();return}
+ if(sw.kind==="h-prog"){swProg();return}
  if(sw.kind==="days"||sw.kind==="tabs"||sw.kind==="page"){swTabs();return}
  const{el,kind,dx,w}=sw,on=sw.ok&&Math.abs(dx)>=swNeed(w);
  if(kind==="row"){
@@ -2162,12 +2239,12 @@ function swDone(commit){
  document.getElementById("swn")?.remove();document.querySelectorAll("#days .to,#tabs .to,#c-hub .to").forEach(b=>b.classList.remove("to","on"));document.getElementById("main").classList.remove("swc");
  swEnd=Date.now();for(const p of["background","borderRadius","transform","opacity","transition"])s.el.style[p]="";
  if(!commit||!s.ok||Math.abs(s.dx)<swFar(s))return;
- if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else if(s.kind==="days"||s.kind==="tabs"||s.kind==="page")swTabGo(s);else s.btn.click()}
+ if(s.kind==="outline")olClose(true);else if(s.kind==="card")swGo(s);else if(s.kind==="h-prog")swProgGo(s);else if(s.kind==="days"||s.kind==="tabs"||s.kind==="page")swTabGo(s);else s.btn.click()}
 addEventListener("pointerdown",ev=>{
  if(sw&&ev.pointerId!==sw.id){swDone(false);return}
  if(ev.pointerType==="mouse"||!ev.isPrimary||ev.clientX<24)return;
  const t=ev.target;if(!t.closest)return;
- const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#days")||t.closest("#tabs")||t.closest("#rest")||t.closest("#outline.on")||swPage(t);if(!el)return;
+ const row=t.closest("#main .row"),top=!row&&!exAll&&t.closest(".fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock"),el=row||top&&top.closest(".card")||t.closest("#days")||t.closest("#tabs")||t.closest("#rest")||t.closest("#outline.on")||t.closest("#h-prog")||swPage(t);if(!el)return;
  const btn=row?row.querySelector(".check"):el.id==="rest"?el.querySelector("[data-a=skip]"):null;
  if(row&&!btn)return;
  sw={id:ev.pointerId,el,btn,kind:row?"row":top?"card":el.id==="main"?"page":el.id,x:ev.clientX,y:ev.clientY,dx:0,w:el.offsetWidth,lock:false,ok:true}},{passive:true});
