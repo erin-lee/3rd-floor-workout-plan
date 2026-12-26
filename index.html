@@ -532,6 +532,38 @@ body{min-height:100vh;min-height:100dvh}
 #main .row,#rest,#outline,#outline *,#days,#days *,#tabs,#tabs *,.fo>h2,.fo>.cardtop,.fo>.sqh,.fo>.clock{touch-action:pan-y}
 /* Opened from the Home Screen, iPhones fade the page under the clock: start below that fade */
 @media (display-mode:standalone){:root[data-dense] header.wrap{padding-top:30px}}
+/* Warm-up card */
+.wuh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.wuh small{font-size:13px;font-weight:600;color:var(--dim)}
+.wuh .ok{color:var(--good);font-size:14px;font-weight:700}
+.wu .seg{margin:4px 0 0}
+.wub{display:flex;align-items:center;gap:12px;margin-top:10px}
+.wub>div,.wub>p{flex:1;min-width:0;margin:0}
+.wub p{margin:2px 0 0}
+.wub img{flex:none;width:96px;height:72px;object-fit:cover;background:#fff;border:1px solid var(--line);border-radius:12px}
+.wub>button{flex:none;width:auto;min-width:64px}
+.wub .clock{margin:0;font-size:40px;line-height:1}
+#wphase{font-weight:700}
+.card.wu .wun{margin:8px 0 0}
+.wu .coach:empty{display:none}
+.wugo{display:flex;align-items:center;gap:8px;margin-top:10px}
+.wugo>button{margin:0}
+.wugo>button:first-child{flex:1}
+.jml{margin-top:8px}
+.jmr{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--line)}
+.jmr .lab{width:20px}
+.jmr>b{flex:1;font-size:20px;font-variant-numeric:tabular-nums}
+.jmr>b em{margin-left:4px;font-size:12.5px;font-style:normal;font-weight:700;color:var(--good)}
+.jmr.off>b{color:var(--dim)}
+.jm .jmr .step b,:root[data-skin] .jm .jmr .step b{min-width:24px;font-size:13px;font-weight:600;color:var(--dim)}
+.jmr .rx,:root[data-skin] .jmr .rx{flex:none;width:40px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--dim)}
+.card.jm .jmt{margin:8px 0}
+.jm>.wide{margin-top:4px}
+.jmt b{color:var(--ink)}
+.jmt .nb{color:var(--good)}
+.hv b{font-weight:800}
+#tm.tapstop{cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.ropepic{float:left;width:84px;height:64px;margin:8px 12px 6px 0;object-fit:cover;background:#fff;border:1px solid var(--line);border-radius:12px}
 /* Smooth toggles: colors fade, and one highlight slides between the day tabs and the bottom tabs */
 button{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
 .xc{transition:transform .2s ease}
@@ -753,7 +785,7 @@ const isHome=k=>/^[ht]_/.test(k);
    only the order and the number on screen follow WEEK, so old workouts and backups still load. */
 const WEEK=[1,3,2,4],dayNo=d=>WEEK.indexOf(d)+1,nextDay=d=>WEEK[(WEEK.indexOf(d)+1)%4];
 const dayTitle=d=>d<=4?"Day "+dayNo(d):HNAME[d];
-const sTitle=s=>s.day<=4?dayTitle(s.day):s.day===8?(s.cardio?(MODES[s.cardio.mode]?.alt?"Ab workout":"Treadmill run"):"Quick add"):HNAME[s.day]+(HF[s.day]?.[s.focus]?" · "+HF[s.day][s.focus].n:"");
+const sTitle=s=>s.day<=4?dayTitle(s.day):s.day===8?(s.cardio?(s.cardio.mode.startsWith("rope")?"Jump rope":MODES[s.cardio.mode]?.alt?"Ab workout":"Treadmill run"):"Quick add"):HNAME[s.day]+(HF[s.day]?.[s.focus]?" · "+HF[s.day][s.focus].n:"");
 const HX=[
 ["h_goblet","Kettlebell Goblet Squat","Kettlebell","kb",3,10,12,"Hold the kettlebell by the horns at your chest and sit down between your heels.",{},["Quadriceps*","Glutes","Adductors","Core"],["Hold the kettlebell by the horns against your chest, elbows pointing down.","Sit down between your heels with your chest up and your heels flat.","Stand by pressing through your whole foot."],"smith"],
 ["h_kbrdl","Kettlebell Romanian Deadlift","Kettlebell","kb",3,10,12,"Hold the kettlebell in both hands. Soft knees, hinge until your hamstrings stretch.",{},["Hamstrings*","Glutes","Lower Back (Erector Spinae)","Core"],["Hold the kettlebell in front of your thighs with a flat back.","Push your hips back and slide the kettlebell down your legs.","Stand by squeezing your glutes, without leaning back."],"rdl"],
@@ -796,7 +828,7 @@ const HF={
  7:{full:{n:"Full body",min:20,k:["t_squat","t_lunge","h_pushup","t_bridge","h_deadbug","h_plank"]},
   core:{n:"Core + stretch",min:12,k:["h_deadbug","h_birddog","h_sideplank","t_hipflex","h_child"]}}
 };
-const GN={mat:"Yoga mat",blocks:"Yoga blocks",roller:"Foam roller",straps:"Stretching straps",tubes:"Resistance tubes",band:"Flat resistance band",peanut:"Peanut massage ball",spiky:"Spiky massage ball",bangles:"Bala Bangles",pullup:"Doorway pull-up bar",kb:"Kettlebells",db:"8 lb dumbbells"};
+const GN={mat:"Yoga mat",blocks:"Yoga blocks",roller:"Foam roller",straps:"Stretching straps",tubes:"Resistance tubes",band:"Flat resistance band",peanut:"Peanut massage ball",spiky:"Spiky massage ball",bangles:"Bala Bangles",pullup:"Doorway pull-up bar",kb:"Kettlebells",db:"8 lb dumbbells",rope:"Jump rope"};
 const GEAR={h_goblet:"kb",h_kbrdl:"kb",h_revlunge:"db",h_bridge:"kb",h_bandwalk:"band",h_sideplank:"mat",h_pushup:"mat",h_kbpress:"kb",h_kbrow:"kb",h_pullup:"pullup",h_lateral:"db",h_pullapart:"band",h_curl:"tubes",h_ohtri:"kb",h_deadbug:"mat",h_plank:"mat",h_birddog:"mat",h_rollquad:"roller",h_rollback:"roller",h_ballglute:"spiky",h_strapham:"straps",h_blockbridge:"blocks",h_child:"mat"};
 const gearIcon=e=>GEAR[e.k]?`<span class="gear"><img src="gear/${GEAR[e.k]}.jpg" alt="${GN[GEAR[e.k]]}" width="240" height="181"></span>`:"";
 const equipCard=()=>`<section class="card" id="s-gear"><h2>Home equipment</h2><p class="sub">Your home gear. Each home exercise shows the piece it uses.</p><div class="equip">${Object.keys(GN).map(g=>`<figure><img src="gear/${g}.jpg" alt="" width="240" height="181" loading="lazy"><figcaption>${GN[g]}</figcaption></figure>`).join("")}</div></section>`;
@@ -841,15 +873,22 @@ const PHASES={
 const MODES={steady:{n:"Steady pace",speed:3.5,incline:8,mins:15},incline:{n:"Incline warm-up",speed:3.2,incline:7,mins:5},interval:{n:"6-round intervals",speed:6,incline:1,mins:23}};
 const MODE_ALT={
  climbers:{n:"Conditioning intervals",speed:0,incline:0,mins:10,alt:true,desc:"2 rounds: mountain climbers, skater steps, high knees, rest after each",tips:["Hands under your shoulders, hips level. Slow down before your form breaks.","Step or hop side to side and land softly. Stepping is the easier version.","Stay tall and light on your feet. March in place for the easier version."]},
+ rope:{n:"Jump rope intervals",speed:0,incline:0,mins:10,alt:true,desc:"2 rounds: basic bounce, side to side, alternate feet, rest after each",tips:["Jump just high enough to clear the rope. Land softly on the balls of your feet, knees loose.","Same small jump, moving a few inches left, then right.","Jog in place over the rope, one foot at a time. Turn it with your wrists, not your arms."]},
+ ropemax:{n:"Jump rope: longest round",speed:0,incline:0,mins:5,alt:true,desc:"",tips:[]},
+ rope5:{n:"Jump rope warm-up",speed:0,incline:0,mins:5,alt:true,desc:"5 rounds: 30 s rope, 30 s march",tips:["Small, easy jumps. Land softly on the balls of your feet, knees loose.","Lift your knees and swing your arms. Let your breathing settle."]},
  core9:{n:"Core circuit",speed:0,incline:0,mins:9,alt:true,desc:"3 rounds: dead bugs, side plank each side, bird dogs, rest",tips:["Press your lower back into the floor. Move opposite arm and leg slowly.","Elbow under your shoulder, hips high, body in one line. Bend your knees for the easier version.","Elbow under your shoulder, hips high, body in one line. Bend your knees for the easier version.","Reach one arm and the opposite leg long. Keep your hips level and pause."]},
  core15:{n:"Long core circuit",speed:0,incline:0,mins:14,alt:true,desc:"4 rounds: dead bugs, bicycle crunches, mountain climbers, rest",tips:["Dead bug: press your lower back into the floor and move opposite arm and leg slowly.","Bicycle crunch: bring your elbow toward the opposite knee without pulling on your neck.","Mountain climber: keep your hips level and your hands under your shoulders."]},
  core7:{n:"Short core circuit",speed:0,incline:0,mins:7,alt:true,desc:"2 rounds: dead bugs, bicycle crunches, mountain climbers, rest",tips:[]},
  core5:{n:"Core warm-up",speed:0,incline:0,mins:5,alt:true,desc:"2 rounds: dead bugs, bicycle crunches, rest",tips:["Dead bug: press your lower back into the floor and move opposite arm and leg slowly.","Bicycle crunch: bring your elbow toward the opposite knee without pulling on your neck.","Keep your breathing steady and your ribs down."]}};
 Object.assign(MODES,MODE_ALT);
 MODES.core7.tips=MODES.core15.tips;
-const CALT={1:["core9","core7","core15","climbers"],2:["core5"],4:["climbers","core9","core15"]};
+const CALT={1:["core9","core7","core15","climbers"],2:["core5"],4:["climbers","rope","ropemax","core9","core15"]};
 PHASES.climbers=[1,2].flatMap(r=>["Mountain climbers","Skater steps","High knees"].flatMap(n=>[["Round "+r+" of 2 · "+n,45],["Round "+r+" of 2 · Rest",45]]));
 PHASES.climbers[11]=["Cool-down: walk and stretch",105];
+PHASES.rope=[1,2].flatMap(r=>["Basic bounce","Side to side","Alternate feet"].flatMap(n=>[["Round "+r+" of 2 · "+n,45],["Round "+r+" of 2 · Rest",45]]));
+PHASES.rope[11]=["Cool-down: walk and stretch",105];
+PHASES.ropemax=[["Jump rope",300]];
+PHASES.rope5=[1,2,3,4,5].flatMap(r=>[["Round "+r+" of 5 · Jump rope",30],["Round "+r+" of 5 · March in place",30]]);
 PHASES.core15=[].concat(...range(1,4,1).map(r=>[["Round "+r+" of 4 · Dead bugs",60],["Round "+r+" of 4 · Bicycle crunches",60],["Round "+r+" of 4 · Mountain climbers",45],["Round "+r+" of 4 · Rest",45]]));
 PHASES.core9=[1,2,3].flatMap(r=>[["Dead bugs",45],["Side plank, left",30],["Side plank, right",30],["Bird dogs",45],["Rest",30]].map(([n,d])=>["Round "+r+" of 3 · "+n,d]));
 PHASES.core7=PHASES.core15.slice(0,8).map(([n,d])=>[n.replace("of 4","of 2"),d]);
@@ -866,6 +905,7 @@ function cleanSession(s){
  const o={id:s.id,day:+s.day,at:num(s.at),updatedAt:num(s.updatedAt),deleted:!!s.deleted,deload:!!s.deload,easy:!!s.easy,note:typeof s.note==="string"?s.note.slice(0,1000):"",focus:HF[s.day]&&HF[s.day][s.focus]?s.focus:"",ex:{},cardio:null};
  for(const k in s.ex||{}){if(!ALL[k])continue;const x=s.ex[k];o.ex[k]={clean:x.clean!==false,rpe:x.rpe==null?null:num(x.rpe),note:typeof x.note==='string'?x.note.slice(0,300):'',from:ALL[x.from]&&x.from!==k?x.from:null,sets:(Array.isArray(x.sets)?x.sets:[]).slice(0,10).map(t=>({w:t.w==null?null:num(t.w),r:num(t.r)}))}}
  const c=s.cardio;if(c&&MODES[c.mode])o.cardio={mode:c.mode,speed:num(c.speed),incline:num(c.incline),mins:num(c.mins),rpe:c.rpe==null?null:num(c.rpe)};
+ if(o.cardio&&c.mode==="ropemax"){o.cardio.rounds=(Array.isArray(c.rounds)?c.rounds:[]).slice(0,30).map(x=>Math.round(num(x))).filter(x=>x>0&&x<=3600);if(!o.cardio.rounds.length)o.cardio=null}
  return o;
 }
 function cleanSettings(s){const o={rest:60,awake:true,updatedAt:num(s?.updatedAt)};
@@ -874,6 +914,7 @@ function cleanSettings(s){const o={rest:60,awake:true,updatedAt:num(s?.updatedAt
  {const k=s?.sick;o.sick=k&&num(k.start)>0?{start:num(k.start),end:num(k.end),left:Math.max(0,Math.min(16,num(k.left))),total:num(k.total),restart:!!k.restart,kind:k.kind==="gap"?"gap":"sick"}:null}
  o.breaks=(Array.isArray(s?.breaks)?s.breaks:[]).filter(b=>num(b?.start)>0&&num(b?.end)>=num(b?.start)).slice(-50).map(b=>({start:num(b.start),end:num(b.end)}));o.gapSeen=num(s?.gapSeen);
  o.swaps={};for(const k in s?.swaps||{}){const a=ALTBY[s.swaps[k]],p=/^([1-4]):(\w+)$/.exec(k);if(p&&p[2]==="cardio"){if(s.swaps[k]==="steady"||CALT[p[1]]?.includes(s.swaps[k]))o.swaps[k]=s.swaps[k]}else if(a&&p&&a.opts.includes(p[2]))o.swaps[k]=a.k}o.order={};for(const d of[1,2,3,4]){const v=s?.order?.[d],all=BASE[d].slice(lockTop(d)).map(planKey);if(Array.isArray(v)){const k=[...new Set(v)].filter(x=>all.includes(x));if(k.length&&k.concat(all.filter(x=>!k.includes(x))).join()!==all.join())o.order[d]=k}}
+ o.wu={};for(const d of[1,3,4])if(["walk","rope"].includes(s?.wu?.[d]))o.wu[d]=s.wu[d];
  o.coach=cleanCoach(s?.coach);o.skin=s?.skin==="studio"?"studio":"arcade";o.dense=true;o.rewards=cleanRewards(s?.rewards);return o}
 function syncText(t){const el=document.getElementById("sync");if(el.textContent!==t)el.textContent=t}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncText("")}catch(e){syncText("Not saving: browser storage is blocked or full. Save a backup from Setup.")}}
@@ -1033,7 +1074,7 @@ const exOpen={};let exAll=false;
 const exKey=it=>it.cardio?"cardio":(it.superset?it.superset[0]:it).k;
 const itHas=(it,k)=>it.cardio?k==="cardio":(it.superset||[it]).some(e=>e.k===k||e.orig===k);
 const itDone=it=>it.cardio?!!cardioDraft(it.mode).done:(it.superset||[it]).every(e=>dx(e).done.every(Boolean));
-const itBusy=it=>it.cardio?S.timer?.day===S.day||circBusy():(it.superset||[it]).some(e=>coach?.k===e.k||hold?.e.k===e.k);
+const itBusy=it=>it.cardio?JM?.day===S.day||cardioRun()||circBusy()&&!coach.wm:(it.superset||[it]).some(e=>coach?.k===e.k||hold?.e.k===e.k);
 function openIdx(){
  const its=DAYS[S.day].items,k=exOpen[S.day],p=S.place;if(k==="")return-1;
  let i=k?its.findIndex(t=>itHas(t,k)):-1;
@@ -1044,10 +1085,10 @@ const foldBtn=(k,n)=>`<button class="xf" data-a="exo" data-k="${k}" aria-expande
 const allShut=()=>!exAll&&openIdx()<0;
 function lineCard(it,mv){
  const g=it.cardio?null:it.superset||[it],k=exKey(it),ok=itDone(it),e=g&&g[0],p=e&&pic(EXPIC[e.k]);
- const src=p?p.src:e&&GEAR[e.k]?`gear/${GEAR[e.k]}.jpg`:e&&MIMG[e.k]?`muscles/${MIMG[e.k]}.jpg`:"";
+ const src=it.cardio&&cardioDraft(it.mode).mode.startsWith("rope")?"gear/rope.jpg":p?p.src:e&&GEAR[e.k]?`gear/${GEAR[e.k]}.jpg`:e&&MIMG[e.k]?`muscles/${MIMG[e.k]}.jpg`:"";
  const c=it.cardio?cardioDraft(it.mode):null,name=c?(MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"):g.map(q=>q.name).join(" + ");
  const one=q=>{const x=dx(q);return ok?setText(q.k,logged(x)):(x.w!=null?x.w+" lb · ":"")+scheme(q)};
- const sub=c?c.mins+" min":g.map(one).join(" / ")+(ok&&!e.norest&&g.some(q=>dx(q).rpe==null)?" · add effort":"");
+ const sub=c?c.mode==="ropemax"?(c.rounds?.length?"Longest "+mmss(Math.max(...c.rounds))+" · "+c.rounds.length+" round"+(c.rounds.length>1?"s":""):"Time each round"+(ropeBest()?" · best "+mmss(ropeBest()):"")):c.mins+" min":g.map(one).join(" / ")+(ok&&!e.norest&&g.some(q=>dx(q).rpe==null)?" · add effort":"");
  return`<section class="card xl${ok?" ok":""}" id="c-${k}"><button data-a="exo" data-k="${k}" aria-expanded="false">${src?`<img src="${src}" alt="" width="54" height="54" loading="lazy">`:`<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></svg></span>`}<span class="xm"><b>${name}</b><small>${sub}</small></span>${g?`<span class="xd" role="img" aria-label="${dx(e).done.filter(Boolean).length} of ${e.sets} sets done">${dx(e).done.map((t,i)=>`<i class="${g.every(q=>dx(q).done[i])?"on":""}"></i>`).join("")}</span>`:ok?'<span class="xd" role="img" aria-label="Done"><i class="on"></i></span>':""}${chev}</button>${mv?`<button class="grip" aria-label="Move ${name}. Drag, or use the up and down arrow keys"><svg viewBox="0 0 12 20" width="12" height="20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:""}</section>`}
 /* Photo on the left; sets, tip and muscles beside it; coach, tips and swap in one row. */
 const topDense=(e,h)=>{const t=thumb(e)||gearIcon(e),m=mbox(MUSCLES[e.k],pic(EXPIC[e.k])?null:MIMG[e.k]);
@@ -1086,23 +1127,103 @@ const elapsed=()=>S.timer?(S.timer.paused??(Date.now()-S.timer.start)/1000):0;
 let tmOpen=false,tmFin=false,tmInfo={title:"Timer"},tmDotsKey="",holdFin=null;
 const niceCase=t=>t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase():t;
 function parseStep(n){const a=String(n).split(" · ").map(niceCase);if(a.length===2)return/^round/i.test(a[0])?{t:a[1],r:a[0]}:{t:a[0],r:a[1].charAt(0).toUpperCase()+a[1].slice(1)};return{t:niceCase(String(n)),r:""}}
-const isRest=t=>/rest|recover|cool/i.test(t);
-const RND={core9:{per:5,rounds:3,names:["Dead bugs","Side plank, left","Side plank, right","Bird dogs","Rest"]},climbers:{per:6,rounds:2,names:["Mountain climbers","Rest","Skater steps","Rest","High knees","Rest"]},core15:{per:4,rounds:4,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core7:{per:4,rounds:2,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core5:{per:3,rounds:2,names:["Dead bugs","Bicycle crunches","Rest"]}};
+const isRest=t=>/rest|recover|cool|march in/i.test(t);
+const RND={rope:{per:6,rounds:2,names:["Basic bounce","Rest","Side to side","Rest","Alternate feet","Rest"]},rope5:{per:2,rounds:5,names:["Jump rope","March in place"]},core9:{per:5,rounds:3,names:["Dead bugs","Side plank, left","Side plank, right","Bird dogs","Rest"]},climbers:{per:6,rounds:2,names:["Mountain climbers","Rest","Skater steps","Rest","High knees","Rest"]},core15:{per:4,rounds:4,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core7:{per:4,rounds:2,names:["Dead bugs","Bicycle crunches","Mountain climbers","Rest"]},core5:{per:3,rounds:2,names:["Dead bugs","Bicycle crunches","Rest"]}};
 function roundOf(mode,i){return RND[mode]?Math.floor(i/RND[mode].per):mode==="interval"?(i===0?-1:(i-1)>>1):-9}
 /* The full core circuit and its shorter version share one coach, timer and track player. */
-const isCirc=m=>m==="core5"||m==="core15"||m==="core7"||m==="core9"||m==="climbers";
+const isCirc=m=>m==="rope"||m==="rope5"||m==="core5"||m==="core15"||m==="core7"||m==="core9"||m==="climbers";
 /* The form tips for the exercise on screen, shown as a description under its name. A rest shows the exercise coming next. */
 function phaseTips(mode,i){
  const T=MODES[mode]?.alt&&MODES[mode].tips;if(!T||i==null)return"";
  if(mode==="core9")return i>13?"":T[i%5===4?0:i%5];
- if(mode==="climbers")return i>10?"":T[((i+1)>>1)%3];
+ if(mode==="climbers"||mode==="rope")return i>10?"":T[((i+1)>>1)%3];
+ if(mode==="rope5")return T[i%2];
  if(mode==="core5"){const x=i%3,n=x<2?x:(i<5?0:-1);return n<0?"":T[n]+(x<2?"\n"+T[2]:"")}
  if(isCirc(mode)){const x=i%4,n=x<3?x:(i<PHASES[mode].length-1?0:-1);return n<0?"":T[n]}
  return""}
+/* Jump rope, longest round: you jump until you trip or stop, tap anywhere, rest, and go again.
+   Times are kept in the day's cardio draft: rounds (seconds) and plan (how many rounds are listed). JM is the round or rest happening now. */
+let JM=null,jmAt=0,jmN=0;
+const JMREADY=8e3;
+const ropeBest=()=>Math.max(0,...live().flatMap(s=>s.cardio?.rounds||[]));
+const ropeLast=()=>Math.max(0,...(live().find(s=>s.cardio?.rounds)?.cardio.rounds||[]));
+const ropeMins=c=>{const r=c.rounds||[];return Math.max(1,Math.round((r.reduce((a,x)=>a+x,0)+60*Math.max(0,r.length-1))/60))};
+const roundsText=(c,html)=>{const r=c?.rounds;if(!r?.length)return"";const m=Math.max(...r),at=r.indexOf(m);return html?r.map((x,i)=>i===at&&r.length>1?`<b>${mmss(x)} ★</b>`:mmss(x)).join(" · "):r.map(mmss).join(", ")+(r.length>1?" (longest "+mmss(m)+")":"")};
+const jmCard=()=>{const c=S.drafts[JM?.day??S.day]?.cardio;return c?.mode==="ropemax"?c:null};
+async function jmSay(t){if(!tvOn())return;const n=++jmN;vox=vox||new Audio();await tvSay(t,1);if(n===jmN&&coach?.k==="timercue"&&!S.timer)coachStop()}
+function jmReady(ms=JMREADY){coachStop();trkStop();S.timer=null;hold=null;JM={day:S.day,phase:"ready",at:0,end:Date.now()+ms,said:{}};tmOpen=true;tmFin=false;holdFin=null;awake()}
+function jmGo(){
+ if(!JM){jmReady();if(tvOn()){vox=vox||new Audio();packReady(ROPEPACK).then(()=>{if(JM?.phase==="ready"&&JM.end-Date.now()>4500)jmSay("Get ready.")})}return}
+ if(JM.phase==="jump")jmStop();
+ else if(JM.phase==="ready")JM.end=Date.now();
+ else if(JM.phase==="rest")jmReady();
+ else{const c=jmCard();if(c.rounds.length>=c.plan){c.plan=c.rounds.length+1;c.done=false}jmNext()}}
+/* The next round, after whatever is left of a one-minute rest. */
+function jmNext(){const left=jmAt+S.settings.rest*1000-Date.now();if(left>JMREADY){JM={day:S.day,phase:"rest",at:0,end:Date.now()+left,said:{}};tmOpen=true;awake()}else jmReady()}
+function jmB(){
+ if(!JM)return;
+ if(JM.phase==="rest"){JM.end+=15e3;JM.said={};return}
+ if(JM.phase==="end"){const c=jmCard();c.mins=ropeMins(c);c.done=true;draft().at=Date.now();exOpen[S.day]="cardio"}
+ coachStop();JM=null;tmOpen=false}
+function jmStop(){
+ const now=Date.now(),c=jmCard();if(JM?.phase!=="jump"||now-JM.at<1000)return;
+ if(!c){JM=null;tmOpen=false;return}
+ c.rounds=(c.rounds||[]).concat(Math.max(1,Math.round((now-JM.at)/1000)));c.plan=Math.max(c.plan||2,c.rounds.length);jmAt=now;(S.drafts[JM.day]||{}).at=now;
+ const more=c.rounds.length<c.plan;JM={day:JM.day,phase:more?"rest":"end",at:now,end:now+S.settings.rest*1000,said:{}};
+ try{navigator.vibrate?.(60)}catch(e){}jmSay(more?"Round saved. Rest.":"All rounds done. Great work.");save();render()}
+const JMT=["","Thirty seconds.","One minute.","One minute thirty.","Two minutes.","Two minutes thirty.","Three minutes.","Three minutes thirty.","Four minutes.","Four minutes thirty.","Five minutes."];
+function jmTick(){
+ if(!JM)return;const j=JM,now=Date.now();
+ if(!jmCard()){JM=null;return}
+ if(j.phase==="ready"||j.phase==="rest"){
+  const left=Math.ceil((j.end-now)/1000);
+  if(j.phase==="rest"&&left===10&&!j.said.t){j.said.t=1;jmSay("Ten seconds. Pick up your rope.")}
+  if(left>=1&&left<=3&&!j.said[left]&&tvOn()){j.said[left]=1;const w=["","One","Two","Three"][left];cdPlay(w).then(ok=>{if(!ok)jmSay(w)})}
+  if(left<=0){
+   /* Came back late, or looking at another page: wait for a tap instead of timing a round nobody is jumping. */
+   if(now-j.end>4000||S.day!==j.day||view!=="log"||document.hidden){j.phase="end";render();return}
+   j.phase="jump";j.at=Math.max(j.end,now-250);j.said={};tmOpen=true;if(tvOn())jmSay("Go.");else alertNow(1)}}
+ else if(j.phase==="jump"){
+  const t=Math.floor((now-j.at)/1000),b=ropeBest(),q=t/30;
+  if(t&&t%30===0&&!j.said[t]){j.said[t]=1;if(JMT[q])jmSay(JMT[q])}
+  if(b&&t>b&&t%30>2&&t%30<27&&!j.said.b){j.said.b=1;jmSay("New best. Keep it smooth.")}
+  if(t>=3600)jmStop()}
+ const el=document.getElementById("jmc");if(el&&JM?.phase==="rest")el.textContent=mmss(Math.max(0,Math.ceil((JM.end-now)/1000)))}
+function jmDraw(){
+ const j=JM,c=jmCard(),el=document.getElementById("tm"),g=id=>document.getElementById(id),set=(id,v)=>{const n=g(id);if(n.textContent!==v)n.textContent=v};if(!c)return;
+ const r=c.rounds||[],plan=Math.max(c.plan||2,r.length),n=r.length+1,now=Date.now(),b=ropeBest(),left=Math.max(0,Math.ceil((j.end-now)/1000)),end=j.phase==="end",over=end&&r.length>=plan;
+ el.dataset.kind=j.phase==="jump"?"work":over?"done":"rest";el.dataset.paused="0";el.classList.toggle("tapstop",j.phase==="jump");
+ set("tm-title",MODES.ropemax.n);const btns=(p,q)=>{set("tm-pause",p);g("tm-pause").dataset.a="jmGo";const e=g("tm-end");e.hidden=!q;if(q)set("tm-end",q);e.dataset.a="jmB";document.querySelector(".tm-ctl").classList.toggle("one",!q)};
+ const desc=v=>{set("tm-desc",v);g("tm-desc").hidden=!v},bar=v=>{g("tm-fill").style.width=Math.max(0,Math.min(100,v))+"%"},next=v=>{g("tm-next").hidden=!v;set("tm-nx",v);set("tm-nxt","")};
+ const dots=g("tm-dots"),dk="jm"+plan;dots.hidden=false;if(tmDotsKey!==dk){dots.innerHTML=range(1,plan,1).map(x=>`<i>${x}</i>`).join("");tmDotsKey=dk}
+ dots.querySelectorAll("i").forEach((d,x)=>{const k=x<r.length?"done":x===r.length&&!over?"cur":"";if(d.className!==k)d.className=k});
+ if(j.phase==="jump"){const t=Math.floor((now-j.at)/1000);set("tm-kind","Go");set("tm-name","Round "+n);set("tm-round","");desc("Tap anywhere when you stop or trip");set("tm-clock",mmss(t));bar(b?t/b*100:0);set("tm-left",b?(t>b?"New best":"Best "+mmss(b)):"First time: this sets your best");next("");btns("Stop","");return}
+ if(j.phase==="ready"){set("tm-kind","Get ready");set("tm-name","Round "+n);set("tm-round","");desc("Put your phone where you can reach it and pick up your rope.");set("tm-clock",mmss(left));bar(100-left/8*100);set("tm-left",b?"Best "+mmss(b):"");next("");btns("Start now","Cancel");return}
+ if(j.phase==="rest"){set("tm-kind","Rest");set("tm-name","Round "+r.length+": "+mmss(r.at(-1)));set("tm-round",r.at(-1)>b&&b?"New best":"");desc("");set("tm-clock",mmss(left));bar(100-left/60*100);set("tm-left","");next("Round "+n);btns("Skip rest","+15 s");return}
+ const m=r.length?Math.max(...r):0;
+ set("tm-kind",over?"Complete":"Ready");set("tm-name",over?"Longest round":"Round "+n);set("tm-round",over&&b&&m>b?"New best":"");desc(over?r.map(mmss).join(" · "):"Tap when you're ready to go again.");set("tm-clock",mmss(m));bar(100);set("tm-left",over?mmss(r.reduce((a,x)=>a+x,0))+" of jumping in total":"Longest so far");next("");btns(over?"+ Add round":"Start round "+n,"Finish")}
+/* In a round the whole screen is the stop button. The click that follows the same tap must not press what appears under it. */
+{const tm=document.getElementById("tm");
+ tm.addEventListener("pointerdown",()=>{if(JM?.phase==="jump"){jmStop()}});
+ tm.addEventListener("click",ev=>{if(JM&&Date.now()-jmAt<700){ev.stopPropagation();ev.preventDefault()}},true)}
+function ropeMaxCard(c,fold,swap){
+ const r=c.rounds=c.rounds||[],plan=c.plan=Math.max(c.plan||2,r.length),m=r.length?Math.max(...r):0,b=ropeBest(),l=ropeLast(),on=JM?.day===S.day?JM:null,at=r.indexOf(m);
+ const x=(a,d,t,s)=>`<button class="rx" data-a="${a}" ${d} aria-label="${t}">${s}</button>`;
+ return`<section class="card${fold?" fo":""} jm" id="c-cardio">${fold?foldBtn("cardio",MODES.ropemax.n):""}<h2>${MODES.ropemax.n}</h2>${swap}
+ <div class="wub"><img src="gear/rope.jpg" alt="Jump rope" width="96" height="72"><div>${b?`<b>Best ${mmss(b)}</b><p class="sub">${l&&l!==b?"Last time "+mmss(l)+". ":""}A trip ends the round.</p>`:`<b>How long can you go?</b><p class="sub">Jump until you trip or your form slips, rest, repeat.</p>`}</div></div>
+ <div class="jml">${range(0,plan-1,1).map(i=>r[i]!=null?`<div class="jmr"><span class="lab">${i+1}</span><b>${mmss(r[i])}${i===at&&r.length>1?' <em>longest</em>':""}</b>${stepper("jmAdj",`data-i="${i}"`,"1 s","round "+(i+1)+" by a second")}${x("jmDel",`data-i="${i}"`,"Delete round "+(i+1),"✕")}</div>`:`<div class="jmr off"><span class="lab">${i+1}</span><b>–</b>${i===plan-1&&plan>1&&!on?x("jmDrop","","Remove round "+(i+1),"✕"):""}</div>`).join("")}</div>
+ ${m?`<p class="sub jmt">Longest <b>${mmss(m)}</b> · Total <b>${mmss(r.reduce((a,q)=>a+q,0))}</b>${b&&m>b?' · <b class="nb">New best</b>':""}</p>`:""}
+ ${on&&!tmOpen?`<button class="wide" data-a="tmOpen">Resting <span id="jmc">${mmss(Math.max(0,Math.ceil((on.end-Date.now())/1000)))}</span> · open timer</button>`:`<div class="wugo">${r.length<plan?btn("jmGo","Start round "+(r.length+1),"",null,r.length?"":"primary"):""}${btn("jmAdd","+ Add round")}</div>`}
+ ${r.length?effort("tmRpe","",c.rpe)+`<p style="margin:10px 0 0">${btn("tmDone",c.done?"✓ Logged":"Log it","",c.done,c.done?"wide":"wide primary")}</p>`:""}</section>`}
+/* The one timer belongs to the day's cardio, or to the jump rope warm-up when S.timer.warm is set. */
+const tmCard=t=>t.warm?{mode:"rope5"}:S.drafts[t.day]?.cardio;
+const cardioRun=()=>!!S.timer&&S.timer.day===S.day&&!S.timer.warm,warmRun=()=>!!S.timer&&S.timer.day===S.day&&!!S.timer.warm;
 function tmSync(){
- const el=document.getElementById("tm"),t=S.timer,c=t&&S.drafts[t.day]?.cardio,h=hold&&hold.day===S.day?hold:null,hl=!!(h&&tmOpen),live=!hl&&!!(t&&c&&tmOpen);
+ const el=document.getElementById("tm"),t=S.timer,c=t&&tmCard(t),h=hold&&hold.day===S.day?hold:null,hl=!!(h&&tmOpen),live=!hl&&!!(t&&c&&tmOpen);
  if(live)tmInfo={title:MODES[c.mode]?.alt?MODES[c.mode].n:"Treadmill"};
  if(hl)tmInfo={title:"Timed set"};
+ if(JM&&tmOpen&&S.day===JM.day&&view==="log"){el.hidden=false;document.body.classList.add("tmlock");jmDraw();return}
+ {const eb=document.getElementById("tm-end");if(eb.dataset.a!=="tmEnd"){eb.dataset.a="tmEnd";eb.textContent="End";el.classList.remove("tapstop")}}
  const show=hl||live||(tmOpen&&tmFin);el.hidden=!show;document.body.classList.toggle("tmlock",show);
  if(!show)return;
  const set=(id,v)=>{const n=document.getElementById(id);if(n.textContent!==v)n.textContent=v},desc=v=>{set("tm-desc",v);document.getElementById("tm-desc").hidden=!v};
@@ -1149,14 +1270,16 @@ function bdMark(p,run){
  const rd=document.getElementById("rdots");if(rd)rd.querySelectorAll("i").forEach((d,r)=>{d.className=dotCls(r,p,run,rd.dataset.mode)})}
 function breakdown(mode){const P=PHASES[mode],t=i=>mmss(P[i][1]);
  return[]}
+const modeN=k=>k==="ropemax"?MODES[k].n:MODES[k].n+" · "+MODES[k].mins+" min";
 function cardioCard(preset,fold){
- const c=cardioDraft(preset),run=S.timer&&S.timer.day===S.day,md=MODES[c.mode],alt=!!md.alt;
+ const c=cardioDraft(preset),run=cardioRun(),md=MODES[c.mode],alt=!!md.alt;
  const total=PHASES[c.mode].reduce((a,p)=>a+p[1],0),p=phaseAt(c.mode,run?elapsed():0)||{name:"Finished",left:0};
  const row=(f,l,v)=>`<div class="line"><span>${l}</span>${stepper("tm",`data-f="${f}"`,v,l)}</div>`;
  const sl=S.day+":cardio",open=swapOpen===sl,ch=alt?["steady"].concat((CALT[S.day]||[]).filter(k=>k!==c.mode)):CALT[S.day]||[];
- const swap=CALT[S.day]&&!c.done&&!run?ch.length===1?`<button class="swap one" data-a="cswap" data-s="${sl}" data-o="${ch[0]}">Switch to ${ch[0]==="steady"?"treadmill":MODES[ch[0]].n.toLowerCase()+" · "+MODES[ch[0]].mins+" min"}</button>`:`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":MODES[k].n+" · "+MODES[k].mins+" min"}</button>`).join("")}</div>`:""}`:"";
+ const swap=CALT[S.day]&&!c.done&&!run?ch.length===1?`<button class="swap one" data-a="cswap" data-s="${sl}" data-o="${ch[0]}">Switch to ${ch[0]==="steady"?"treadmill":modeN(ch[0]).toLowerCase()}</button>`:`<button class="swap" data-a="swapOpen" data-s="${sl}" aria-expanded="${open}">${alt?"Change exercise":"Swap to abs"}</button>${open?`<div class="swapopts">${ch.map(k=>`<button data-a="cswap" data-s="${sl}" data-o="${k}">${k==="steady"?"Treadmill":modeN(k)}</button>`).join("")}</div>`:""}`:"";
+ if(c.mode==="ropemax")return ropeMaxCard(c,fold,c.rounds?.length||JM?"":swap);
  return`<section class="card${fold?" fo":""}" id="c-cardio">${fold?foldBtn("cardio",alt?md.n:"Treadmill"):""}<h2>${alt?md.n:"Treadmill"}</h2>${alt?"":`<div class="seg">${Object.keys(MODES).filter(m=>!MODES[m].alt).map(m=>btn("mode",MODES[m].n,`data-m="${m}"`,c.mode===m)).join("")}</div>`}${swap}
- ${isCirc(c.mode)?`<div class="coach" id="coach-warmup" role="group" aria-label="Circuit intro">${warmInner()}</div>`:""}
+ ${c.mode==="rope"&&!run?`<img class="ropepic" src="gear/rope.jpg" alt="Jump rope" width="84" height="64">`:""}${isCirc(c.mode)?`<div class="coach" id="${coach?.wm?"coach-off":"coach-warmup"}" role="group" aria-label="Circuit intro">${coach?.wm?"":warmInner()}</div>`:""}
  <div class="clock" id="clock">${mmss(p.left)}</div><p id="phase" style="margin:0 0 4px;font-weight:700">${p.name}</p>${alt?`<p class="sub" id="phase-desc" style="white-space:pre-line;margin:0 0 8px">${esc(phaseTips(c.mode,p.i))}</p>`:""}<p class="sub" style="margin-bottom:10px">${mmss(total)} total${c.mode==="interval"?": 3 min warm-up, 6 × (1 min work, 2 min easy), 2 min cool-down":alt?": "+md.desc:""}</p>
  <div class="two col">${btn("tmGo",!run?"Start timer":S.timer.paused!=null?"Resume":"Pause")}${btn("tmReset","Reset","",undefined,"link")}</div>${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}
  ${alt?bdHtml(c.mode,run,p):`<div style="margin-top:10px">${row("speed","Speed (mph)",c.speed.toFixed(1))}${row("incline","Incline (%)",c.incline)}${row("mins","Duration (min)",c.mins)}</div>`}
@@ -1176,7 +1299,7 @@ function progressBar(){
  return`<div class="pbar${full?" full":""}" role="progressbar" aria-label="Sets completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div class="pbi"><div class="pb-top"><span class="pb-l">${full?(!lightOn()&&DAYS[S.day].items.at(-1).cardio&&!draft().cardio?.done?"Sets done. Cardio is next.":"All sets done. Add a note and finish."):"Sets completed"}</span><span class="pb-r">${done}<small>of ${total}</small></span></div>${meter}</div></div>`}
 function quickView(){
  const d=draft(),cur=d.cardio?.mode||"steady",tm=!MODES[cur].alt;
- const picks=[["steady","Treadmill run"],["core5","Abs 5 min"],["core9","Abs 9 min"],["core15","Abs 14 min"],["climbers","Conditioning 10 min"]];
+ const picks=[["steady","Treadmill run"],["core5","Abs 5 min"],["core9","Abs 9 min"],["core15","Abs 14 min"],["climbers","Conditioning 10 min"],["rope","Jump rope 10 min"],["ropemax","Jump rope longest round"]];
  const note=`<section class="card" id="c-note"><h2>Note</h2><textarea class="field note" id="note-draft" data-note="draft" rows="2" maxlength="1000" placeholder="Anything to remember? (optional)">${esc(d.note||"")}</textarea></section>`;
  return`<section class="card hub" id="c-hub">${hubSeg()}<div class="chips" role="group" aria-label="Quick add type" style="margin-top:10px">${picks.map(([m,n])=>btn("qpick",n,`data-m="${m}"`,m==="steady"?tm:cur===m)).join("")}</div></section>${cardioCard(cur)}${note}${btn("finish",`Save this entry · +${hpts(RP.add)}`,'id="c-finish"',null,"wide primary")}${stackMsg?`<p role="status">${stackMsg}</p>`:""}`}
 function logView(){
@@ -1247,7 +1370,7 @@ function chart(pts,u){
 }
 function workoutText(s){
  const L=[`${s.day<=4?dayTitle(s.day)+" · "+DAYS[s.day].tag:sTitle(s)} · ${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}`];
- if(s.cardio){const m=MODES[s.cardio.mode];L.push(m.alt?`${m.n} · ${s.cardio.mins} min`:`Treadmill · ${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%`)}
+ if(s.cardio){const m=MODES[s.cardio.mode];L.push(m.alt?`${m.n} · ${roundsText(s.cardio)||s.cardio.mins+" min"}`:`Treadmill · ${s.cardio.mins} min · ${s.cardio.speed} mph · ${s.cardio.incline}%`)}
  for(const[k,x]of Object.entries(s.ex)){const e=ALL[k];if(!e||!x.sets.length)continue;let t;
   if(e.time)t=x.sets.map(q=>q.r+" s").join(", ");
   else{const g=[];x.sets.forEach(q=>{const l=g[g.length-1];if(l&&l.w===q.w)l.r.push(q.r);else g.push({w:q.w,r:[q.r]})});
@@ -1386,7 +1509,7 @@ function histRow(s,i,num,ups){
  const meta=[n?n+" set"+(n===1?"":"s"):"",c?c.mins+" min":""].filter(Boolean).join(" · ");
  return`<div class="hw"><button class="hwh" data-a="hopen" data-id="${s.id}" aria-expanded="${o}"><span class="hn" aria-label="Entry ${num}">#${num}</span><b>${sTitle(s)}</b><span class="hd">${date(s.at)}${s.easy?" · Easy":s.deload?" · Deload":""}</span><span class="hm">${ups.length?`<em aria-label="${ups.length} level-up${ups.length===1?"":"s"}">↑${ups.length}</em> `:""}${meta}</span></button>${o?`<div class="hwb">${upChips(ups)}
  ${ex.map(([k,x])=>`<div class="hl"><span class="hx">${ALL[k].name}</span><span class="hv">${setText(k,x)}</span><span class="hr">${x.clean===false?'<i>form</i> ':""}${rpe(x.rpe)}</span></div>${x.note||x.from&&ALL[x.from]?`<p class="hq">${[x.from&&ALL[x.from]?"Instead of "+ALL[x.from].name:"",esc(x.note||"")].filter(Boolean).join(" · ")}</p>`:""}`).join("")}
- ${c?`<div class="hl"><span class="hx">${MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"}</span><span class="hv">${c.mins} min${MODES[c.mode].alt?"":` · ${c.speed} mph · ${c.incline}%`}</span><span class="hr">${rpe(c.rpe)}</span></div>`:""}
+ ${c?`<div class="hl"><span class="hx">${MODES[c.mode].alt?MODES[c.mode].n:"Treadmill"}</span><span class="hv">${roundsText(c,1)||c.mins+" min"}${MODES[c.mode].alt?"":` · ${c.speed} mph · ${c.incline}%`}</span><span class="hr">${rpe(c.rpe)}</span></div>`:""}
  ${s.note&&editNote!==s.id?`<p class="hq hnote">${esc(s.note)}</p>`:""}${editNote===s.id?`<textarea class="field note" id="note-${s.id}" data-note="${s.id}" rows="2" maxlength="1000" placeholder="Add a note about this workout">${esc(s.note||"")}</textarea>`:""}
  <div class="hacts">${btn("share","Share",`data-id="${s.id}"`,null,"link")}${btn("editNote",editNote===s.id?"Done":s.note?"Edit note":"Add note",`data-id="${s.id}"`,null,"link")}${btn("del",confirmDel===s.id?"Tap again to delete":"Delete",`data-id="${s.id}"`,null,"link")}</div></div>`:""}</div>`}
 function histView(){
@@ -1502,7 +1625,7 @@ function slidePill(){for(const id of["days","tabs"]){const el=document.getElemen
  el.style.setProperty("--r",getComputedStyle(b).borderTopLeftRadius)}}
 addEventListener("resize",slidePill);
 /* When a tap opens, closes or resizes something, what moved glides to its new place and what is new fades in. */
-{const GLIDE=["exo","orderReset","fold","ssSet","ssEdit","swapOpen","zoom","set","setHelp","hopen","hall"],SEL="#main>:not(.pbar),#main .card>*";let was=null;
+{const GLIDE=["jmAdd","jmDrop","jmDel","wuPick","wuDone","exo","orderReset","fold","ssSet","ssEdit","swapOpen","zoom","set","setHelp","hopen","hall"],SEL="#main>:not(.pbar),#main .card>*";let was=null;
  const seen=()=>new Map([...document.querySelectorAll(SEL)].map(n=>[n,n.getBoundingClientRect()]));
  addEventListener("click",ev=>{const b=ev.target.closest?.("[data-a]");was=b&&GLIDE.includes(b.dataset.a)&&!matchMedia("(prefers-reduced-motion:reduce)").matches?seen():null},true);
  addEventListener("click",()=>{const old=was;was=null;if(!old)return;
@@ -1537,7 +1660,7 @@ function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioCon
 let wl=null,wlBusy=false,wlRetry=0,lastTouch=Date.now();
 function wantAwake(){
  if(document.hidden||ovrOn())return false;
- if(S.restEnd||hold||coach||(S.timer&&S.timer.paused==null))return true;
+ if(S.restEnd||hold||JM||coach||(S.timer&&S.timer.paused==null))return true;
  const live=Object.values(S.drafts).some(d=>Object.values(d.ex||{}).some(x=>x.done?.some(Boolean))||d.cardio?.done);
  return live&&Date.now()-lastTouch<45*60e3}
 async function awake(){
@@ -1557,7 +1680,7 @@ function alertNow(times=2){
 }
 function startRest(){S.restEnd=Date.now()+S.settings.rest*1000;awake();tick()}
 function tick(){
- trkSync();
+ trkSync();jmTick();
  const r=document.getElementById("rest");
  if(S.restEnd){const left=Math.ceil((S.restEnd-Date.now())/1000);
   if(left<=0){S.restEnd=0;save();alertNow()}else document.getElementById("restT").textContent=mmss(left)}
@@ -1566,12 +1689,13 @@ function tick(){
   if(hold.paused!=null){}
   else if(left<=0){const{e,i,day}=hold;hold=null;alertNow(3);if(tmOpen&&day===S.day){tmFin=true;holdFin={title:"Timed set",txt:e.name+" · set "+(i+1)+" of "+e.sets,sub:e.norest?"":"Rest timer started"}}if(day===S.day){const x=dx(e);x.done[i]={w:null};effOpen(e);if(!e.norest)startRest();render()}}
   else{const b=document.querySelector(`[data-a=hold][data-k="${hold.e.k}"][data-i="${hold.i}"]`);if(b)b.textContent=left}}
- if(S.timer&&S.timer.paused==null){const c=S.drafts[S.timer.day]?.cardio,p=c&&phaseAt(c.mode,elapsed()),id=p?p.i:-1;
+ if(S.timer&&S.timer.paused==null){const c=tmCard(S.timer),p=c&&phaseAt(c.mode,elapsed()),id=p?p.i:-1;
   const vc=c&&isCirc(c.mode)&&tvOn();
   if(lastPhase!=null&&id!==lastPhase&&!vc)alertNow(p&&p.name.startsWith("WORK")?3:2);lastPhase=id;
   if(vc&&!TRK)timerCues(p,c.mode);
-  if(S.timer.day===S.day&&view==="log"){const k=document.getElementById("clock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("phase").textContent=p?p.name:"Finished";const d=document.getElementById("phase-desc");if(d){const t=p?phaseTips(c.mode,p.i):"";if(d.textContent!==t)d.textContent=t}bdMark(p,true)}}
-  if(!p){if(tmOpen)tmFin=true;S.timer=null;lastPhase=null;save();render()}}
+  if(warmRun()&&view==="log"){const k=document.getElementById("wclock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("wphase").textContent=p?p.name:"Finished"}}
+  else if(S.timer.day===S.day&&view==="log"){const k=document.getElementById("clock");if(k){k.textContent=mmss(p?p.left:0);document.getElementById("phase").textContent=p?p.name:"Finished";const d=document.getElementById("phase-desc");if(d){const t=p?phaseTips(c.mode,p.i):"";if(d.textContent!==t)d.textContent=t}bdMark(p,true)}}
+  if(!p){if(tmOpen)tmFin=true;if(S.timer.warm)(S.drafts[S.timer.day]||(S.drafts[S.timer.day]={ex:{},cardio:null})).wuDone=true;S.timer=null;lastPhase=null;save();render()}}
  tmSync();
 }
 
@@ -1661,13 +1785,23 @@ function warmInner(){
  const c=coach&&coach.k==="warmup"?coach:null;
  if(c)return btn("coachStop","■ Stop",`data-k="warmup"`,null,"go")+(c.mode==="circuit"&&TRK?btn("trkTog",TRK.el.paused?"Resume":"Pause"):"")+(c.mode==="circuit"&&c.phase==="brief"?btn("coachSkip","Skip intro",`data-k="warmup"`):"")+`<p class="cstat" aria-live="off"><b>${esc(c.stage)}</b><span>${esc(c.warn||c.cap)}</span></p>`;
  return""}
-/* Days that end with cardio open with a short walk, and the spoken intro lives here. */
+/* The warm-up opens the day, and the spoken intro lives here. */
 function introInner(){
  const c=coach&&coach.k==="dayintro"?coach:null;
  return c?btn("coachStop","■ Stop",`data-k="dayintro"`,null,"go")+`<p class="cstat" aria-live="off"><b>${esc(c.stage)}</b><span>${esc(c.warn||c.cap)}</span></p>`
   :btn("warm","▶ Play "+dayTitle(S.day)+" intro","",null,"go")}
 /* Day 3 has its own core warm-up, so it gets the intro button without the walk. */
-const walkCard=()=>S.day===2?`<section class="card" id="c-warm"><div class="coach" id="coach-dayintro" style="margin-top:0" role="group" aria-label="${dayTitle(2)} intro">${introInner()}</div></section>`:S.day<=4&&WARM["d"+S.day]?`<section class="card" id="c-warm"><h2>Warm-up walk</h2><p class="sub">5 minutes on the treadmill, easy pace. You should be able to talk the whole time.</p><div class="coach" id="coach-dayintro" role="group" aria-label="${dayTitle(S.day)} intro">${introInner()}</div></section>`:"";
+/* Your warm-up for Days 1, 2 and 4. The choice is remembered for each day; Skip lasts for this workout. Day 2 starts on Skip, since face pulls already warm you up. */
+const wuPick=()=>S.drafts[S.day]?.wuSkip?"skip":S.settings.wu?.[S.day]||(WARM["d"+S.day]?"walk":"skip");
+function warmCard(){
+ const p=wuPick(),run=warmRun(),ph=run?phaseAt("rope5",elapsed()):null,dn=!!S.drafts[S.day]?.wuDone&&p!=="skip",busy=!!coach?.wm,rope2=p==="rope"&&S.day===4&&DAYS[4].items.some(t=>t.cardio&&(t.mode==="rope"||t.mode==="ropemax"));
+ return`<section class="card wu" id="c-warm"><div class="wuh"><h2>Warm-up${p==="skip"?" <small>optional</small>":""}</h2>${dn?'<span class="ok">✓ Done</span>':""}</div>
+ <div class="seg" role="group" aria-label="Warm-up">${[["walk","Walk"],["rope","Jump rope"],["skip","Skip"]].map(([k,n])=>btn("wuPick",n,`data-v="${k}"`,p===k)).join("")}</div>
+ ${p==="walk"?`<div class="wub"><p class="sub">5 minutes on the treadmill, easy pace. You should be able to talk the whole time.</p>${btn("wuDone",dn?"✓":"Done",'aria-label="Warm-up done"',dn)}</div>`:""}
+ ${p==="rope"?`<div class="wub"><img src="gear/rope.jpg" alt="Jump rope" width="96" height="72"><div>${run?`<div class="clock" id="wclock">${mmss(ph?ph.left:0)}</div><p id="wphase">${ph?ph.name:"Finished"}</p>`:`<b>5 rounds · 5 min</b><p class="sub">30 s easy rope, 30 s march in place</p>`}</div></div>${rope2?'<p class="sub wun">You finish on jump rope today. A walk here saves your calves.</p>':""}
+ <div class="coach" id="${busy?"coach-warmup":"coach-wuoff"}" role="group" aria-label="Warm-up intro">${busy?warmInner():""}</div>${busy?"":`<div class="wugo">${btn("wuGo",!run?(dn?"Start again":"Start timer"):S.timer.paused!=null?"Resume":"Pause")}${run?btn("tmReset","Reset","",undefined,"link"):""}</div>`}${run&&!tmOpen?btn("tmOpen","Open full-screen timer","",undefined,"swap"):""}`:""}
+ ${WARM["d"+S.day]?`<div class="coach" id="coach-dayintro" role="group" aria-label="${dayTitle(S.day)} intro">${introInner()}</div>`:""}</section>`}
+const walkCard=()=>S.day===2?`<section class="card" id="c-warm"><div class="coach" id="coach-dayintro" style="margin-top:0" role="group" aria-label="${dayTitle(2)} intro">${introInner()}</div></section>`:S.day<=4?warmCard():"";
 function coachInner(e){
  if(e.intro)return introInner();
  if(e.warm)return warmInner();
@@ -1692,13 +1826,13 @@ function coachSetup(){
 /* Change the number after v= whenever clips are added, so phones never reuse an older list. */
 fetch("coach/manifest.json?v=17").then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{}}).catch(()=>{});
 /* Day 3's clips come in one file (sentence -> mp3 in base64), loaded the first time that day is on screen. */
-const PACK={};let packP=null,packOk=false;
-function packLoad(){return packP=packP||fetch("coach/day3-v1.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j)PACK[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0))],{type:"audio/mpeg"}));packOk=true}).catch(()=>{packP=null})}
+const PACK={},PK={},PKOK={},ROPEPACK="coach/rope-v2.json";
+function packLoad(u="coach/day3-v1.json"){return PK[u]=PK[u]||fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j)PACK[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0))],{type:"audio/mpeg"}));PKOK[u]=true}).catch(()=>{PK[u]=null})}
 /* If the tap comes before the file has loaded, a muted clip keeps the audio element unlocked on iPhone while it waits. */
-async function packReady(){
- if(packOk)return;
+async function packReady(u="coach/day3-v1.json"){
+ if(PKOK[u])return;
  if(vox&&CLIPS.One)try{vox.onended=vox.onerror=vox.onplaying=null;vox.muted=true;vox.src="coach/"+CLIPS.One;vox.play().catch(()=>{})}catch(e){}
- await Promise.race([packLoad(),new Promise(r=>setTimeout(r,8000))]);if(vox){vox.pause();vox.muted=false}}
+ await Promise.race([packLoad(u),new Promise(r=>setTimeout(r,8000))]);if(vox){vox.pause();vox.muted=false}}
 const voxBusy=()=>!!(vox&&!vox.paused&&!vox.ended)||(canSpeak()&&speechSynthesis.speaking);
 function speak(text){return new Promise(res=>{
  const c=coach;if(!c){res(false);return}
@@ -1800,7 +1934,9 @@ async function runCoach(e,mode){
  end()}
 /* Core circuit timer: spoken intro when you tap Start, then a spoken cue for each exercise, "what's next" and a 3-2-1 before every change. */
 const CIRC={"brief": ["Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round.", "Get a mat and lie on your back. I'll walk you through each move first.", "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips.", "This works your deep core muscles.", "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower.", "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised.", "This works your abs and the muscles along your sides.", "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck.", "Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line.", "This works your core, shoulders and legs, and gets your heart rate up.", "Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks.", "Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for dead bugs. The first round starts after the countdown."], "first": ["Round one of four. Dead bugs.", "Round two of four. Dead bugs.", "Round three of four. Dead bugs.", "Round four of four. Dead bugs."], "start": ["", "Bicycle crunches.", "Mountain climbers.", "Rest. Shake it out, sip some water, and breathe."], "lastRest": "Last rest. Great work.", "tip": ["Press your lower back into the floor and move opposite arm and leg slowly.", "Bring your elbow toward the opposite knee, without pulling on your neck.", "Keep your hands under your shoulders and your hips level."], "mid": [["Low back flat on the floor.", "Slow and controlled."], ["Rotate from your ribs.", "Keep your neck relaxed."], ["Hips level.", "Drive your knees in."]], "next": ["Next: bicycle crunches.", "Next: mountain climbers.", "Next: rest."], "nextRound": ["Next: round two. Dead bugs.", "Next: round three. Dead bugs.", "Next: round four. Dead bugs."], "nextEnd": "Next: all done.", "done": "Circuit complete. Great work. Log it when you're ready."};
-const CIRCS={core5:{"brief": ["Core warm-up. Two rounds of dead bugs and bicycle crunches, with a short rest after each round. It takes five minutes.", "Get a mat and lie on your back. I'll walk you through both moves first.", "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips.", "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower.", "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised.", "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck.", "This is a warm-up, so keep it easy. You should finish feeling ready, not tired.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for dead bugs. The first round starts after the countdown."], "start12": ["Round one of two. Dead bugs.", "Bicycle crunches.", "Rest. Breathe slowly.", "Round two of two. Dead bugs.", "Bicycle crunches.", "Last rest. Great work."], "next12": ["Next: bicycle crunches.", "Next: rest.", "Next: round two. Dead bugs.", "Next: bicycle crunches.", "Next: rest.", "Next: all done."], "tip12": ["Press your lower back into the floor and move opposite arm and leg slowly.", "Bring your elbow toward the opposite knee, without pulling on your neck.", null, null, null, null], "mid12": ["Keep your breathing steady and your ribs down.", "Slow and controlled.", null, "Low back flat on the floor.", "Rotate from your ribs.", null], "done": "Core warm-up complete. Log it, then head to your first exercise."},
+const CIRCS={rope:{"brief": ["Jump rope intervals. Two rounds of basic bounce, side to side and alternate feet. Forty-five seconds on, forty-five seconds of rest.", "First, basic bounce. Keep your feet together and jump just high enough to clear the rope. Land softly on the balls of your feet, with your knees loose.", "Next, side to side. Same small jump, moving a few inches left, then right.", "Last, alternate feet. Jog in place over the rope, one foot at a time.", "Turn the rope with your wrists, not your arms. If you trip, reset and keep going. No rope, or low on space? Do the same jumps without it.", "Before every change, I'll tell you what's next, then count you down.", "Pick up your rope and find some space. The first round starts after the countdown."], "start12": ["Round one of two. Basic bounce.", "Rest. Breathe slowly.", "Side to side.", "Rest. Breathe slowly.", "Alternate feet.", "Rest. Breathe slowly.", "Round two of two. Basic bounce.", "Rest. Breathe slowly.", "Side to side.", "Rest. Breathe slowly.", "Alternate feet.", "Cool down. Walk slowly until your breathing settles, then stretch your calves and shoulders."], "next12": ["Next: rest.", "Next: side to side.", "Next: rest.", "Next: alternate feet.", "Next: rest.", "Next: round two. Basic bounce.", "Next: rest.", "Next: side to side.", "Next: rest.", "Next: alternate feet.", "Next: cool down.", "Next: all done."], "tip12": ["Small jumps, soft landings.", null, "Just a few inches each way.", null, "Light and quick, like a jog in place.", null, null, null, null, null, null, null], "mid12": [null, null, null, null, null, null, "Elbows close, wrists turning.", null, "Stay low and light.", null, "Shoulders relaxed. Nearly there.", null], "done": "Jump rope complete. Great work. Log it when you're ready."},
+ rope5:{"brief": ["Jump rope warm-up. Five easy rounds of thirty seconds on the rope, then thirty seconds of marching. It takes five minutes.", "Keep your feet together and jump just high enough to clear the rope. Land softly on the balls of your feet, with your knees loose.", "Turn the rope with your wrists and keep it easy. You should still be able to talk. No rope, or low on space? Do the same jumps without it.", "Pick up your rope and find some space. We start after the countdown."], "start12": ["Round one of five. Jump rope.", "March in place.", "Round two of five. Jump rope.", "March in place.", "Round three of five. Jump rope.", "March in place.", "Round four of five. Jump rope.", "March in place.", "Last round. Jump rope.", "March in place and let your breathing settle."], "next12": ["Next: march in place.", "Next: round two.", "Next: march in place.", "Next: round three.", "Next: march in place.", "Next: round four.", "Next: march in place.", "Next: last round.", "Next: march in place.", "Next: all done."], "tip12": ["Small jumps, soft landings.", "Lift your knees and swing your arms.", "Elbows close to your sides.", null, "Knees loose.", null, "Shoulders relaxed.", null, null, null], "mid12": [null, null, null, null, null, null, null, null, null, null], "done": "Warm-up complete. Get some water, then head to your first exercise."},
+ core5:{"brief": ["Core warm-up. Two rounds of dead bugs and bicycle crunches, with a short rest after each round. It takes five minutes.", "Get a mat and lie on your back. I'll walk you through both moves first.", "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips.", "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower.", "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised.", "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck.", "This is a warm-up, so keep it easy. You should finish feeling ready, not tired.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for dead bugs. The first round starts after the countdown."], "start12": ["Round one of two. Dead bugs.", "Bicycle crunches.", "Rest. Breathe slowly.", "Round two of two. Dead bugs.", "Bicycle crunches.", "Last rest. Great work."], "next12": ["Next: bicycle crunches.", "Next: rest.", "Next: round two. Dead bugs.", "Next: bicycle crunches.", "Next: rest.", "Next: all done."], "tip12": ["Press your lower back into the floor and move opposite arm and leg slowly.", "Bring your elbow toward the opposite knee, without pulling on your neck.", null, null, null, null], "mid12": ["Keep your breathing steady and your ribs down.", "Slow and controlled.", null, "Low back flat on the floor.", "Rotate from your ribs.", null], "done": "Core warm-up complete. Log it, then head to your first exercise."},
  core9:{"brief": ["Core circuit. Three rounds of dead bugs, side planks and bird dogs, with a short rest after each round. It takes nine minutes.", "Get a mat. I'll walk you through each move first.", "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips. Lower your opposite arm and leg slowly, then switch.", "Keep your lower back pressed into the floor the whole time.", "Next, side planks. Lie on your left side with your elbow under your shoulder, then lift your hips into a straight line. After thirty seconds, switch to your right.", "If your form slips, bend your knees and hold from there. That's a good version too.", "Last, bird dogs. On your hands and knees, reach one arm forward and the opposite leg back. Pause, then switch sides.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for dead bugs. The first round starts after the countdown."], "start12": ["Round one of three. Dead bugs.", "Side plank, left side.", "Switch to your right side.", "Bird dogs.", "Rest. Breathe slowly.", "Round two of three. Dead bugs.", "Side plank, left side.", "Switch to your right side.", "Bird dogs.", "Rest. Breathe slowly.", "Round three of three. Dead bugs.", "Side plank, left side.", "Switch to your right side.", "Bird dogs.", "Last rest. Great work."], "next12": ["Next: side plank, left side.", "Next: right side.", "Next: bird dogs.", "Next: rest.", "Next: round two. Dead bugs.", "Next: side plank, left side.", "Next: right side.", "Next: bird dogs.", "Next: rest.", "Next: round three. Dead bugs.", "Next: side plank, left side.", "Next: right side.", "Next: bird dogs.", "Next: rest.", "Next: all done."], "tip12": ["Press your lower back into the floor and move slowly.", "Lift your hips and keep your body in one line.", "Elbow under your shoulder, hips high.", "Keep your hips level and your back flat.", null, null, null, null, null, null, null, null, null, null, null], "mid12": [null, null, null, null, null, "Low back flat on the floor.", "Hips high.", "Hips high.", "Reach long, and pause.", null, "Slow and controlled.", "Keep breathing.", "Keep breathing.", "Hips level.", null], "done": "Circuit complete. Great work. Log it when you're ready."},core15:CIRC,core7:Object.assign({},CIRC,{brief:["Short core circuit. Two rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."].concat(CIRC.brief.slice(1)),first:["Round one of two. Dead bugs.", "Round two of two. Dead bugs."],nextRound:CIRC.nextRound.slice(0,1)}),
  climbers:{"brief": ["Conditioning intervals. Two rounds of mountain climbers, skater steps and high knees. Forty-five seconds on, forty-five seconds of rest.", "First, mountain climbers. Start in a high plank with your hands under your shoulders. Drive one knee toward your chest, then switch.", "Next, skater steps. Step or hop from side to side, land softly with a bent knee, and let your arms swing.", "Last, high knees. Run in place and lift your knees toward hip height. March in place if you want it easier.", "Aim for a hard but steady pace. You should finish each one feeling like you could do a little more.", "Before every change, I'll tell you what's next, then count you down.", "Get into position for mountain climbers. The first round starts after the countdown."], "start12": ["Round one of two. Mountain climbers.", "Rest. Breathe slowly.", "Skater steps.", "Rest. Breathe slowly.", "High knees.", "Rest. Breathe slowly.", "Round two of two. Mountain climbers.", "Rest. Breathe slowly.", "Skater steps.", "Rest. Breathe slowly.", "High knees.", "Cool down. Walk slowly until your breathing settles, then stretch your legs and shoulders."], "next12": ["Next: rest.", "Next: skater steps.", "Next: rest.", "Next: high knees.", "Next: rest.", "Next: round two. Mountain climbers.", "Next: rest.", "Next: skater steps.", "Next: rest.", "Next: high knees.", "Next: cool down.", "Next: all done."], "tip12": ["Keep your hands under your shoulders and your hips level.", null, "Land softly, with your knee over your toes.", null, "Stay tall and light on your feet.", null, null, null, null, null, null, null], "mid12": [null, null, null, null, null, null, "Hips level.", null, "Land softly.", null, "Chest tall.", null], "done": "Intervals complete. Great work. Log it when you're ready."}};
 const tvOn=()=>CS().tv!==false;
@@ -1834,11 +1970,11 @@ function timerCues(p,m){
  if(p.left===7&&!tcF.next){tcF.next=1;tvSay(cNext(i,m),1)}
  for(const w of[3,2,1])if(p.left===w&&!tcF[w]){tcF[w]=1;const n=["","One","Two","Three"][w];cdPlay(n).then(ok=>{if(!ok)tvSay(n,1)})}}
 const circBusy=()=>!!coach&&coach.k==="warmup"&&coach.mode==="circuit";
-function startTimer(){S.timer={day:S.day,start:Date.now()};lastPhase=0;tcI=-2;tmOpen=true;tmFin=false;holdFin=null;awake()}
+function startTimer(warm){JM=null;S.timer={day:S.day,start:Date.now()};if(warm)S.timer.warm=true;lastPhase=0;tcI=-2;tmOpen=true;tmFin=false;holdFin=null;awake()}
 async function runCircuitClips(m){
  coachStop();
  const id=++coachId;
- coachE={k:"warmup",warm:true};coach={id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
+ coachE={k:"warmup",warm:true};coach={id,k:"warmup",wm:m==="rope5",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
  awake();coachUI();
  const alive=()=>!!coach&&coach.id===id;
  for(const t of CIRCS[m].brief){if(!alive())return;if(coach.skip)break;await speak(t)}
@@ -1846,10 +1982,12 @@ async function runCircuitClips(m){
  coach.phase="count";coach.stage="Get ready";coachUI();
  for(const w of["Three","Two","One"]){if(!alive())return;if(!await cdPlay(w)&&!await speak(w))return;if(!await nap(450))return}
  if(!alive())return;
- coach=null;coachUI();startTimer();render();tick()}
+ coach=null;coachUI();startTimer(m==="rope5");render();tick()}
 /* Core circuit as one continuous audio track, so it keeps playing with the phone locked or in another app.
    The track is the clock: the on-screen timer follows its position. If it can't play, the separate clips above take over. */
-const TRACKS={core5:{"src": "coach/warmup-v1.mp3", "go": 51.42, "t0": 54.42, "intro": [[0.5, "Core warm-up. Two rounds of dead bugs and bicycle crunches, with a short rest after each round. It takes five minutes."], [8.4, "Get a mat and lie on your back. I'll walk you through both moves first."], [12.38, "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."], [18.13, "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."], [25.07, "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."], [31.41, "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."], [38.06, "This is a warm-up, so keep it easy. You should finish feeling ready, not tired."], [42.76, "Before every change, I'll tell you what's next, then count you down."], [46.65, "Get into position for dead bugs. The first round starts after the countdown."]]},
+const TRACKS={rope:{"src": "coach/rope-v1.mp3", "go": 45.75, "t0": 48.75, "intro": [[0.5, "Jump rope intervals. Two rounds of basic bounce, side to side and alternate feet. Forty-five seconds on, forty-five seconds of rest."], [9.7, "First, basic bounce. Keep your feet together and jump just high enough to clear the rope. Land softly on the balls of your feet, with your knees loose."], [18.7, "Next, side to side. Same small jump, moving a few inches left, then right."], [23.65, "Last, alternate feet. Jog in place over the rope, one foot at a time."], [28.3, "Turn the rope with your wrists, not your arms. If you trip, reset and keep going. No rope, or low on space? Do the same jumps without it."], [36.79, "Before every change, I'll tell you what's next, then count you down."], [40.64, "Pick up your rope and find some space. The first round starts after the countdown."]]},
+ rope5:{"src": "coach/rope-warmup-v1.mp3", "go": 28.32, "t0": 31.32, "intro": [[0.5, "Jump rope warm-up. Five easy rounds of thirty seconds on the rope, then thirty seconds of marching. It takes five minutes."], [8.42, "Keep your feet together and jump just high enough to clear the rope. Land softly on the balls of your feet, with your knees loose."], [15.71, "Turn the rope with your wrists and keep it easy. You should still be able to talk. No rope, or low on space? Do the same jumps without it."], [23.95, "Pick up your rope and find some space. We start after the countdown."]]},
+ core5:{"src": "coach/warmup-v1.mp3", "go": 51.42, "t0": 54.42, "intro": [[0.5, "Core warm-up. Two rounds of dead bugs and bicycle crunches, with a short rest after each round. It takes five minutes."], [8.4, "Get a mat and lie on your back. I'll walk you through both moves first."], [12.38, "First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."], [18.13, "Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."], [25.07, "Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."], [31.41, "Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."], [38.06, "This is a warm-up, so keep it easy. You should finish feeling ready, not tired."], [42.76, "Before every change, I'll tell you what's next, then count you down."], [46.65, "Get into position for dead bugs. The first round starts after the countdown."]]},
  core9:{"src":"coach/core-v2.mp3","go":54.42,"t0":57.42,"intro":[[0.5,"Core circuit. Three rounds of dead bugs, side planks and bird dogs, with a short rest after each round. It takes nine minutes."],[8.82,"Get a mat. I'll walk you through each move first."],[11.62,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips. Lower your opposite arm and leg slowly, then switch."],[20.56,"Keep your lower back pressed into the floor the whole time."],[23.67,"Next, side planks. Lie on your left side with your elbow under your shoulder, then lift your hips into a straight line. After thirty seconds, switch to your right."],[33.3,"If your form slips, bend your knees and hold from there. That's a good version too."],[38.03,"Last, bird dogs. On your hands and knees, reach one arm forward and the opposite leg back. Pause, then switch sides."],[45.65,"Before every change, I'll tell you what's next, then count you down."],[49.49,"Get into position for dead bugs. The first round starts after the countdown."]]},
  climbers:{"src":"coach/conditioning-v1.mp3","go":45.54,"t0":48.54,"intro":[[0.5,"Conditioning intervals. Two rounds of mountain climbers, skater steps and high knees. Forty-five seconds on, forty-five seconds of rest."],[9.46,"First, mountain climbers. Start in a high plank with your hands under your shoulders. Drive one knee toward your chest, then switch."],[17.1,"Next, skater steps. Step or hop from side to side, land softly with a bent knee, and let your arms swing."],[24.27,"Last, high knees. Run in place and lift your knees toward hip height. March in place if you want it easier."],[30.88,"Aim for a hard but steady pace. You should finish each one feeling like you could do a little more."],[36.3,"Before every change, I'll tell you what's next, then count you down."],[40.15,"Get into position for mountain climbers. The first round starts after the countdown."]]},
  core15:{"src":"coach/circuit-v1.mp3","go":76.42,"t0":79.42,"intro":[[0.5,"Core circuit. Four rounds of dead bugs, bicycle crunches and mountain climbers, with a rest after each round."],[7.54,"Get a mat and lie on your back. I'll walk you through each move first."],[11.38,"First, dead bugs. Lie on your back with your arms straight up and your knees bent over your hips."],[17.08,"This works your deep core muscles."],[19.11,"Press your lower back into the floor. Lower your opposite arm and leg slowly, then switch. Breathe out as you lower."],[26.0,"Next, bicycle crunches. Lie on your back with your hands lightly behind your head and your legs raised."],[32.29,"This works your abs and the muscles along your sides."],[35.43,"Bring one elbow toward the opposite knee as you straighten the other leg. Move slowly, and don't pull on your neck."],[42.03,"Last, mountain climbers. Start in a high plank with your hands under your shoulders and your body in one line."],[48.55,"This works your core, shoulders and legs, and gets your heart rate up."],[52.4,"Drive one knee toward your chest, then switch. Keep your hips level, and slow down before your form breaks."],[58.65,"Each round has a minute of dead bugs, a minute of bicycle crunches, forty-five seconds of mountain climbers, and forty-five seconds of rest."],[67.65,"Before every change, I'll tell you what's next, then count you down."],[71.49,"Get into position for dead bugs. The first round starts after the countdown."]]},
@@ -1871,10 +2009,10 @@ function trkFail(){
  if(ph==="intro"){coachStop();runCircuitClips(m)}
  else if(S.timer&&S.timer.trk){delete S.timer.trk;if(S.timer.paused!=null){S.timer.start=Date.now()-S.timer.paused*1000;delete S.timer.paused}tick()}}
 function trkBegin(at,phase,mode){
- trkStop();if(phase==="intro")coachStop();
+ JM=null;trkStop();if(phase==="intro")coachStop();
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
  const el=TEL=TEL||new Audio(),me=TRK={el,phase,id:0,mode,tr:TRACKS[mode]};
- if(phase==="intro"){me.id=++coachId;coachE={k:"warmup",warm:true};coach={id:me.id,k:"warmup",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"Loading the audio…",rep:0,total:0,side:"",skip:false,rs:[],us:[]}}
+ if(phase==="intro"){me.id=++coachId;coachE={k:"warmup",warm:true};coach={id:me.id,k:"warmup",wm:mode==="rope5",mode:"circuit",phase:"brief",stage:"Circuit intro",cap:"Loading the audio…",rep:0,total:0,side:"",skip:false,rs:[],us:[]}}
  const on=f=>()=>{if(TRK===me)f()};
  el.ontimeupdate=el.onplay=el.onpause=on(()=>{if(!me.seek)tick()});
  el.onerror=on(trkFail);
@@ -1900,21 +2038,21 @@ function trkCheck(me,to){
   try{const r=await fetch(me.tr.src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(TRK!==me){URL.revokeObjectURL(u);return}
    el.src=u;await el.play()}
   catch(e){if(TRK!==me||(e&&e.name==="AbortError"))return;
-   if(me.phase==="intro"){trkStop();coachStop();startTimer();render();tick()}else trkFail()}
+   if(me.phase==="intro"){trkStop();coachStop();startTimer(me.mode==="rope5");render();tick()}else trkFail()}
  },900)}
 function trkSync(){
  if(!TRK||TRK.seek)return;
  const el=TRK.el,ct=el.currentTime,TRACK=TRK.tr;
  if(TRK.phase==="intro"){
   if(!coach||coach.id!==TRK.id){trkStop();return}
-  if(S.drafts[S.day]?.cardio?.mode!==TRK.mode){coachStop();return}
+  if(TRK.mode==="rope5"?wuPick()!=="rope":S.drafts[S.day]?.cardio?.mode!==TRK.mode){coachStop();return}
   if(ct<TRACK.t0){
    let cap="";for(const[t,x]of TRACK.intro)if(ct>=t)cap=x;
    const cd=ct>=TRACK.go;if(cd)cap=["Three","Two","One"][Math.min(2,Math.floor(ct-TRACK.go))];
    const st=el.paused&&ct>0?"Paused":cd?"Get ready":"Circuit intro";
    if((cap&&cap!==coach.cap)||st!==coach.stage||(cd&&coach.phase==="brief")){if(cap)coach.cap=cap;coach.stage=st;if(cd)coach.phase="count";coachUI()}
    msSet();return}
-  coach=null;coachUI();startTimer();S.timer.trk=true;TRK.phase="run";TRK.fresh=true}
+  coach=null;coachUI();startTimer(TRK.mode==="rope5");S.timer.trk=true;TRK.phase="run";TRK.fresh=true}
  if(TRK.phase==="run"){
   if(!S.timer||!S.timer.trk){trkStop();return}
   if(!tvOn()){delete S.timer.trk;trkStop();return}
@@ -1925,15 +2063,16 @@ function trkSync(){
  msSet()}
 const trkOwns=()=>!!TRK&&TRK.phase==="run"&&!!S.timer&&!!S.timer.trk&&S.timer.day===S.day;
 function runCircuit(m){trkBegin(0,"intro",m)}
-function trkResume(){const t=S.timer,m=S.drafts[t.day]?.cardio?.mode;if(TRACKS[m])trkBegin(TRACKS[m].t0+t.paused,"run",m);else{t.start=Date.now()-t.paused*1000;delete t.paused;delete t.trk}}
+function trkResume(){const t=S.timer,m=tmCard(t)?.mode;if(TRACKS[m])trkBegin(TRACKS[m].t0+t.paused,"run",m);else{t.start=Date.now()-t.paused*1000;delete t.paused;delete t.trk}}
 const D3ALL="You'll start with a five minute core warm-up, then do squats, leg press, leg curls, leg extensions, Romanian deadlifts and hanging knee raises.",D3SWAP="You'll start with your warm-up, then work through your leg exercises, and finish with your core.";
 const D1PULL=["You'll start with a five minute walk, then do the leg press, chest press, lat pulldown, leg curl and Pallof press, and finish with your core work.", "You'll start with a five minute walk, then do the leg press, chest press, seated row, leg curl and Pallof press, and finish with your core work."];
 function warm3(){
  const m=DAYS[2].items.find(i=>i.cardio),core=!!m&&cardioDraft(m.mode).mode==="core5",same=core&&["smith","legpress","legcurl","legext","rdl","knees"].every(k=>defs(2).some(e=>e.k===k));
  return WARM.d2.map(t=>t===D3ALL&&!same?D3SWAP:t).filter(t=>!t.startsWith("The squats")||defs(2)[0]?.k==="smith").concat(core?WARM.d2core:WARM.d2walk)}
 async function runWarm(){
- coachStop();if(S.day===2)await packReady();
- const id=++coachId,lines=S.day===2?warm3():(WARM["d"+S.day]||[]).map(t=>t===D1PULL[0]&&defs(1).some(e=>e.k==="row")?D1PULL[1]:t).concat(WARM.walk);
+ const wu=wuPick();coachStop();if(S.day===2)await packReady();else if(wu!=="walk")await packReady(ROPEPACK);
+ const wl=t=>wu==="walk"?t:t.replace("You'll start with a five minute walk, then do",wu==="rope"?"You'll start with a five minute jump rope warm-up, then do":"You'll do");
+ const id=++coachId,lines=S.day===2?warm3():(WARM["d"+S.day]||[]).map(t=>wl(t===D1PULL[0]&&defs(1).some(e=>e.k==="row")?D1PULL[1]:t)).concat(wu==="walk"?WARM.walk:wu==="rope"?["First, the jump rope. Get your rope, then tap Start timer. I'll coach you through every round."]:[]);
  coachE={k:"dayintro",intro:true};coach={id,k:"dayintro",mode:"warm",phase:"brief",stage:dayTitle(S.day)+" intro",cap:"",rep:0,total:0,side:"",skip:false,rs:[],us:[]};
  awake();coachUI();
  for(const t of lines){if(!coach||coach.id!==id)return;await speak(t)}
@@ -1992,6 +2131,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")olClose(true)});
 function finish(){
  const d=draft(),ex={};
  defs(S.day).forEach(e=>{if(d.ex[e.k]){const l=logged(d.ex[e.k]);if(l.sets.length){if(e.orig)l.from=e.orig;ex[e.k]=l}}});
+ if(d.cardio?.rounds?.length){d.cardio.mins=ropeMins(d.cardio);d.cardio.done=true}JM=null;
  const c=d.cardio?.done?d.cardio:null;
  if(!Object.keys(ex).length&&!c){stackMsg=S.day===8?"Nothing to save yet. Tap the log button on the entry first.":S.day>=5?"Nothing to save yet. Check off a set first.":"Nothing to save yet. Check off a set or log the treadmill first.";return}
  const now=Date.now(),id="s_"+now,day=S.day;
@@ -2002,7 +2142,7 @@ function finish(){
  if(day<=7&&easyOn()){const k=S.settings.sick;k.left--;if(k.left<=0)S.settings.sick=null;S.settings.updatedAt=now;applySwaps()}
  resetDrafts();
  const g=live().find(q=>q.day<=4);
- if(day===8){const q=S.sessions[id],cm=q.cardio&&MODES[q.cardio.mode];lines.push([sTitle(q),cm?(cm.alt?`${cm.n} · ${q.cardio.mins} min`:`${q.cardio.mins} min · ${q.cardio.speed} mph · ${q.cardio.incline}%`):"Saved"])}
+ if(day===8){const q=S.sessions[id],cm=q.cardio&&MODES[q.cardio.mode];lines.push([sTitle(q),cm?(cm.alt?`${cm.n} · ${roundsText(q.cardio)||q.cardio.mins+" min"}`:`${q.cardio.mins} min · ${q.cardio.speed} mph · ${q.cardio.incline}%`):"Saved"])}
  summary=day<=4?null:{day,next:g?nextDay(g.day):1,lines,id,deload:S.sessions[id].deload};scrollTo(0,0);
 }
 async function exportBackup(){
@@ -2022,7 +2162,7 @@ document.addEventListener("click",ev=>{
  if(a==="coachStop"){coachStop();return}
  if(a==="coachSkip"){coachSkip();return}
  if(a==="cTest"){vox=vox||new Audio();coachTest();return}
- if(coach&&["view","day","wiz","all","finish","swap","cswap","goFin","goTravel","hmode","set","hold","tmGo","olGo"].includes(a)&&!(a==="tmGo"&&(circBusy()||coach.k==="timercue")))coachStop();
+ if(coach&&["view","day","wiz","all","finish","swap","cswap","goFin","goTravel","hmode","set","hold","tmGo","wuGo","wuPick","olGo"].includes(a)&&!((a==="tmGo"||a==="wuGo")&&(circBusy()||coach.k==="timercue")))coachStop();
  const KEEP=!["tmOpen","tmMin","tmEnd","tmPause","view","day","wiz","finish","closeSum","redoDay","swap","cswap","del","zoom","hmode","goFin","goTravel"].includes(a);
  const anchor=KEEP?{top:b.getBoundingClientRect().top,sel:"[data-a=\""+a+"\"]"+Object.entries(b.dataset).filter(([q])=>q!=="a").map(([q,v])=>"[data-"+q.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())+"=\""+CSS.escape(v)+"\"]").join("")}:null;
  if(a==="pt"){document.getElementById("tip").textContent=b.dataset.t;return}
@@ -2059,22 +2199,33 @@ document.addEventListener("click",ev=>{
  else if(a==="ssEdit"){const q=k+":"+i;ssEdit=ssEdit===q?null:q}
  else if(a==="set"){const x=dx(e);ssEdit=null;if(x.done[i])x.done[i]=null;else{x.done[i]={w:x.w};setPlace(e);effOpen(e);if(!(DAYS[S.day].items.some(t=>t.superset?.[0].k===k))&&!e.norest)startRest()}}
  else if(a==="hold"){if(hold&&hold.day===S.day&&hold.e.k===e.k&&hold.i===+i){tmOpen=true;tmFin=false;holdFin=null;tick();return}
-  const tot=dx(e).reps[i];hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};setPlace(e);S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
+  const tot=dx(e).reps[i];JM=null;hold={e,i:+i,day:S.day,total:tot,end:Date.now()+tot*1000};setPlace(e);S.restEnd=0;tmOpen=true;tmFin=false;holdFin=null;awake();alertNow(1);tick();return}
  else if(a==="clean")dx(e).clean=v==="1";
  else if(a==="rpe"){const x=dx(e);x.rpe=x.rpe===+n?null:+n}
  else if(a==="mode"){const c=draft().cardio,md=MODES[m];Object.assign(c,{mode:m,speed:md.speed,incline:md.incline,mins:md.mins,done:false});S.timer=null;lastPhase=null}
  else if(a==="tm"){const c=draft().cardio,s=f==="speed"?.1:f==="incline"?.5:1;c[f]=Math.max(0,+(c[f]+d*s).toFixed(1))}
  else if(a==="tmRpe"){const c=draft().cardio;c.rpe=c.rpe===+n?null:+n}
- else if(a==="tmDone"){const c=draft().cardio;c.done=!c.done;const nx=c.done&&DAYS[S.day].items.find(t=>!itDone(t));exOpen[S.day]=nx?exKey(nx):"cardio"}
- else if(a==="tmGo"){const t=S.timer;
-  if(circBusy())return;
-  if((!t||t.day!==S.day)&&isCirc(draft().cardio?.mode)&&tvOn()){vox=vox||new Audio();runCircuit(draft().cardio.mode);render();return}
-  if(!t||t.day!==S.day){startTimer();alertNow(1)}
+ else if(a==="tmDone"){const c=draft().cardio;if(c.mode==="ropemax"){c.mins=ropeMins(c);JM=null}c.done=!c.done;const nx=c.done&&DAYS[S.day].items.find(t=>!itDone(t));exOpen[S.day]=nx?exKey(nx):"cardio"}
+ else if(a==="tmGo"||a==="wuGo"){const W=a==="wuGo",md=W?"rope5":draft().cardio?.mode,t=S.timer,mine=!!t&&t.day===S.day&&!!t.warm===W;
+  if(circBusy()&&!!coach.wm===W)return;
+  if(!mine){if(circBusy())coachStop();trkStop();S.timer=null}
+  if(!mine&&isCirc(md)&&tvOn()){vox=vox||new Audio();runCircuit(md);render();return}
+  if(!mine){startTimer(W);alertNow(1)}
   else if(trkOwns())trkToggle();
   else if(t.paused!=null&&t.trk&&tvOn())trkResume();
   else if(t.paused!=null){t.start=Date.now()-t.paused*1000;delete t.paused;awake()}else t.paused=elapsed()}
+ else if(a==="wuPick"){if(warmRun()||coach?.wm){coachStop();trkStop();S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
+  const d=draft();d.wuDone=false;d.wuSkip=v==="skip";if(v!=="skip"){S.settings.wu=Object.assign({},S.settings.wu,{[S.day]:v});S.settings.updatedAt=Date.now()}}
+ else if(a==="wuDone")draft().wuDone=!draft().wuDone;
  else if(a==="tmReset"){if(coach&&(coach.k==="timercue"||circBusy()))coachStop();S.timer=null;lastPhase=null;tmOpen=false;tmFin=false}
  else if(a==="tmOpen"){tmOpen=true;tmFin=false}
+ else if(a==="tmMin"&&JM){if(JM.phase!=="rest")JM=null;tmOpen=false;tmFin=false}
+ else if(a==="jmGo")jmGo();
+ else if(a==="jmB")jmB();
+ else if(a==="jmAdd"){const c=draft().cardio;c.plan=Math.max(c.plan||2,c.rounds?.length||0)+1;c.done=false;if(JM?.phase==="end"||!JM&&c.rounds?.length===c.plan-1)jmNext()}
+ else if(a==="jmDrop"){const c=draft().cardio;c.plan=Math.max(1,c.rounds?.length||0,(c.plan||2)-1)}
+ else if(a==="jmDel"){const c=draft().cardio;c.rounds.splice(+i,1);if(!c.rounds.length)c.done=false}
+ else if(a==="jmAdj"){const c=draft().cardio;c.rounds[i]=Math.max(1,c.rounds[i]+ +d)}
  else if(a==="tmMin"){tmOpen=false;tmFin=false;holdFin=null;setTimeout(effReveal,80)}
  else if(a==="tmEnd"){if(hold&&hold.day===S.day&&tmOpen){hold=null}else{if(coach&&coach.k==="timercue")coachStop();S.timer=null;lastPhase=null}tmOpen=false;tmFin=false;holdFin=null}
  else if(a==="tmPause"&&hold&&hold.day===S.day&&tmOpen){if(hold.paused!=null){hold.end=Date.now()+hold.paused;delete hold.paused;awake()}else hold.paused=Math.max(0,hold.end-Date.now())}
@@ -2085,7 +2236,7 @@ document.addEventListener("click",ev=>{
  else if(a==="all")S.showAll=true;
  else if(a==="finish")finish();
  else if(a==="closeSum"){if(summary){if(summary.day>=5)S.day=summary.next;summary=null}else if(S.day<=4){S.day=nextDay(S.day);S.wiz=0}}
- else if(a==="qpick"){draft().cardio=null;cardioDraft(m);S.timer=null;lastPhase=null}
+ else if(a==="qpick"){JM=null;draft().cardio=null;cardioDraft(m);S.timer=null;lastPhase=null}
  else if(a==="redoDay"){S.redo=Object.assign({},S.redo,{[S.day]:Date.now()});S.wiz=0}
  else if(a==="more"){S.restEnd+=15000;tick();save();return}
  else if(a==="skip"){S.restEnd=0;tick();save();return}
@@ -2113,7 +2264,7 @@ document.addEventListener("click",ev=>{
  else if(a==="cPace"){S.settings.coach=Object.assign(CS(),{pace:+n});S.settings.updatedAt=Date.now()}
  else if(a==="test"){alertNow();return}
  else if(a==="del"){if(confirmDel===id){Object.assign(S.sessions[id],{deleted:true,updatedAt:Date.now()});confirmDel=null;resetDrafts()}else confirmDel=id}
- else if(a==="cswap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{});sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();swapOpen=null;if(S.drafts[S.day])S.drafts[S.day].cardio=null;S.timer=null;lastPhase=null;applySwaps()}
+ else if(a==="cswap"){const sl=b.dataset.s,o=b.dataset.o,sw=Object.assign({},S.settings.swaps||{});sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();swapOpen=null;JM=null;if(S.drafts[S.day])S.drafts[S.day].cardio=null;S.timer=null;lastPhase=null;applySwaps()}
  else if(a==="swapOpen"){swapOpen=swapOpen===b.dataset.s?null:b.dataset.s;swapKeep=false}
  else if(a==="swap"){exOpen[S.day]=b.dataset.o;const sl=b.dataset.s,o=b.dataset.o,orig=sl.split(":")[1],dr=draft();
   if(swapKeep){const sw=Object.assign({},S.settings.swaps||{});if(o===orig)delete sw[sl];else sw[sl]=o;S.settings.swaps=sw;S.settings.updatedAt=Date.now();if(dr.swaps)delete dr.swaps[sl]}
