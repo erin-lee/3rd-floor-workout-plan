@@ -637,6 +637,10 @@ button{transition:background-color .18s ease,color .18s ease,border-color .18s e
 :root[data-dense] .rdots i{width:22px;height:22px;font-size:12px}
 :root[data-dense] .wide{min-height:46px}
 :root[data-dense] .note{min-height:60px}
+/* Note boxes: .field's 0 top/bottom padding was winning over .note's, so the text sat on the border. Smaller heading and hint; typed text stays 16px so iPhone doesn't zoom in. */
+textarea.field.note{padding:10px 12px;line-height:1.4}
+.note::placeholder{font-size:14px;color:var(--dim);opacity:1}
+#c-note h2,:root[data-skin] #c-note h2,:root[data-dense] #c-note h2{font-size:15px;font-weight:700}
 :root[data-dense] #tabs{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 :root[data-dense] #tabs button{min-height:44px}
 :root[data-dense] #olbtn{margin-bottom:8px;padding:0 14px;font-size:13px}
