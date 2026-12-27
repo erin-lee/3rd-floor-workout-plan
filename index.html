@@ -406,7 +406,11 @@ body.tmlock{overflow:hidden}
 .vf>.sub{margin:0}
 .vd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 4px}
 .vd label{min-width:0;font-size:13px;font-weight:700;color:var(--dim)}
-.vd .field{display:block;width:100%;min-width:0;min-height:44px;margin-top:4px;padding:4px 10px;font-size:16px;color:var(--ink)}
+.vd .dbox{width:100%;margin-top:4px}
+.dbox,.sdate .dbox{position:relative;display:flex;align-items:center;min-width:0;min-height:44px;padding:4px 12px;overflow:hidden;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap}
+.dbox:focus-within{outline:3px solid var(--pin);outline-offset:1px}
+.dbox input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dbox input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 .vf .vck,:root[data-skin] .vf .vck{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
 .vck i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--dim);border-radius:7px;font-style:normal;font-size:14px}
 .vck[aria-checked=true] i{background:var(--pin);border-color:var(--pin);color:var(--on-pin)}
@@ -1384,6 +1388,8 @@ const vacDays=(a,b)=>Math.max(0,Math.round((day0(b)-day0(a))/DAY));
 const vacEase=n=>n<7?0:n<14?1:n<28?2:4;
 const vacRows=[["Under 7 days","Normal weights"],["7 to 13 days","1 lighter workout"],["14 to 27 days","2 lighter workouts"],["28 days or more","4 lighter, from Day 1"]];
 const dshort=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+/* A date box we draw ourselves. iPhones size and align their own date inputs, so the real one lies invisible on top and only opens the picker. */
+const dateBox=(attrs,t,extra="")=>`<span class="field dbox"><span aria-hidden="true">${new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</span><input type="date" ${attrs} value="${isoDay(t)}"${extra}></span>`;
 const vacLabel=()=>{const v=S.settings.vac;return!v?"Plan a trip":vacNow()?"Away · edit":vacDue()?"Back · open":dshort(v.start)+(v.end?" – "+dshort(v.end):"")+" · edit"};
 /* Every break, for the streak and the calendar: past ones, plus the sick break or vacation going on or planned. */
 function offSpans(){const v=S.settings.vac,L=(S.settings.breaks||[]).slice();
@@ -1405,7 +1411,7 @@ function vacCard(){
 function vacFormHTML(){
  if(!vacForm)return"";const f=vacForm,n=vacDays(f.start,f.end),at=n<7?0:n<14?1:n<28?2:3;
  return`<div class="vf" id="s-vacform"><p class="sub">Freezes your streak and opens the app on Travel workouts.</p>
- <div class="vd"><label>First day away<input type="date" class="field" data-vac="start" value="${isoDay(f.start)}"></label>${f.open?"":`<label>Back on<input type="date" class="field" data-vac="end" value="${isoDay(f.end)}" min="${isoDay(f.start+DAY*1.5)}"></label>`}</div>
+ <div class="vd"><label>First day away${dateBox('data-vac="start"',f.start)}</label>${f.open?"":`<label>Back on${dateBox('data-vac="end"',f.end,` min="${isoDay(f.start+DAY*1.5)}"`)}</label>`}</div>
  <button class="vck" data-a="vacOpen" role="checkbox" aria-checked="${f.open}"><i aria-hidden="true">${f.open?"✓":""}</i>Not sure when I'm back</button>
  <p class="sub vfh">${f.open?"Tap I'm back when you're home. Then:":`<b>${n} day${n===1?"":"s"} away.</b> When you're back:`}</p>
  <ul class="vl">${vacRows.map(([a,b],i)=>`<li${!f.open&&i===at?' class="on"':""}><span>${a}</span><span>${b}</span></li>`).join("")}</ul>
@@ -1418,7 +1424,7 @@ function gapDue(){
  const l=lastTrain();if(!l||Date.now()-l.at<7*DAY||S.settings.gapSeen===l.at)return null;
  if([1,2,3,4,5,6,7].some(d=>Object.values(S.drafts[d]?.ex||{}).some(x=>x.done?.some(Boolean))))return null;
  return l}
-const sickDate=t=>`<label class="sdate">First sick day<input type="date" class="field" data-sick="1" value="${isoDay(t)}" max="${isoDay(Date.now())}"></label>`;
+const sickDate=t=>`<label class="sdate">First sick day${dateBox('data-sick="1"',t,` max="${isoDay(Date.now())}"`)}</label>`;
 const easeText=n=>n<=7?easyCount(n)+" lighter workout"+(easyCount(n)===1?"":"s"):easyCount(n)+" lighter workouts, starting at Day 1";
 function sickCard(){
  const k=S.settings.sick;
