@@ -500,14 +500,13 @@ body.tmlock{overflow:hidden}
 .rgh .go.ok{color:var(--good);font-weight:800}
 .rgh::after,.erh::after{content:"";flex:none;width:7px;height:7px;margin:0 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .rgh[aria-expanded=true]::after,.erh[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-:root[data-dense] #main .rg>.rw-trk{margin:0 0 8px}
 .rwi{display:flex;align-items:center;gap:10px;min-height:52px}
 .rwn,:root[data-skin] .rwn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:50px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left}
 .rwn .em{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--raise);font-size:22px;line-height:1}
 .rwn b{min-width:0;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
-.rwn small{color:var(--dim);font-size:12.5px;font-weight:600;text-decoration:underline;margin-left:auto}
-.rwi>button:not(.rwn){flex:none;width:82px;padding:0;font-size:13px}
-.rwi>button.sure{border-color:var(--hl);color:var(--hl)}
+.rwn svg{flex:none;margin-left:auto;color:var(--dim)}
+:root[data-skin] .rwi>button:not(.rwn){flex:none;width:66px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--pin);font-size:14px;font-weight:700;text-align:right}
+:root[data-skin] .rwi>button.sure{color:var(--hl)}
 .rwf{padding:10px 0 12px}
 .rwf .emg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .rwf .emg>*,:root[data-skin] .rwf .emg>*{width:100%;min-width:0;min-height:42px;height:42px;margin:0;padding:0;border-radius:11px;font-size:21px;text-align:center}
@@ -1607,9 +1606,9 @@ function rewView(){
  <input class="field" id="rw-name" data-rw="n" value="${esc(rwF.n)}" placeholder="Reward" maxlength="40" aria-label="Reward name">
  <div class="line"><span>Price in points</span><div class="step">${btn("rwP","−",`data-d="-1" aria-label="Lower price" ${rwF.p<=1?"disabled":""}`)}<b>${rwF.p}</b>${btn("rwP","+",`data-d="1" aria-label="Raise price" ${rwF.p>=RP.cap?"disabled":""}`)}</div></div>
  <div class="rwb">${rwF.id?btn("rwDel",rwDelAsk?"Tap again to delete":"Delete","",null,"link"):""}${btn("rwCancel","Cancel")}${btn("rwSave","Save","",null,"primary")}</div></div>`;
- const row=x=>rwF?.id===x.id?form():`<div class="rwi">${btn("rwEdit",`<span class="em" aria-hidden="true">${esc(x.e)}</span><b>${esc(x.n)}</b><small aria-hidden="true">Edit</small>`,`data-id="${x.id}" aria-label="Edit ${esc(x.n)}"`,null,"rwn")}${L.bal>=x.p?btn(rwAsk===x.id?"rwGo":"rwAsk",rwAsk===x.id?`Use ${x.p}?`:"Redeem",`data-id="${x.id}" aria-label="${rwAsk===x.id?"Confirm: spend "+x.p+" points on":"Redeem"} ${esc(x.n)}"`,null,rwAsk===x.id?"sure":"primary"):""}</div>`;
+ const row=x=>rwF?.id===x.id?form():`<div class="rwi">${btn("rwEdit",`<span class="em" aria-hidden="true">${esc(x.e)}</span><b>${esc(x.n)}</b><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>`,`data-id="${x.id}" aria-label="Edit ${esc(x.n)}"`,null,"rwn")}${L.bal>=x.p?btn(rwAsk===x.id?"rwGo":"rwAsk",rwAsk===x.id?`Use ${x.p}?`:"Redeem",`data-id="${x.id}" aria-label="${rwAsk===x.id?"Confirm: spend "+x.p+" points on":"Redeem"} ${esc(x.n)}"`,null,rwAsk===x.id?"sure":""):""}</div>`;
  const G=rwGroups(L.bal),allO=G.every(g=>g.o);
- const grp=g=>`<div class="rg"><button class="rgh" data-a="rwGrp" data-n="${g.p}" aria-expanded="${g.o}" aria-label="${hpts(g.p)}, ${g.L.length} reward${g.L.length===1?"":"s"}, ${g.ok?"ready":hp(g.p-L.bal)+" to go"}"><b>${hpts(g.p)}</b><small>${g.L.length} reward${g.L.length===1?"":"s"}</small><span class="em">${g.o?"":g.L.map(x=>esc(x.e)).join(" ")}</span><span class="go ${g.ok?"ok":""}">${g.ok?"Ready":hp(g.p-L.bal)+" to go"}</span></button>${g.ok?"":`<div class="rw-trk"><i style="width:${Math.round(L.bal/g.p*100)}%"></i></div>`}${g.o?g.L.map(row).join(""):""}</div>`;
+ const grp=g=>`<div class="rg"><button class="rgh" data-a="rwGrp" data-n="${g.p}" aria-expanded="${g.o}" aria-label="${hpts(g.p)}, ${g.L.length} reward${g.L.length===1?"":"s"}, ${g.ok?"ready":hp(g.p-L.bal)+" to go"}"><b>${hpts(g.p)}</b><small>${g.L.length} reward${g.L.length===1?"":"s"}</small><span class="em">${g.o?"":g.L.map(x=>esc(x.e)).join(" ")}</span><span class="go ${g.ok?"ok":""}">${g.ok?"Ready":hp(g.p-L.bal)+" to go"}</span></button>${g.o?g.L.map(row).join(""):""}</div>`;
  const earn=[["Workout, or an activity of "+ACTMIN+"+ min",RP.done],["Finisher or quick add",RP.add],[WGOAL+" workouts in a week",RP.week],["All 4 plan days in a week",RP.all4]];
  const p4l=4-L.plan.length,p4=`<div class="p4" aria-label="Plan days done this week: ${L.plan.length?L.plan.map(dayNo).sort().map(n=>"Day "+n).join(", "):"none yet"}">${[1,2,3,4].map(n=>`<span class="${L.plan.includes(WEEK[n-1])?"on":""}" aria-hidden="true">D${n}</span>`).join("")}<small>${p4l?`All 4 plan days this week: +${RP.all4} (${p4l} to go)`:`All 4 plan days done: +${RP.all4} earned`}</small></div>`;
  const rec=[...L.ev].reverse().slice(0,6);
