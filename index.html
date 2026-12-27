@@ -504,7 +504,7 @@ body.tmlock{overflow:hidden}
 .rwn,:root[data-skin] .rwn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:50px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left}
 .rwn .em{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--raise);font-size:22px;line-height:1}
 .rwn b{min-width:0;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
-.rwn svg{flex:none;margin-left:auto;color:var(--dim)}
+.rwn svg{flex:none;margin-left:auto;color:var(--dim);opacity:.6}
 :root[data-skin] .rwi>button:not(.rwn){flex:none;width:66px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--pin);font-size:14px;font-weight:700;text-align:right}
 :root[data-skin] .rwi>button.sure{color:var(--hl)}
 .rwf{padding:10px 0 12px}
@@ -512,6 +512,12 @@ body.tmlock{overflow:hidden}
 .rwf .emg>*,:root[data-skin] .rwf .emg>*{width:100%;min-width:0;min-height:42px;height:42px;margin:0;padding:0;border-radius:11px;font-size:21px;text-align:center}
 .rwf .emg input::placeholder{font-size:11px}
 .rgh,.rwn,.erh{transition:none}
+.rgh::after,.erh::after{transition:transform .26s ease}
+.rgh .em{transition:opacity .2s ease}.rgh[aria-expanded=true] .em{opacity:0}
+/* Folding body: stays in the page so it can slide both ways; hidden from taps and screen readers when shut. */
+.fbd{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .26s ease,opacity .2s ease,visibility 0s .26s}
+.fbd.on{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .26s ease,opacity .26s ease,visibility 0s}
+.fbd>div{min-height:0;overflow:hidden}
 .rwf .emg [aria-pressed=true]{border-color:var(--hl);background:var(--raise);box-shadow:inset 0 0 0 1px var(--hl)}
 .rwf .line{border:0;font-size:14px}
 .rwb{display:flex;gap:8px;align-items:center}
@@ -1606,15 +1612,15 @@ function rewView(){
  <input class="field" id="rw-name" data-rw="n" value="${esc(rwF.n)}" placeholder="Reward" maxlength="40" aria-label="Reward name">
  <div class="line"><span>Price in points</span><div class="step">${btn("rwP","−",`data-d="-1" aria-label="Lower price" ${rwF.p<=1?"disabled":""}`)}<b>${rwF.p}</b>${btn("rwP","+",`data-d="1" aria-label="Raise price" ${rwF.p>=RP.cap?"disabled":""}`)}</div></div>
  <div class="rwb">${rwF.id?btn("rwDel",rwDelAsk?"Tap again to delete":"Delete","",null,"link"):""}${btn("rwCancel","Cancel")}${btn("rwSave","Save","",null,"primary")}</div></div>`;
- const row=x=>rwF?.id===x.id?form():`<div class="rwi">${btn("rwEdit",`<span class="em" aria-hidden="true">${esc(x.e)}</span><b>${esc(x.n)}</b><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>`,`data-id="${x.id}" aria-label="Edit ${esc(x.n)}"`,null,"rwn")}${L.bal>=x.p?btn(rwAsk===x.id?"rwGo":"rwAsk",rwAsk===x.id?`Use ${x.p}?`:"Redeem",`data-id="${x.id}" aria-label="${rwAsk===x.id?"Confirm: spend "+x.p+" points on":"Redeem"} ${esc(x.n)}"`,null,rwAsk===x.id?"sure":""):""}</div>`;
+ const row=x=>rwF?.id===x.id?form():`<div class="rwi">${btn("rwEdit",`<span class="em" aria-hidden="true">${esc(x.e)}</span><b>${esc(x.n)}</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>`,`data-id="${x.id}" aria-label="Edit ${esc(x.n)}"`,null,"rwn")}${L.bal>=x.p?btn(rwAsk===x.id?"rwGo":"rwAsk",rwAsk===x.id?`Use ${x.p}?`:"Redeem",`data-id="${x.id}" aria-label="${rwAsk===x.id?"Confirm: spend "+x.p+" points on":"Redeem"} ${esc(x.n)}"`,null,rwAsk===x.id?"sure":""):""}</div>`;
  const G=rwGroups(L.bal),allO=G.every(g=>g.o);
- const grp=g=>`<div class="rg"><button class="rgh" data-a="rwGrp" data-n="${g.p}" aria-expanded="${g.o}" aria-label="${hpts(g.p)}, ${g.L.length} reward${g.L.length===1?"":"s"}, ${g.ok?"ready":hp(g.p-L.bal)+" to go"}"><b>${hpts(g.p)}</b><small>${g.L.length} reward${g.L.length===1?"":"s"}</small><span class="em">${g.o?"":g.L.map(x=>esc(x.e)).join(" ")}</span><span class="go ${g.ok?"ok":""}">${g.ok?"Ready":hp(g.p-L.bal)+" to go"}</span></button>${g.o?g.L.map(row).join(""):""}</div>`;
+ const grp=g=>`<div class="rg"><button class="rgh" data-a="rwGrp" data-n="${g.p}" aria-expanded="${g.o}" aria-label="${hpts(g.p)}, ${g.L.length} reward${g.L.length===1?"":"s"}, ${g.ok?"ready":hp(g.p-L.bal)+" to go"}"><b>${hpts(g.p)}</b><small>${g.L.length} reward${g.L.length===1?"":"s"}</small><span class="em" aria-hidden="true">${g.L.map(x=>esc(x.e)).join(" ")}</span><span class="go ${g.ok?"ok":""}">${g.ok?"Ready":hp(g.p-L.bal)+" to go"}</span></button><div class="fbd${g.o?" on":""}"><div>${g.L.map(row).join("")}</div></div></div>`;
  const earn=[["Workout, or an activity of "+ACTMIN+"+ min",RP.done],["Finisher or quick add",RP.add],[WGOAL+" workouts in a week",RP.week],["All 4 plan days in a week",RP.all4]];
  const p4l=4-L.plan.length,p4=`<div class="p4" aria-label="Plan days done this week: ${L.plan.length?L.plan.map(dayNo).sort().map(n=>"Day "+n).join(", "):"none yet"}">${[1,2,3,4].map(n=>`<span class="${L.plan.includes(WEEK[n-1])?"on":""}" aria-hidden="true">D${n}</span>`).join("")}<small>${p4l?`All 4 plan days this week: +${RP.all4} (${p4l} to go)`:`All 4 plan days done: +${RP.all4} earned`}</small></div>`;
  const rec=[...L.ev].reverse().slice(0,6);
  return`<section class="card" id="r-top"><div class="rw-top"><svg class="ring" width="52" height="52" viewBox="0 0 64 64" role="img" aria-label="${L.week} of ${WGOAL} workouts this week"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" style="font:700 18px var(--disp)" fill="var(--ink)">${L.week}/${WGOAL}</text></svg><div><p class="rw-big" role="status">${hpts(L.bal)}</p><p class="sub">${L.bal>=RP.cap?`Bank full at ${RP.cap}`:left>0?`${left} more workout${left===1?"":"s"} this week: +${RP.week}`:`Weekly +${RP.week} earned`}</p></div></div>${p4}${nextBar(L.bal)}</section>
  <section class="card" id="r-menu"><div class="rwh"><h2>Rewards</h2>${G.length>1?btn("rwAll",allO?"Close all":"Open all","",null,"link"):""}</div>${G.map(grp).join("")||(rwF?"":'<p class="sub">No rewards yet.</p>')}${rwF&&!rwF.id?form():R.items.length<20?btn("rwAdd","Add a reward","",null,"swap"):""}</section>
- <section class="card" id="r-earn"><button class="erh" data-a="rwEarn" aria-expanded="${rwEarn}"><h2>How to earn</h2></button>${rwEarn?earn.map(([n,p])=>`<div class="line sm"><span>${n}</span><b>+${hp(p)}</b></div>`).join(""):""}</section>
+ <section class="card" id="r-earn"><button class="erh" data-a="rwEarn" aria-expanded="${rwEarn}"><h2>How to earn</h2></button><div class="fbd${rwEarn?" on":""}"><div>${earn.map(([n,p])=>`<div class="line sm"><span>${n}</span><b>+${hp(p)}</b></div>`).join("")}</div></div></section>
  ${rec.length?`<section class="card" id="r-log"><h2>Recent</h2>${rec.map(x=>`<div class="line sm"><span><b>${esc(x.n)}</b> <span class="sub">${date(x.at)}</span></span><span>${x.rid&&Date.now()-x.at<DAY?btn("rwUndo","Undo",`data-id="${x.rid}"`,null,"link"):""}<b class="${x.p<0?"neg":"pos"}">${x.p<0?"−"+hp(-x.p):"+"+hp(x.p)}</b></span></div>`).join("")}</section>`:""}`}
 /* Monthly heatmap of workout days, on History. Shows every saved workout, quick adds included; a finisher only darkens a day it was done alone.
    hmOff is how many months back from this one; it is not saved. */
